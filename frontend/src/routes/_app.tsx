@@ -18,7 +18,10 @@ const nav: { to: string; key: string; anyOf: Permission[] }[] = [
   {
     to: '/settings',
     key: 'settings',
-    anyOf: ['SETTINGS_MANAGE', 'PERMISSION_MANAGE', 'AUDIT_LOG_VIEW', 'CATEGORY_MANAGE', 'DEPARTMENT_MANAGE', 'LOCATION_MANAGE'],
+    anyOf: [
+      'SETTINGS_MANAGE', 'PERMISSION_MANAGE', 'AUDIT_LOG_VIEW', 'CATEGORY_MANAGE', 'CATEGORY_DEPRECIATION_EDIT',
+      'DEPARTMENT_MANAGE', 'DEPARTMENT_COST_CENTRE_EDIT', 'LOCATION_MANAGE',
+    ],
   },
 ]
 

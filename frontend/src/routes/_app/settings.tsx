@@ -7,14 +7,14 @@ export const Route = createFileRoute('/_app/settings')({
   component: SettingsLayout,
 })
 
-const tabs: { to: string; key: string; permission: Permission }[] = [
-  { to: '/settings', key: 'settings', permission: 'SETTINGS_MANAGE' },
-  { to: '/settings/roles', key: 'roles', permission: 'PERMISSION_MANAGE' },
-  { to: '/settings/categories', key: 'categories', permission: 'CATEGORY_MANAGE' },
-  { to: '/settings/departments', key: 'departments', permission: 'DEPARTMENT_MANAGE' },
-  { to: '/settings/employees', key: 'employees', permission: 'DEPARTMENT_MANAGE' },
-  { to: '/settings/locations', key: 'locations', permission: 'LOCATION_MANAGE' },
-  { to: '/settings/audit-log', key: 'auditLog', permission: 'AUDIT_LOG_VIEW' },
+const tabs: { to: string; key: string; anyOf: Permission[] }[] = [
+  { to: '/settings', key: 'settings', anyOf: ['SETTINGS_MANAGE'] },
+  { to: '/settings/roles', key: 'roles', anyOf: ['PERMISSION_MANAGE'] },
+  { to: '/settings/categories', key: 'categories', anyOf: ['CATEGORY_MANAGE', 'CATEGORY_DEPRECIATION_EDIT'] },
+  { to: '/settings/departments', key: 'departments', anyOf: ['DEPARTMENT_MANAGE', 'DEPARTMENT_COST_CENTRE_EDIT'] },
+  { to: '/settings/employees', key: 'employees', anyOf: ['DEPARTMENT_MANAGE'] },
+  { to: '/settings/locations', key: 'locations', anyOf: ['LOCATION_MANAGE'] },
+  { to: '/settings/audit-log', key: 'auditLog', anyOf: ['AUDIT_LOG_VIEW'] },
 ]
 
 function SettingsLayout() {
@@ -24,7 +24,7 @@ function SettingsLayout() {
     <div>
       <nav className="flex gap-1 border-b bg-white px-6">
         {tabs
-          .filter((tab) => can(tab.permission))
+          .filter((tab) => tab.anyOf.some(can))
           .map((tab) => (
             <Link
               key={tab.to}
