@@ -36,8 +36,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api': 'http://localhost:8080',
-      '/auth': 'http://localhost:8180',
+      '/api': process.env.API_PROXY ?? 'http://localhost:8080',
+      '/auth': process.env.AUTH_PROXY ?? 'http://localhost:8180',
     },
   },
 })

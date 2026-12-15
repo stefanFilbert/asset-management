@@ -38,4 +38,5 @@ The dev stack uses host ports 5432, 8180, 7070, 1025 and 8025; stop anything els
 | Backend tests (incl. module boundary check) | `cd backend && ./mvnw verify` |
 | Regenerate the typed API client | `cd backend && ./mvnw verify`, then `cd frontend && npm run api:generate` |
 | Frontend lint / tests / build | `cd frontend && npm run lint && npm test && npm run build` |
+| Browser tests (Playwright; own throwaway stack on ports 25173/28080/28180/25432, removed afterwards) | `cd frontend && npx playwright install chromium --only-shell` once, then `npm run e2e` |
 | Production stack | see the header of `infra/docker-compose.yml` |
