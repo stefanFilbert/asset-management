@@ -3,7 +3,7 @@ package com.assethub.auditlog.web;
 import java.time.OffsetDateTime;
 
 import com.assethub.auditlog.internal.AuditLogQuery;
-import com.assethub.auditlog.internal.AuditLogQuery.Entry;
+import com.assethub.auditlog.internal.AuditLogQuery.AuditLogEntry;
 import com.assethub.auditlog.internal.AuditLogQuery.Filter;
 import com.assethub.shared.web.PageResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,7 +30,7 @@ class AuditLogController {
 	/** Search by user, entity and date, newest first (FR-LOG-02). */
 	@GetMapping
 	@PreAuthorize("@access.can('AUDIT_LOG_VIEW')")
-	PageResponse<Entry> search(
+	PageResponse<AuditLogEntry> search(
 			@RequestParam(required = false) String actor,
 			@RequestParam(required = false) String entity,
 			@RequestParam(required = false) String entityId,

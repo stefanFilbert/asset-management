@@ -25,7 +25,7 @@ public class AuditLogQuery {
 		this.json = json;
 	}
 
-	public PageResponse<Entry> search(Filter f, int page, int size) {
+	public PageResponse<AuditLogEntry> search(Filter f, int page, int size) {
 		var where = new ArrayList<Condition>();
 		if (f.actor() != null) {
 			where.add(AUDIT_LOG.ACTOR_SUBJECT.eq(f.actor()).or(AUDIT_LOG.ACTOR_NAME.containsIgnoreCase(f.actor())));
@@ -41,7 +41,7 @@ public class AuditLogQuery {
 			.orderBy(AUDIT_LOG.AT.desc(), AUDIT_LOG.ID.desc())
 			.limit(size)
 			.offset((long) page * size)
-			.fetch(r -> new Entry(r.getId(), r.getAt(), r.getActorSubject(), r.getActorName(), r.getAction(),
+			.fetch(r -> new AuditLogEntry(r.getId(), r.getAt(), r.getActorSubject(), r.getActorName(), r.getAction(),
 					r.getEntity(), r.getEntityId(), toNode(r.getBefore()), toNode(r.getAfter()), r.getIp()));
 		return new PageResponse<>(items, page, size, total);
 	}
@@ -54,7 +54,7 @@ public class AuditLogQuery {
 	public record Filter(String actor, String entity, String entityId, OffsetDateTime from, OffsetDateTime to) {
 	}
 
-	public record Entry(long id, OffsetDateTime at, String actorSubject, String actorName, String action,
+	public record AuditLogEntry(long id, OffsetDateTime at, String actorSubject, String actorName, String action,
 			String entity, String entityId, JsonNode before, JsonNode after, String ip) {
 	}
 
