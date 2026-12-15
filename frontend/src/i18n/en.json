@@ -112,5 +112,38 @@
     "saved": "Saved.",
     "error": "Could not save.",
     "ADMIN_LOCKOUT": "Admin must keep \"Manage roles & permissions\" with scope All."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "DUPLICATE": "A record with this value already exists.",
+    "FORBIDDEN": "You do not have permission.",
+    "HAS_ACTIVE_CHILDREN": "Deactivate what is inside it first.",
+    "PARENT_INACTIVE": "Activate the parent first.",
+    "INVALID_PARENT": "Invalid parent.",
+    "constraint": {
+      "location_name_unique": "This name is already used at the same place."
+    }
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "add": "Add",
+    "name": "Name",
+    "active": "Active",
+    "inactive": "Inactive",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "showInactive": "Show inactive",
+    "loading": "Loading…",
+    "loadError": "Could not load data.",
+    "empty": "Nothing here yet."
+  },
+  "locations": {
+    "SITE": "Site",
+    "FLOOR": "Floor",
+    "ROOM": "Room",
+    "addSite": "Add site",
+    "addChild": "Add {{kind}}"
   }
 }

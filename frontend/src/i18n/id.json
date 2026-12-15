@@ -112,5 +112,38 @@
     "saved": "Tersimpan.",
     "error": "Gagal menyimpan.",
     "ADMIN_LOCKOUT": "Admin harus tetap punya \"Kelola peran & izin\" dengan cakupan Semua."
+  },
+  "errors": {
+    "generic": "Terjadi kesalahan. Coba lagi.",
+    "DUPLICATE": "Data dengan nilai ini sudah ada.",
+    "FORBIDDEN": "Anda tidak punya izin.",
+    "HAS_ACTIVE_CHILDREN": "Nonaktifkan dulu isinya.",
+    "PARENT_INACTIVE": "Aktifkan dulu induknya.",
+    "INVALID_PARENT": "Induk tidak valid.",
+    "constraint": {
+      "location_name_unique": "Nama ini sudah dipakai di lokasi yang sama."
+    }
+  },
+  "common": {
+    "save": "Simpan",
+    "cancel": "Batal",
+    "edit": "Ubah",
+    "add": "Tambah",
+    "name": "Nama",
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "deactivate": "Nonaktifkan",
+    "activate": "Aktifkan",
+    "showInactive": "Tampilkan yang nonaktif",
+    "loading": "Memuat…",
+    "loadError": "Gagal memuat data.",
+    "empty": "Belum ada data."
+  },
+  "locations": {
+    "SITE": "Lokasi",
+    "FLOOR": "Lantai",
+    "ROOM": "Ruangan",
+    "addSite": "Tambah lokasi",
+    "addChild": "Tambah {{kind}}"
   }
 }
