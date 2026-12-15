@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import com.assethub.asset.AssetCounts;
 import com.assethub.asset.AssetHistoryEntry;
@@ -242,6 +243,14 @@ public class AssetService {
 			o.remove("purchaseCost");
 		}
 		return node;
+	}
+
+	/** The assets with these tags that the user may see, in the order asked; unknown or hidden tags are left out. */
+	@Transactional
+	public List<AssetView> findVisible(List<String> tags) {
+		var byTag = repository.findByTags(tags, access.visible()).stream()
+			.collect(Collectors.toMap(AssetView::tag, this::forReader));
+		return tags.stream().distinct().filter(byTag::containsKey).map(byTag::get).toList();
 	}
 
 	AssetView find(String tag) {

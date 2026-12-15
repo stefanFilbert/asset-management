@@ -7,6 +7,7 @@ import static com.assethub.shared.jooq.Tables.EMPLOYEE;
 import static com.assethub.shared.jooq.Tables.LOCATION;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -55,6 +56,10 @@ class AssetRepository {
 	AssetRepository(DSLContext dsl, JsonMapper json) {
 		this.dsl = dsl;
 		this.json = json;
+	}
+
+	List<AssetView> findByTags(Collection<String> tags, Condition visible) {
+		return select().where(ASSET.TAG.in(tags)).and(visible).fetch(this::toView);
 	}
 
 	Optional<AssetView> findByTag(String tag, Condition visible) {
