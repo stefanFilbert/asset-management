@@ -132,7 +132,10 @@
     "INVALID_EMPLOYEE": "Head and backup must be different, active employees.",
     "INVALID_SITE": "Choose active sites.",
     "OUT_OF_SCOPE": "You can only change categories of your own group.",
-    "INVALID_DEPRECIATION": "Give a method with a tax group or a useful life, or leave all empty to inherit."
+    "INVALID_DEPRECIATION": "Give a method with a tax group or a useful life, or leave all empty to inherit.",
+    "DUPLICATE_KEY": "A field key is used twice.",
+    "INVALID_OPTIONS": "Dropdowns need distinct options; other types have none.",
+    "KEY_IN_USE": "A parent or sub-category already uses this key."
   },
   "common": {
     "save": "Save",
@@ -214,5 +217,30 @@
     "none": "—",
     "inherited": "inherited",
     "months": "{{n}} mo"
+  },
+  "categoryDetail": {
+    "back": "← Categories",
+    "effective": "Effective values",
+    "inheritedFields": "Inherited fields",
+    "ownFields": "Fields of this category",
+    "addField": "Add field",
+    "key": "Key",
+    "label": "Label",
+    "type": "Type",
+    "required": "Required",
+    "options": "Options (comma-separated)",
+    "up": "Up",
+    "down": "Down",
+    "remove": "Remove",
+    "saved": "Saved.",
+    "noFields": "No fields yet.",
+    "types": {
+      "TEXT": "Text",
+      "NUMBER": "Number",
+      "DATE": "Date",
+      "DROPDOWN": "Dropdown",
+      "BOOLEAN": "Yes/No",
+      "ENCRYPTED_TEXT": "Encrypted text"
+    }
   }
 }

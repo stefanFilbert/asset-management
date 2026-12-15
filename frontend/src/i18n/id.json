@@ -132,7 +132,10 @@
     "INVALID_EMPLOYEE": "Kepala dan pengganti harus karyawan aktif dan berbeda orang.",
     "INVALID_SITE": "Pilih lokasi kerja yang aktif.",
     "OUT_OF_SCOPE": "Anda hanya bisa mengubah kategori grup Anda sendiri.",
-    "INVALID_DEPRECIATION": "Isi metode dengan kelompok pajak atau umur manfaat, atau kosongkan semua untuk ikut induk."
+    "INVALID_DEPRECIATION": "Isi metode dengan kelompok pajak atau umur manfaat, atau kosongkan semua untuk ikut induk.",
+    "DUPLICATE_KEY": "Ada kunci field yang dipakai dua kali.",
+    "INVALID_OPTIONS": "Field pilihan butuh opsi yang berbeda-beda; tipe lain tidak boleh punya opsi.",
+    "KEY_IN_USE": "Kunci ini sudah dipakai di induk atau sub-kategori."
   },
   "common": {
     "save": "Simpan",
@@ -214,5 +217,30 @@
     "none": "—",
     "inherited": "mengikuti induk",
     "months": "{{n}} bln"
+  },
+  "categoryDetail": {
+    "back": "← Kategori",
+    "effective": "Nilai yang berlaku",
+    "inheritedFields": "Field dari induk",
+    "ownFields": "Field kategori ini",
+    "addField": "Tambah field",
+    "key": "Kunci",
+    "label": "Label",
+    "type": "Tipe",
+    "required": "Wajib",
+    "options": "Pilihan (pisahkan dengan koma)",
+    "up": "Naik",
+    "down": "Turun",
+    "remove": "Hapus",
+    "saved": "Tersimpan.",
+    "noFields": "Belum ada field.",
+    "types": {
+      "TEXT": "Teks",
+      "NUMBER": "Angka",
+      "DATE": "Tanggal",
+      "DROPDOWN": "Pilihan",
+      "BOOLEAN": "Ya/Tidak",
+      "ENCRYPTED_TEXT": "Teks terenkripsi"
+    }
   }
 }
