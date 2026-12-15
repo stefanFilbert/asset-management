@@ -1,15 +1,116 @@
 {
-  "nav": { "dashboard": "Dashboard", "assets": "Asset register", "assignments": "Assignments", "audits": "Audits", "settings": "Settings" },
-  "topbar": { "search": "Search tag, name, serial, holder…", "scanQr": "Scan QR", "addAsset": "Add asset" },
-  "mobile": { "home": "Home", "scan": "Scan", "myAssets": "My assets", "profile": "Profile" },
+  "nav": {
+    "dashboard": "Dashboard",
+    "assets": "Asset register",
+    "assignments": "Assignments",
+    "audits": "Audits",
+    "settings": "Settings"
+  },
+  "topbar": {
+    "search": "Search tag, name, serial, holder…",
+    "scanQr": "Scan QR",
+    "addAsset": "Add asset",
+    "signOut": "Sign out"
+  },
+  "mobile": {
+    "home": "Home",
+    "scan": "Scan",
+    "myAssets": "My assets",
+    "profile": "Profile"
+  },
   "placeholder": "Page {{page}} is not built yet.",
   "pages": {
-    "dashboard": "Dashboard", "assets": "Asset register", "assetNew": "Add asset", "assetImport": "Import assets",
-    "assetDetail": "Asset {{tag}}", "assetEdit": "Edit asset {{tag}}", "checkOut": "Check out {{tag}}",
-    "assignments": "Assignments", "audits": "Audits", "auditDetail": "Audit {{id}}",
-    "settings": "General settings", "categories": "Categories", "departments": "Departments", "locations": "Locations",
-    "auditLog": "Audit log", "sign": "Sign BAST",
-    "mHome": "Home", "mAssets": "My assets", "mAssetDetail": "Asset {{tag}}", "mScan": "Scan QR",
-    "mOpnameScan": "Opname scan", "mProfile": "Profile"
+    "dashboard": "Dashboard",
+    "assets": "Asset register",
+    "assetNew": "Add asset",
+    "assetImport": "Import assets",
+    "assetDetail": "Asset {{tag}}",
+    "assetEdit": "Edit asset {{tag}}",
+    "checkOut": "Check out {{tag}}",
+    "assignments": "Assignments",
+    "audits": "Audits",
+    "auditDetail": "Audit {{id}}",
+    "settings": "General settings",
+    "categories": "Categories",
+    "departments": "Departments",
+    "locations": "Locations",
+    "auditLog": "Audit log",
+    "sign": "Sign BAST",
+    "mHome": "Home",
+    "mAssets": "My assets",
+    "mAssetDetail": "Asset {{tag}}",
+    "mScan": "Scan QR",
+    "mOpnameScan": "Opname scan",
+    "mProfile": "Profile",
+    "roles": "Roles & permissions"
+  },
+  "roles": {
+    "admin": "Admin",
+    "it-asset-manager": "IT Asset Manager",
+    "ga-asset-manager": "GA Asset Manager",
+    "finance": "Finance",
+    "department-head": "Department Head",
+    "employee": "Employee",
+    "auditor": "Auditor"
+  },
+  "profile": {
+    "roles": "Roles",
+    "language": "Language"
+  },
+  "auditLog": {
+    "actor": "User",
+    "entity": "Entity",
+    "entityId": "Entity ID",
+    "from": "From",
+    "to": "To",
+    "at": "Time",
+    "action": "Action",
+    "ip": "IP",
+    "details": "Details",
+    "before": "Before",
+    "after": "After",
+    "empty": "No entries.",
+    "loading": "Loading…",
+    "error": "Could not load the audit log.",
+    "perPage": "Per page",
+    "prev": "Previous",
+    "next": "Next",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "system": "System"
+  },
+  "permissions": {
+    "ASSET_VIEW": "View assets",
+    "ASSET_EDIT": "Add/edit assets",
+    "ASSET_COST_VIEW": "See cost & book value",
+    "ASSET_IMPORT": "Import assets",
+    "ASSET_CHECKOUT": "Check out / check in",
+    "LABEL_PRINT": "Print QR labels",
+    "CATEGORY_MANAGE": "Manage categories",
+    "CATEGORY_DEPRECIATION_EDIT": "Edit category depreciation",
+    "DEPARTMENT_MANAGE": "Manage departments",
+    "DEPARTMENT_COST_CENTRE_EDIT": "Edit cost centre",
+    "LOCATION_MANAGE": "Manage locations",
+    "OPNAME_MANAGE": "Manage audits",
+    "OPNAME_SCAN": "Scan in audits",
+    "DEPRECIATION_VIEW": "View depreciation",
+    "AUDIT_LOG_VIEW": "View audit log",
+    "PERMISSION_MANAGE": "Manage roles & permissions",
+    "SETTINGS_MANAGE": "Manage settings"
+  },
+  "scopes": {
+    "ALL": "All",
+    "IT": "IT",
+    "COMPANY": "Company",
+    "OWN_DEPARTMENT": "Own department",
+    "OWN": "Own"
+  },
+  "rolesPage": {
+    "role": "Role",
+    "permission": "Permission",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "error": "Could not save.",
+    "ADMIN_LOCKOUT": "Admin must keep \"Manage roles & permissions\" with scope All."
   }
 }

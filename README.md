@@ -36,6 +36,6 @@ The dev stack uses host ports 5432, 8180, 7070, 1025 and 8025; stop anything els
 | Task | Command |
 |------|---------|
 | Backend tests (incl. module boundary check) | `cd backend && ./mvnw verify` |
-| Regenerate the typed API client (API running) | `cd frontend && npm run api:generate` |
+| Regenerate the typed API client | `cd backend && ./mvnw verify`, then `cd frontend && npm run api:generate` |
 | Frontend lint / tests / build | `cd frontend && npm run lint && npm test && npm run build` |
 | Production stack | see the header of `infra/docker-compose.yml` |

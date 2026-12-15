@@ -1,10 +1,10 @@
 import { defineConfig } from 'orval'
 
 // Generates typed TanStack Query hooks from the backend OpenAPI document (NFR-MNT-02).
-// Run with the API up: npm run api:generate
+// The document is written by the backend tests: (cd backend && ./mvnw verify), then npm run api:generate
 export default defineConfig({
   assethub: {
-    input: process.env.OPENAPI_URL ?? 'http://localhost:8080/api/v1/openapi',
+    input: process.env.OPENAPI_URL ?? '../backend/target/openapi.json',
     output: {
       mode: 'tags-split',
       target: 'src/api/generated',

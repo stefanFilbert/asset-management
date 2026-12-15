@@ -28,3 +28,6 @@ export async function requireUser(returnTo: string) {
   await userManager.signinRedirect({ state: { returnTo } })
   return new Promise<never>(() => {}) // the browser is leaving the page
 }
+
+/** Ends the Keycloak session too, not just the local one (FR-AUTH-05). */
+export const signOut = () => userManager.signoutRedirect()

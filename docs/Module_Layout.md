@@ -121,7 +121,7 @@ asset/
 - `web/` calls the module's own `internal/` services; it never calls another module's internals.
 - Repositories are the only classes that use the jOOQ `DSLContext` for writes to the module's own tables.
 - Events stay in the top-level package so other modules can listen to them. A sub-package such as `events/` would be internal unless marked with `@NamedInterface`.
-- Generated jOOQ classes are in `com.assethub.jooq` (under `target/generated-sources`) and are shared by all modules.
+- Generated jOOQ classes are in `com.assethub.shared.jooq` (under `target/generated-sources`) and are shared by all modules.
 
 ### 3.3 Module catalogue
 
