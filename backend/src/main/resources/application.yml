@@ -55,3 +55,8 @@ management:
     health:
       probes:
         enabled: true
+
+assethub:
+  # AES-256 key for secrets at rest (NFR-SEC-05), base64 of 32 bytes. The default is for local development only;
+  # the prod profile has no default, so the API refuses to start without ENCRYPTION_KEY. Losing the key loses the secrets.
+  encryption-key: ${ENCRYPTION_KEY:4vf6BMBhreHrWbytCyq5c+EVyU4gNOs3c7biCXfrC28=}

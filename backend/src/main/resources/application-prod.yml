@@ -3,3 +3,6 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+
+assethub:
+  encryption-key: ${ENCRYPTION_KEY}
