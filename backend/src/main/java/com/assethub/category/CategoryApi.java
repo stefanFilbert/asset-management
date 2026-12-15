@@ -1,6 +1,7 @@
 package com.assethub.category;
 
 import java.util.Map;
+import java.util.Set;
 
 import com.assethub.category.internal.CategoryService;
 import com.assethub.shared.web.Problems;
@@ -19,6 +20,19 @@ public class CategoryApi {
 
 	public CategoryDetail detail(long categoryId) {
 		return service.detail(categoryId);
+	}
+
+	/** The category and all its sub-categories, so filtering on a category includes them. */
+	public Set<Long> withDescendants(long categoryId) {
+		return service.withDescendants(categoryId);
+	}
+
+	/**
+	 * Reserves the next asset tag of the category (FR-ADD-02), for example {@code AST-LPT-00042}. Locks the category
+	 * row until the caller's transaction ends, so two saves never get the same number.
+	 */
+	public String nextTag(long categoryId) {
+		return service.nextTag(categoryId);
 	}
 
 	/**
