@@ -1,0 +1,39 @@
+import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { requireUser } from '@/auth/oidc'
+
+/** Mobile shell for /m/*: one-handed use at 360 px, touch targets ≥ 44 px (FR-ESS-05, NFR-USA-03). */
+export const Route = createFileRoute('/m')({
+  beforeLoad: ({ location }) => requireUser(location.href),
+  component: MobileShell,
+})
+
+const tabs = [
+  { to: '/m', key: 'home' },
+  { to: '/m/scan', key: 'scan' },
+  { to: '/m/assets', key: 'myAssets' },
+  { to: '/m/profile', key: 'profile' },
+] as const
+
+function MobileShell() {
+  const { t } = useTranslation()
+  return (
+    <div className="flex min-h-dvh flex-col bg-white text-slate-900">
+      <main className="flex-1 pb-16">
+        <Outlet />
+      </main>
+      <nav className="fixed inset-x-0 bottom-0 grid grid-cols-4 border-t bg-white pb-[env(safe-area-inset-bottom)]">
+        {tabs.map((tab) => (
+          <Link
+            key={tab.to}
+            to={tab.to}
+            activeOptions={{ exact: tab.to === '/m' }}
+            className="flex h-14 items-center justify-center text-sm [&.active]:font-semibold"
+          >
+            {t(`mobile.${tab.key}`)}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  )
+}

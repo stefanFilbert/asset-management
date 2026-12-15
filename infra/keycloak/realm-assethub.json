@@ -1,0 +1,84 @@
+{
+  "realm": "assethub",
+  "displayName": "AssetHub",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "id",
+    "en"
+  ],
+  "defaultLocale": "id",
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 28800,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "admin",
+        "description": "System owner; full access, configuration"
+      },
+      {
+        "name": "it-asset-manager",
+        "description": "Manages IT assets and licences"
+      },
+      {
+        "name": "ga-asset-manager",
+        "description": "Manages company assets, pool cars, facilities"
+      },
+      {
+        "name": "finance",
+        "description": "Cost, depreciation, disposal approval"
+      },
+      {
+        "name": "department-head",
+        "description": "Approves own department's requests"
+      },
+      {
+        "name": "employee",
+        "description": "Own assets, signs BAST, requests and returns"
+      },
+      {
+        "name": "auditor",
+        "description": "Stock opname scanning"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "assethub-spa",
+      "name": "AssetHub web app",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "${ASSETHUB_URL}",
+      "redirectUris": [
+        "${ASSETHUB_URL}/signin-callback"
+      ],
+      "webOrigins": [
+        "${ASSETHUB_URL}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${ASSETHUB_URL}/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "assethub-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "assethub-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ]
+}

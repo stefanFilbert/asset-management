@@ -1,0 +1,137 @@
+{
+  "realm": "assethub",
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@assethub.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "User",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin",
+        "employee"
+      ]
+    },
+    {
+      "username": "it.manager",
+      "enabled": true,
+      "email": "it.manager@assethub.local",
+      "emailVerified": true,
+      "firstName": "IT",
+      "lastName": "Manager",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "employee",
+        "it-asset-manager"
+      ]
+    },
+    {
+      "username": "ga.manager",
+      "enabled": true,
+      "email": "ga.manager@assethub.local",
+      "emailVerified": true,
+      "firstName": "GA",
+      "lastName": "Manager",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "employee",
+        "ga-asset-manager"
+      ]
+    },
+    {
+      "username": "finance",
+      "enabled": true,
+      "email": "finance@assethub.local",
+      "emailVerified": true,
+      "firstName": "Finance",
+      "lastName": "User",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "employee",
+        "finance"
+      ]
+    },
+    {
+      "username": "dept.head",
+      "enabled": true,
+      "email": "dept.head@assethub.local",
+      "emailVerified": true,
+      "firstName": "Dept",
+      "lastName": "Head",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "department-head",
+        "employee"
+      ]
+    },
+    {
+      "username": "employee",
+      "enabled": true,
+      "email": "employee@assethub.local",
+      "emailVerified": true,
+      "firstName": "Employee",
+      "lastName": "User",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "employee"
+      ]
+    },
+    {
+      "username": "auditor",
+      "enabled": true,
+      "email": "auditor@assethub.local",
+      "emailVerified": true,
+      "firstName": "Auditor",
+      "lastName": "User",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "auditor",
+        "employee"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+# Local development: only the services the API and Vite dev server need.
+#   docker compose -f docker-compose.dev.yml up -d
+#   (cd ../backend && ./mvnw spring-boot:run)     → http://localhost:8080
+#   (cd ../frontend && npm run dev)               → http://localhost:5173
+# Dev users (password "dev"): admin, it.manager, ga.manager, finance, dept.head, employee, auditor
+name: assethub-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: assethub
+      POSTGRES_USER: assethub
+      POSTGRES_PASSWORD: assethub
+      KEYCLOAK_DB_PASSWORD: keycloak
+    ports: ["5432:5432"]
+    volumes:
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U assethub -d assethub"]
+      interval: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      ASSETHUB_URL: http://localhost:5173
+    ports: ["8180:8080"]
+    volumes:
+      - ./keycloak/realm-assethub.json:/opt/keycloak/data/import/assethub-realm.json:ro
+      - ./keycloak/dev/assethub-users-0.json:/opt/keycloak/data/import/assethub-users-0.json:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  object-storage:
+    image: versity/versitygw:v1.12.0
+    environment:
+      ROOT_ACCESS_KEY: assethub
+      ROOT_SECRET_KEY: assethub-dev
+    command: ["--port", ":7070", "posix", "/data"]
+    ports: ["7070:7070"]
+    volumes:
+      - object_data:/data
+
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports: ["1025:1025", "8025:8025"]   # SMTP, web UI at http://localhost:8025
+
+volumes:
+  postgres_data:
+  object_data:

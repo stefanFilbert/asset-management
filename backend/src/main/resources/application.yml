@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: assethub-api
+  messages:
+    basename: i18n/messages
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/assethub}
+    username: ${DB_USER:assethub}
+    password: ${DB_PASSWORD:assethub}
+  jooq:
+    sql-dialect: postgres
+  flyway:
+    locations: classpath:db/migration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Must equal the token's "iss": the URL the browser used (Vite dev server locally, the public domain in prod).
+          issuer-uri: ${OIDC_ISSUER_URI:http://localhost:5173/auth/realms/assethub}
+          # Keys are fetched directly from Keycloak.
+          jwk-set-uri: ${OIDC_JWK_SET_URI:http://localhost:8180/auth/realms/assethub/protocol/openid-connect/certs}
+          audiences: assethub-api
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+  servlet:
+    multipart:
+      max-file-size: 10MB        # FR-ADD-06
+      max-request-size: 50MB
+
+server:
+  forward-headers-strategy: framework   # behind Caddy
+
+springdoc:
+  api-docs:
+    path: /api/v1/openapi
+  swagger-ui:
+    path: /api/v1/docs
+
+management:
+  health:
+    mail:
+      enabled: false   # an SMTP outage must not mark the API down; failed deliveries are alerted on instead (SRS §5.7)
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true

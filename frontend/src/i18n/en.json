@@ -1,0 +1,15 @@
+{
+  "nav": { "dashboard": "Dashboard", "assets": "Asset register", "assignments": "Assignments", "audits": "Audits", "settings": "Settings" },
+  "topbar": { "search": "Search tag, name, serial, holder…", "scanQr": "Scan QR", "addAsset": "Add asset" },
+  "mobile": { "home": "Home", "scan": "Scan", "myAssets": "My assets", "profile": "Profile" },
+  "placeholder": "Page {{page}} is not built yet.",
+  "pages": {
+    "dashboard": "Dashboard", "assets": "Asset register", "assetNew": "Add asset", "assetImport": "Import assets",
+    "assetDetail": "Asset {{tag}}", "assetEdit": "Edit asset {{tag}}", "checkOut": "Check out {{tag}}",
+    "assignments": "Assignments", "audits": "Audits", "auditDetail": "Audit {{id}}",
+    "settings": "General settings", "categories": "Categories", "departments": "Departments", "locations": "Locations",
+    "auditLog": "Audit log", "sign": "Sign BAST",
+    "mHome": "Home", "mAssets": "My assets", "mAssetDetail": "Asset {{tag}}", "mScan": "Scan QR",
+    "mOpnameScan": "Opname scan", "mProfile": "Profile"
+  }
+}
