@@ -1,15 +1,46 @@
 {
-  "nav": { "dashboard": "Dasbor", "assets": "Daftar aset", "assignments": "Penugasan", "audits": "Stock opname", "settings": "Pengaturan" },
-  "topbar": { "search": "Cari tag, nama, serial, pemegang…", "scanQr": "Pindai QR", "addAsset": "Tambah aset" },
-  "mobile": { "home": "Beranda", "scan": "Pindai", "myAssets": "Aset saya", "profile": "Profil" },
+  "nav": {
+    "dashboard": "Dasbor",
+    "assets": "Daftar aset",
+    "assignments": "Penugasan",
+    "audits": "Stock opname",
+    "settings": "Pengaturan"
+  },
+  "topbar": {
+    "search": "Cari tag, nama, serial, pemegang…",
+    "scanQr": "Pindai QR",
+    "addAsset": "Tambah aset",
+    "signOut": "Keluar"
+  },
+  "mobile": {
+    "home": "Beranda",
+    "scan": "Pindai",
+    "myAssets": "Aset saya",
+    "profile": "Profil"
+  },
   "placeholder": "Halaman {{page}} belum dibuat.",
   "pages": {
-    "dashboard": "Dasbor", "assets": "Daftar aset", "assetNew": "Tambah aset", "assetImport": "Impor aset",
-    "assetDetail": "Detail aset {{tag}}", "assetEdit": "Ubah aset {{tag}}", "checkOut": "Serah terima {{tag}}",
-    "assignments": "Penugasan", "audits": "Stock opname", "auditDetail": "Stock opname {{id}}",
-    "settings": "Pengaturan umum", "categories": "Kategori", "departments": "Departemen", "locations": "Lokasi",
-    "auditLog": "Log audit", "sign": "Tanda tangan BAST",
-    "mHome": "Beranda", "mAssets": "Aset saya", "mAssetDetail": "Aset {{tag}}", "mScan": "Pindai QR",
-    "mOpnameScan": "Pindai stock opname", "mProfile": "Profil"
+    "dashboard": "Dasbor",
+    "assets": "Daftar aset",
+    "assetNew": "Tambah aset",
+    "assetImport": "Impor aset",
+    "assetDetail": "Detail aset {{tag}}",
+    "assetEdit": "Ubah aset {{tag}}",
+    "checkOut": "Serah terima {{tag}}",
+    "assignments": "Penugasan",
+    "audits": "Stock opname",
+    "auditDetail": "Stock opname {{id}}",
+    "settings": "Pengaturan umum",
+    "categories": "Kategori",
+    "departments": "Departemen",
+    "locations": "Lokasi",
+    "auditLog": "Log audit",
+    "sign": "Tanda tangan BAST",
+    "mHome": "Beranda",
+    "mAssets": "Aset saya",
+    "mAssetDetail": "Aset {{tag}}",
+    "mScan": "Pindai QR",
+    "mOpnameScan": "Pindai stock opname",
+    "mProfile": "Profil"
   }
 }
