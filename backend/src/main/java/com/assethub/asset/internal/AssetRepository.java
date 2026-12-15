@@ -80,6 +80,17 @@ class AssetRepository {
 			.execute() == 1;
 	}
 
+	/** False when the status was changed meanwhile. */
+	boolean updateStatus(long id, AssetStatus from, AssetStatus to, String actor) {
+		return dsl.update(ASSET)
+			.set(ASSET.STATUS, to.name())
+			.set(ASSET.VERSION, ASSET.VERSION.plus(1))
+			.set(ASSET.UPDATED_AT, OffsetDateTime.now())
+			.set(ASSET.UPDATED_BY, actor)
+			.where(ASSET.ID.eq(id).and(ASSET.STATUS.eq(from.name())))
+			.execute() == 1;
+	}
+
 	private AssetRecord fields(AssetInput in, Map<String, Object> customFields, String actor) {
 		var r = dsl.newRecord(ASSET);
 		r.setName(in.name());

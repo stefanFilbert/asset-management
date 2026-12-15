@@ -194,6 +194,34 @@ public class AssetService {
 		return forReader(after);
 	}
 
+	/**
+	 * Status set by hand (FR-AST-09). Moving into or out of "in use" belongs to check-out and check-in, except
+	 * sending a held asset to maintenance. Publishing a draft checks the required custom fields.
+	 */
+	@Transactional
+	public AssetView changeStatus(String tag, AssetStatus target, String reason) {
+		var before = find(tag);
+		requireEdit(before.group());
+		var from = before.status();
+		boolean manual = target != AssetStatus.IN_USE && (from != AssetStatus.IN_USE || target == AssetStatus.MAINTENANCE);
+		if (!from.canMoveTo(target) || !manual) {
+			throw Problems.of(HttpStatus.CONFLICT, "INVALID_TRANSITION", "An asset cannot go from " + from + " to " + target + " here.");
+		}
+		if (from == AssetStatus.DRAFT) {
+			var values = new LinkedHashMap<String, Object>();
+			before.customFields().forEach((key, value) -> values.put(key, isEncrypted(value) ? "set" : value));
+			categories.validateCustomFields(before.categoryId(), values, false);
+		}
+		if (!repository.updateStatus(before.id(), from, target, access.user().username())) {
+			throw Problems.of(HttpStatus.CONFLICT, "VERSION_CONFLICT", "Someone else changed this asset. Reload and try again.");
+		}
+		var after = new LinkedHashMap<String, Object>();
+		after.put("status", target);
+		if (reason != null && !reason.isBlank()) after.put("reason", reason.strip());
+		auditLog.record(AuditAction.STATUS_CHANGE, "asset", String.valueOf(before.id()), Map.of("status", from), after);
+		return forReader(find(tag));
+	}
+
 	AssetView find(String tag) {
 		return repository.findByTag(tag, access.visible()).orElseThrow(() -> Problems.notFound("Asset", tag));
 	}

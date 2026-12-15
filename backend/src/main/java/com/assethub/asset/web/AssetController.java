@@ -113,6 +113,16 @@ class AssetController {
 		return service.update(tag, version(ifMatch), body.toInput());
 	}
 
+	/** Valid moves only (FR-AST-09); 409 INVALID_TRANSITION otherwise. Check-out and check-in set "in use". */
+	@PostMapping("/{tag}/status")
+	@PreAuthorize("@access.can('ASSET_EDIT')")
+	AssetView changeAssetStatus(@PathVariable String tag, @RequestBody @Valid StatusRequest body) {
+		return service.changeStatus(tag, body.status(), body.reason());
+	}
+
+	record StatusRequest(@NotNull AssetStatus status, @Size(max = 500) String reason) {
+	}
+
 	private static long version(String ifMatch) {
 		try {
 			return Long.parseLong(ifMatch.replace("W/", "").replace("\"", "").strip());

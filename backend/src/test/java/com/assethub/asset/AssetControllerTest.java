@@ -153,6 +153,39 @@ class AssetControllerTest {
 		assertThat(dsl.fetchCount(AUDIT_LOG, AUDIT_LOG.ENTITY.eq("employee").and(AUDIT_LOG.ACTION.eq("UPDATE")))).isPositive();
 	}
 
+	@Test
+	void statusFollowsTheLifeCycle() throws Exception {
+		var c = category("IT", "{}");
+		fields(c.id, "[{\"key\":\"ram_gb\",\"label\":\"RAM\",\"type\":\"NUMBER\",\"required\":true}]");
+		var tag = tag(create("admin", asset(c.id, "\"draft\":true")));
+		moveTo(tag, "AVAILABLE").andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.ram_gb").value("REQUIRED"));
+		update("admin", tag, 0, asset(c.id, "\"customFields\":{\"ram_gb\":8}")).andExpect(status().isOk());
+		moveTo(tag, "AVAILABLE").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("AVAILABLE"));
+		moveTo(tag, "IN_USE").andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("INVALID_TRANSITION"));
+		moveTo(tag, "DISPOSED").andExpect(status().isConflict());
+		moveTo(tag, "RETIRED").andExpect(status().isOk());
+		moveTo(tag, "DISPOSED").andExpect(status().isOk());
+		moveTo(tag, "AVAILABLE").andExpect(status().isConflict());
+		update("admin", tag, 4, asset(c.id, "\"customFields\":{\"ram_gb\":8}")).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("ASSET_DISPOSED"));
+		assertThat(dsl.fetchCount(AUDIT_LOG, AUDIT_LOG.ACTION.eq("STATUS_CHANGE").and(AUDIT_LOG.AFTER.cast(String.class).contains("old")))).isEqualTo(3);
+	}
+
+	@Test
+	void everyStatusChangeIsAllowedOnlyAlongTheMachine() {
+		assertThat(AssetStatus.DRAFT.next()).containsExactly(AssetStatus.AVAILABLE);
+		assertThat(AssetStatus.DISPOSED.next()).isEmpty();
+		for (var s : AssetStatus.values()) {
+			assertThat(s.canMoveTo(s)).as(s + " to itself").isFalse();
+			assertThat(s.canMoveTo(AssetStatus.DRAFT)).as("back to draft from " + s).isFalse();
+		}
+	}
+
+	private ResultActions moveTo(String tag, String status) throws Exception {
+		return mvc.perform(post("/api/v1/assets/" + tag + "/status").with(user("admin")).contentType(MediaType.APPLICATION_JSON)
+			.content("{\"status\":\"%s\",\"reason\":\"old\"}".formatted(status)));
+	}
+
 	// --- helpers
 
 	record Category(long id, String prefix) {
