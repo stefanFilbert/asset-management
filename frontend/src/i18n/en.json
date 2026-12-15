@@ -123,9 +123,12 @@
     "INVALID_PARENT": "Invalid parent.",
     "constraint": {
       "location_name_unique": "This name is already used at the same place.",
-      "employee_email_unique": "Another employee already uses this email."
+      "employee_email_unique": "Another employee already uses this email.",
+      "department_code_unique": "This department code is already used."
     },
-    "INVALID_DEPARTMENT": "The department must be active."
+    "INVALID_DEPARTMENT": "The department must be active.",
+    "INVALID_EMPLOYEE": "Head and backup must be different, active employees.",
+    "INVALID_SITE": "Choose active sites."
   },
   "common": {
     "save": "Save",
@@ -161,5 +164,23 @@
     "none": "—",
     "ACTIVE": "Active",
     "LEFT": "Left"
+  },
+  "departments": {
+    "add": "Add department",
+    "code": "Code",
+    "parent": "Parent",
+    "head": "Head",
+    "backup": "Backup approver",
+    "headAway": "Head is away",
+    "away": "away",
+    "costCentre": "Cost centre",
+    "sites": "Sites",
+    "status": "Status",
+    "none": "—"
+  },
+  "picker": {
+    "search": "Type a name or email…",
+    "clear": "Clear",
+    "noMatch": "No match."
   }
 }

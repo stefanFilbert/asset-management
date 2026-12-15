@@ -123,9 +123,12 @@
     "INVALID_PARENT": "Induk tidak valid.",
     "constraint": {
       "location_name_unique": "Nama ini sudah dipakai di lokasi yang sama.",
-      "employee_email_unique": "Email ini sudah dipakai karyawan lain."
+      "employee_email_unique": "Email ini sudah dipakai karyawan lain.",
+      "department_code_unique": "Kode departemen ini sudah dipakai."
     },
-    "INVALID_DEPARTMENT": "Departemen harus aktif."
+    "INVALID_DEPARTMENT": "Departemen harus aktif.",
+    "INVALID_EMPLOYEE": "Kepala dan pengganti harus karyawan aktif dan berbeda orang.",
+    "INVALID_SITE": "Pilih lokasi kerja yang aktif."
   },
   "common": {
     "save": "Simpan",
@@ -161,5 +164,23 @@
     "none": "—",
     "ACTIVE": "Aktif",
     "LEFT": "Keluar"
+  },
+  "departments": {
+    "add": "Tambah departemen",
+    "code": "Kode",
+    "parent": "Induk",
+    "head": "Kepala",
+    "backup": "Pengganti",
+    "headAway": "Kepala sedang tidak di tempat",
+    "away": "tidak di tempat",
+    "costCentre": "Cost centre",
+    "sites": "Lokasi kerja",
+    "status": "Status",
+    "none": "—"
+  },
+  "picker": {
+    "search": "Ketik nama atau email…",
+    "clear": "Hapus",
+    "noMatch": "Tidak ditemukan."
   }
 }
