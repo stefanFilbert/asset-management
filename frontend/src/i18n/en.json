@@ -42,5 +42,18 @@
     "mScan": "Scan QR",
     "mOpnameScan": "Opname scan",
     "mProfile": "Profile"
+  },
+  "roles": {
+    "admin": "Admin",
+    "it-asset-manager": "IT Asset Manager",
+    "ga-asset-manager": "GA Asset Manager",
+    "finance": "Finance",
+    "department-head": "Department Head",
+    "employee": "Employee",
+    "auditor": "Auditor"
+  },
+  "profile": {
+    "roles": "Roles",
+    "language": "Language"
   }
 }

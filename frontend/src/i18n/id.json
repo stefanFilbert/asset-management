@@ -42,5 +42,18 @@
     "mScan": "Pindai QR",
     "mOpnameScan": "Pindai stock opname",
     "mProfile": "Profil"
+  },
+  "roles": {
+    "admin": "Admin",
+    "it-asset-manager": "Manajer Aset TI",
+    "ga-asset-manager": "Manajer Aset GA",
+    "finance": "Keuangan",
+    "department-head": "Kepala Departemen",
+    "employee": "Karyawan",
+    "auditor": "Auditor"
+  },
+  "profile": {
+    "roles": "Peran",
+    "language": "Bahasa"
   }
 }
