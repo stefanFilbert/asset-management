@@ -1,6 +1,8 @@
 package com.assethub.category;
 
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 import com.assethub.category.internal.CategoryService;
 import com.assethub.shared.web.Problems;
@@ -21,15 +23,37 @@ public class CategoryApi {
 		return service.detail(categoryId);
 	}
 
+	/** The category and all its sub-categories, so filtering on a category includes them. */
+	public Set<Long> withDescendants(long categoryId) {
+		return service.withDescendants(categoryId);
+	}
+
+	/**
+	 * Reserves the next asset tag of the category (FR-ADD-02), for example {@code AST-LPT-00042}. Locks the category
+	 * row until the caller's transaction ends, so two saves never get the same number.
+	 */
+	public String nextTag(long categoryId) {
+		return service.nextTag(categoryId);
+	}
+
 	/**
 	 * Validates custom-field values for a category, including inherited fields, and returns them normalised.
 	 * Throws 400 {@code INVALID_CUSTOM_FIELDS} with {@code errors: {key: code}} when any value is wrong.
 	 */
 	public Map<String, Object> validateCustomFields(long categoryId, Map<String, ?> values) {
+		return validateCustomFields(categoryId, values, false);
+	}
+
+	/** As above; with {@code allowMissingRequired} a draft may leave required fields empty (FR-ADD-08). */
+	public Map<String, Object> validateCustomFields(long categoryId, Map<String, ?> values, boolean allowMissingRequired) {
 		var result = service.validateCustomFields(categoryId, values);
-		if (!result.errors().isEmpty()) {
+		var errors = new TreeMap<>(result.errors());
+		if (allowMissingRequired) {
+			errors.values().removeIf("REQUIRED"::equals);
+		}
+		if (!errors.isEmpty()) {
 			var e = Problems.of(HttpStatus.BAD_REQUEST, "INVALID_CUSTOM_FIELDS", "Some custom fields are invalid.");
-			e.getBody().setProperty("errors", result.errors());
+			e.getBody().setProperty("errors", errors);
 			throw e;
 		}
 		return result.values();

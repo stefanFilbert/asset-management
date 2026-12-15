@@ -364,6 +364,155 @@ export interface CategoryDetail {
   fields?: CustomField[];
 }
 
+export type AssetRequestCondition = typeof AssetRequestCondition[keyof typeof AssetRequestCondition];
+
+
+export const AssetRequestCondition = {
+  GOOD: 'GOOD',
+  FAIR: 'FAIR',
+  POOR: 'POOR',
+  BROKEN: 'BROKEN',
+} as const;
+
+export type AssetRequestDepreciationMethod = typeof AssetRequestDepreciationMethod[keyof typeof AssetRequestDepreciationMethod];
+
+
+export const AssetRequestDepreciationMethod = {
+  STRAIGHT_LINE: 'STRAIGHT_LINE',
+  DECLINING_BALANCE: 'DECLINING_BALANCE',
+  NONE: 'NONE',
+} as const;
+
+export type AssetRequestCustomFields = {[key: string]: unknown};
+
+export interface AssetRequest {
+  categoryId: number;
+  /**
+     * @minLength 0
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minLength 0
+     * @maxLength 80
+     */
+  brand?: string;
+  /**
+     * @minLength 0
+     * @maxLength 120
+     */
+  model?: string;
+  /**
+     * @minLength 0
+     * @maxLength 80
+     */
+  serial?: string;
+  /**
+     * @minLength 0
+     * @maxLength 63
+     */
+  hostname?: string;
+  condition: AssetRequestCondition;
+  locationId?: number;
+  departmentId?: number;
+  /** @minimum 0 */
+  purchaseCost?: number;
+  purchaseDate?: string;
+  /**
+     * @minLength 0
+     * @maxLength 160
+     */
+  vendor?: string;
+  /**
+     * @minLength 0
+     * @maxLength 64
+     */
+  poNumber?: string;
+  warrantyEnd?: string;
+  depreciationMethod?: AssetRequestDepreciationMethod;
+  /**
+     * @maximum 600
+     * @exclusiveMinimum 0
+     */
+  usefulLifeMonths?: number;
+  customFields?: AssetRequestCustomFields;
+  draft?: boolean;
+}
+
+export type AssetViewGroup = typeof AssetViewGroup[keyof typeof AssetViewGroup];
+
+
+export const AssetViewGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export type AssetViewStatus = typeof AssetViewStatus[keyof typeof AssetViewStatus];
+
+
+export const AssetViewStatus = {
+  DRAFT: 'DRAFT',
+  AVAILABLE: 'AVAILABLE',
+  IN_USE: 'IN_USE',
+  MAINTENANCE: 'MAINTENANCE',
+  RETIRED: 'RETIRED',
+  DISPOSED: 'DISPOSED',
+} as const;
+
+export type AssetViewCondition = typeof AssetViewCondition[keyof typeof AssetViewCondition];
+
+
+export const AssetViewCondition = {
+  GOOD: 'GOOD',
+  FAIR: 'FAIR',
+  POOR: 'POOR',
+  BROKEN: 'BROKEN',
+} as const;
+
+export type AssetViewDepreciationMethod = typeof AssetViewDepreciationMethod[keyof typeof AssetViewDepreciationMethod];
+
+
+export const AssetViewDepreciationMethod = {
+  STRAIGHT_LINE: 'STRAIGHT_LINE',
+  DECLINING_BALANCE: 'DECLINING_BALANCE',
+  NONE: 'NONE',
+} as const;
+
+export type AssetViewCustomFields = {[key: string]: unknown};
+
+export interface AssetView {
+  id?: number;
+  tag?: string;
+  name?: string;
+  group?: AssetViewGroup;
+  categoryId?: number;
+  categoryName?: string;
+  brand?: string;
+  model?: string;
+  serial?: string;
+  hostname?: string;
+  status?: AssetViewStatus;
+  condition?: AssetViewCondition;
+  locationId?: number;
+  locationName?: string;
+  departmentId?: number;
+  departmentName?: string;
+  holderId?: number;
+  holderName?: string;
+  purchaseCost?: number;
+  purchaseDate?: string;
+  vendor?: string;
+  poNumber?: string;
+  warrantyEnd?: string;
+  depreciationMethod?: AssetViewDepreciationMethod;
+  usefulLifeMonths?: number;
+  customFields?: AssetViewCustomFields;
+  secretFields?: string[];
+  version?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export type CreateLocationKind = typeof CreateLocationKind[keyof typeof CreateLocationKind];
 
 
@@ -383,6 +532,15 @@ export interface CreateLocation {
   name: string;
 }
 
+export interface LabelRequest {
+  /**
+     * @minItems 0
+     * @maxItems 500
+     * @items.minLength 1
+     */
+  tags: string[];
+}
+
 export type CreateCategoryGroup = typeof CreateCategoryGroup[keyof typeof CreateCategoryGroup];
 
 
@@ -394,6 +552,27 @@ export const CreateCategoryGroup = {
 export interface CreateCategory {
   group: CreateCategoryGroup;
   fields: CategoryFields;
+}
+
+export type StatusRequestStatus = typeof StatusRequestStatus[keyof typeof StatusRequestStatus];
+
+
+export const StatusRequestStatus = {
+  DRAFT: 'DRAFT',
+  AVAILABLE: 'AVAILABLE',
+  IN_USE: 'IN_USE',
+  MAINTENANCE: 'MAINTENANCE',
+  RETIRED: 'RETIRED',
+  DISPOSED: 'DISPOSED',
+} as const;
+
+export interface StatusRequest {
+  status: StatusRequestStatus;
+  /**
+     * @minLength 0
+     * @maxLength 500
+     */
+  reason?: string;
 }
 
 export type PermissionMatrixPermissionsItem = typeof PermissionMatrixPermissionsItem[keyof typeof PermissionMatrixPermissionsItem];
@@ -488,6 +667,34 @@ export interface PageResponseAuditLogEntry {
   total?: number;
 }
 
+export interface PageResponseAssetView {
+  items?: AssetView[];
+  page?: number;
+  size?: number;
+  total?: number;
+}
+
+export interface AssetHistoryEntry {
+  at?: string;
+  actorName?: string;
+  action?: string;
+  before?: JsonNode;
+  after?: JsonNode;
+}
+
+export interface PageResponseAssetHistoryEntry {
+  items?: AssetHistoryEntry[];
+  page?: number;
+  size?: number;
+  total?: number;
+}
+
+export interface AssetCounts {
+  all?: number;
+  it?: number;
+  company?: number;
+}
+
 export type ListLocationsParams = {
   includeInactive?: boolean;
 };
@@ -511,6 +718,44 @@ export type ListCategoriesParams = {
   includeInactive?: boolean;
 };
 
+export type ListAssetsParams = {
+  q?: string;
+  group?: ListAssetsGroup;
+  categoryId?: number;
+  status?: ListAssetsStatusItem[];
+  locationId?: number;
+  departmentId?: number;
+  holderId?: number;
+  /** @minimum 0 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: number;
+  sort?: string;
+};
+
+export type ListAssetsGroup = typeof ListAssetsGroup[keyof typeof ListAssetsGroup];
+
+
+export const ListAssetsGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export type ListAssetsStatusItem = typeof ListAssetsStatusItem[keyof typeof ListAssetsStatusItem];
+
+
+export const ListAssetsStatusItem = {
+  DRAFT: 'DRAFT',
+  AVAILABLE: 'AVAILABLE',
+  IN_USE: 'IN_USE',
+  MAINTENANCE: 'MAINTENANCE',
+  RETIRED: 'RETIRED',
+  DISPOSED: 'DISPOSED',
+} as const;
+
 export type SearchAuditLogParams = {
   actor?: string;
   entity?: string;
@@ -525,4 +770,75 @@ export type SearchAuditLogParams = {
    */
   size?: number;
 };
+
+export type GetAssetHistoryParams = {
+  /** @minimum 0 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: number;
+};
+
+export type ExportAssetsParams = {
+  q?: string;
+  group?: ExportAssetsGroup;
+  categoryId?: number;
+  status?: ExportAssetsStatusItem[];
+  locationId?: number;
+  departmentId?: number;
+  holderId?: number;
+  sort?: string;
+};
+
+export type ExportAssetsGroup = typeof ExportAssetsGroup[keyof typeof ExportAssetsGroup];
+
+
+export const ExportAssetsGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export type ExportAssetsStatusItem = typeof ExportAssetsStatusItem[keyof typeof ExportAssetsStatusItem];
+
+
+export const ExportAssetsStatusItem = {
+  DRAFT: 'DRAFT',
+  AVAILABLE: 'AVAILABLE',
+  IN_USE: 'IN_USE',
+  MAINTENANCE: 'MAINTENANCE',
+  RETIRED: 'RETIRED',
+  DISPOSED: 'DISPOSED',
+} as const;
+
+export type CountAssetsParams = {
+  q?: string;
+  group?: CountAssetsGroup;
+  categoryId?: number;
+  status?: CountAssetsStatusItem[];
+  locationId?: number;
+  departmentId?: number;
+  holderId?: number;
+};
+
+export type CountAssetsGroup = typeof CountAssetsGroup[keyof typeof CountAssetsGroup];
+
+
+export const CountAssetsGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export type CountAssetsStatusItem = typeof CountAssetsStatusItem[keyof typeof CountAssetsStatusItem];
+
+
+export const CountAssetsStatusItem = {
+  DRAFT: 'DRAFT',
+  AVAILABLE: 'AVAILABLE',
+  IN_USE: 'IN_USE',
+  MAINTENANCE: 'MAINTENANCE',
+  RETIRED: 'RETIRED',
+  DISPOSED: 'DISPOSED',
+} as const;
 

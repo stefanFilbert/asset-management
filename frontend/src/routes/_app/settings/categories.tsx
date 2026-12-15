@@ -38,7 +38,7 @@ function CategoriesPage() {
   const [editing, setEditing] = useState<Editing | null>(null)
   const { data: categories, isPending, isError } = useListCategories({ includeInactive: true })
   const children = (parentId?: number, group?: Group) =>
-    (categories ?? []).filter((c) => c.parentId === parentId && (parentId !== undefined || c.group === group))
+    (categories ?? []).filter((c) => (c.parentId ?? undefined) === parentId && (parentId !== undefined || c.group === group))
 
   const renderNode = (c: CategoryView, depth: number): ReactNode[] => {
     const group = c.group as Group

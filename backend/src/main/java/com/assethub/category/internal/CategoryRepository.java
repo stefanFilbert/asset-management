@@ -36,6 +36,15 @@ class CategoryRepository {
 		return findAll(true).stream().collect(Collectors.toMap(CategoryView::id, Function.identity()));
 	}
 
+	/** Returns the number to use and moves the counter on; the update locks the row until commit. */
+	Optional<Long> takeNextSeq(long id) {
+		return dsl.update(CATEGORY)
+			.set(CATEGORY.NEXT_SEQ, CATEGORY.NEXT_SEQ.plus(1))
+			.where(CATEGORY.ID.eq(id))
+			.returning(CATEGORY.NEXT_SEQ)
+			.fetchOptional(r -> r.getNextSeq() - 1);
+	}
+
 	Optional<CategoryView> find(long id) {
 		return dsl.selectFrom(CATEGORY).where(CATEGORY.ID.eq(id)).fetchOptional(CategoryRepository::toView);
 	}

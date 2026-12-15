@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.assethub.access.AccessApi;
 import com.assethub.access.Permission;
@@ -17,9 +18,11 @@ import com.assethub.category.CustomField;
 import com.assethub.category.CustomFieldType;
 import com.assethub.category.Depreciation;
 import com.assethub.category.DepreciationMethod;
+import com.assethub.shared.Trees;
 import com.assethub.shared.web.Problems;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -111,6 +114,17 @@ public class CategoryService {
 	}
 
 	/** For {@link com.assethub.category.CategoryApi}: checks values against the category's effective fields. */
+	public Set<Long> withDescendants(long id) {
+		return Trees.withDescendants(id, repository.findAll(true), CategoryView::id, CategoryView::parentId);
+	}
+
+	// shortcut: fixed format PREFIX-NNNNN; make it configurable when FR-SET-02 (tag format setting) is built.
+	@Transactional(propagation = Propagation.MANDATORY)
+	public String nextTag(long id) {
+		long seq = repository.takeNextSeq(id).orElseThrow(() -> Problems.notFound("Category", id));
+		return "%s-%05d".formatted(get(id).tagPrefix(), seq);
+	}
+
 	public CustomFieldValidator.Result validateCustomFields(long categoryId, Map<String, ?> values) {
 		return CustomFieldValidator.validate(detail(categoryId).fields(), values);
 	}

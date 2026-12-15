@@ -39,6 +39,21 @@ class EmployeeRepository {
 		return dsl.selectFrom(EMPLOYEE).where(EMPLOYEE.ID.eq(id)).fetchOptional(EmployeeRepository::toView);
 	}
 
+	Optional<EmployeeView> findBySubject(String subject) {
+		return dsl.selectFrom(EMPLOYEE).where(EMPLOYEE.IDP_SUBJECT.eq(subject)).fetchOptional(EmployeeRepository::toView);
+	}
+
+	/** Links an active, not yet linked employee with this email to the SSO subject. */
+	Optional<Long> linkByEmail(String subject, String email) {
+		return dsl.update(EMPLOYEE)
+			.set(EMPLOYEE.IDP_SUBJECT, subject)
+			.where(EMPLOYEE.IDP_SUBJECT.isNull())
+			.and(DSL.lower(EMPLOYEE.EMAIL).eq(email.toLowerCase()))
+			.and(EMPLOYEE.STATUS.eq(EmployeeStatus.ACTIVE.name()))
+			.returning(EMPLOYEE.ID)
+			.fetchOptional(EMPLOYEE.ID);
+	}
+
 	long insert(EmployeeView e) {
 		return dsl.insertInto(EMPLOYEE).set(fields(e)).returning(EMPLOYEE.ID).fetchSingle(EMPLOYEE.ID);
 	}

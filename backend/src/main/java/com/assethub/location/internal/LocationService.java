@@ -1,11 +1,14 @@
 package com.assethub.location.internal;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import com.assethub.auditlog.AuditAction;
 import com.assethub.auditlog.AuditLog;
 import com.assethub.location.LocationKind;
 import com.assethub.location.LocationView;
+import com.assethub.shared.Trees;
 import com.assethub.shared.web.Problems;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,6 +28,14 @@ public class LocationService {
 
 	public List<LocationView> list(boolean includeInactive) {
 		return repository.findAll(includeInactive);
+	}
+
+	public Optional<LocationView> find(long id) {
+		return repository.find(id);
+	}
+
+	public Set<Long> withDescendants(long id) {
+		return Trees.withDescendants(id, repository.findAll(true), LocationView::id, LocationView::parentId);
 	}
 
 	/** A site has no parent, a floor sits in a site, a room in a floor; the parent must be active. */

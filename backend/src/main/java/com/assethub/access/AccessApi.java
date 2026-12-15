@@ -45,7 +45,8 @@ public class AccessApi {
 		}
 		var roles = KeycloakRoles.of(jwt);
 		return new CurrentUser(jwt.getSubject(), jwt.getClaimAsString("preferred_username"),
-				jwt.getClaimAsString("name"), jwt.getClaimAsString("email"), roles,
+				jwt.getClaimAsString("name"), jwt.getClaimAsString("email"),
+				Boolean.TRUE.equals(jwt.getClaimAsBoolean("email_verified")), roles,
 				rolePermissions.effectivePermissions(roles));
 	}
 

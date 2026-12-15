@@ -5,6 +5,7 @@ import static com.assethub.shared.jooq.Tables.AUDIT_LOG;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 
+import com.assethub.auditlog.AuditLogEntry;
 import com.assethub.shared.web.PageResponse;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -52,10 +53,6 @@ public class AuditLogQuery {
 
 	/** All fields optional; {@code to} is exclusive. */
 	public record Filter(String actor, String entity, String entityId, OffsetDateTime from, OffsetDateTime to) {
-	}
-
-	public record AuditLogEntry(long id, OffsetDateTime at, String actorSubject, String actorName, String action,
-			String entity, String entityId, JsonNode before, JsonNode after, String ip) {
 	}
 
 }

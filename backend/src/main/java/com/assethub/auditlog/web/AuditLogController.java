@@ -2,8 +2,8 @@ package com.assethub.auditlog.web;
 
 import java.time.OffsetDateTime;
 
+import com.assethub.auditlog.AuditLogEntry;
 import com.assethub.auditlog.internal.AuditLogQuery;
-import com.assethub.auditlog.internal.AuditLogQuery.AuditLogEntry;
 import com.assethub.auditlog.internal.AuditLogQuery.Filter;
 import com.assethub.shared.web.PageResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;

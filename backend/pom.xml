@@ -18,6 +18,8 @@
 		<spring-modulith.version>2.2.0</spring-modulith.version>
 		<springdoc.version>3.3.0</springdoc.version>
 		<shedlock.version>7.12.0</shedlock.version>
+		<pdfbox.version>3.0.8</pdfbox.version>
+		<zxing.version>3.5.4</zxing.version>
 		<jooq-codegen-plugin.version>0.0.5</jooq-codegen-plugin.version>
 		<testcontainers.version>2.0.5</testcontainers.version>
 		<!-- Match the jOOQ version the codegen plugin uses -->
@@ -79,6 +81,17 @@
 			<groupId>net.javacrumbs.shedlock</groupId>
 			<artifactId>shedlock-provider-jooq</artifactId>
 			<version>${shedlock.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>${pdfbox.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.google.zxing</groupId>
+			<artifactId>core</artifactId>
+			<version>${zxing.version}</version>
 		</dependency>
 
 		<dependency>

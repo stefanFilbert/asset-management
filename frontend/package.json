@@ -8,8 +8,9 @@
     "build": "vite build && tsc -b",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run",
-    "api:generate": "orval"
+    "test": "vitest run --dir src",
+    "api:generate": "orval",
+    "e2e": "docker compose -f ../infra/docker-compose.e2e.yml up -d --wait && playwright test; s=$?; docker compose -f ../infra/docker-compose.e2e.yml down -v; [ $s -eq 0 ] && rm -rf test-results; exit $s"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
@@ -22,6 +23,7 @@
     "react-i18next": "^18.0.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.1",
     "@types/node": "^26.6.12",

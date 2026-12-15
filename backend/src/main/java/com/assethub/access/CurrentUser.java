@@ -10,6 +10,7 @@ public record CurrentUser(
 		String username,
 		String name,
 		String email,
+		boolean emailVerified,
 		List<String> roles,
 		Map<Permission, Set<Scope>> permissions) {
 

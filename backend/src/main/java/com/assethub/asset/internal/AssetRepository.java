@@ -1,0 +1,175 @@
+package com.assethub.asset.internal;
+
+import static com.assethub.shared.jooq.Tables.ASSET;
+import static com.assethub.shared.jooq.Tables.CATEGORY;
+import static com.assethub.shared.jooq.Tables.DEPARTMENT;
+import static com.assethub.shared.jooq.Tables.EMPLOYEE;
+import static com.assethub.shared.jooq.Tables.LOCATION;
+
+import java.time.OffsetDateTime;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+
+import com.assethub.asset.AssetCondition;
+import com.assethub.asset.AssetCounts;
+import com.assethub.asset.AssetStatus;
+import com.assethub.asset.AssetView;
+import com.assethub.category.AssetGroup;
+import com.assethub.category.DepreciationMethod;
+import com.assethub.shared.jooq.tables.records.AssetRecord;
+import com.assethub.shared.web.PageResponse;
+import org.jooq.Condition;
+import org.jooq.DSLContext;
+import org.jooq.Field;
+import org.jooq.JSONB;
+import org.jooq.Record;
+import org.jooq.SelectOnConditionStep;
+import org.jooq.SortField;
+import org.jooq.Table;
+import org.jooq.impl.DSL;
+import org.springframework.stereotype.Repository;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Reads join {@code category}, {@code location}, {@code department} and {@code employee} read-only for names
+ * (read-side exception, Module_Layout §3.4). Returned views hold custom fields as stored, secrets still encrypted.
+ */
+@Repository
+class AssetRepository {
+
+	private static final Field<String> CATEGORY_NAME = CATEGORY.NAME.as("category_name");
+
+	private static final Field<String> LOCATION_NAME = LOCATION.NAME.as("location_name");
+
+	private static final Field<String> DEPARTMENT_NAME = DEPARTMENT.NAME.as("department_name");
+
+	private static final Field<String> HOLDER_NAME = EMPLOYEE.NAME.as("holder_name");
+
+	private final DSLContext dsl;
+
+	private final JsonMapper json;
+
+	AssetRepository(DSLContext dsl, JsonMapper json) {
+		this.dsl = dsl;
+		this.json = json;
+	}
+
+	List<AssetView> findByTags(Collection<String> tags, Condition visible) {
+		return select().where(ASSET.TAG.in(tags)).and(visible).fetch(this::toView);
+	}
+
+	Optional<AssetView> findByTag(String tag, Condition visible) {
+		return select().where(ASSET.TAG.eq(tag)).and(visible).fetchOptional(this::toView);
+	}
+
+	long insert(String tag, AssetGroup group, AssetStatus status, AssetInput in, Map<String, Object> customFields, String actor) {
+		var r = fields(in, customFields, actor);
+		r.setTag(tag);
+		r.setAssetGroup(group.name());
+		r.setStatus(status.name());
+		r.setCreatedBy(actor);
+		return dsl.insertInto(ASSET).set(r).returning(ASSET.ID).fetchSingle(ASSET.ID);
+	}
+
+	/** False when someone else saved first (the version moved on). */
+	boolean update(long id, long version, AssetInput in, Map<String, Object> customFields, String actor) {
+		return dsl.update(ASSET)
+			.set(fields(in, customFields, actor))
+			.set(ASSET.VERSION, ASSET.VERSION.plus(1))
+			.set(ASSET.UPDATED_AT, OffsetDateTime.now())
+			.where(ASSET.ID.eq(id).and(ASSET.VERSION.eq(version)))
+			.execute() == 1;
+	}
+
+	/** False when the status was changed meanwhile. */
+	boolean updateStatus(long id, AssetStatus from, AssetStatus to, String actor) {
+		return dsl.update(ASSET)
+			.set(ASSET.STATUS, to.name())
+			.set(ASSET.VERSION, ASSET.VERSION.plus(1))
+			.set(ASSET.UPDATED_AT, OffsetDateTime.now())
+			.set(ASSET.UPDATED_BY, actor)
+			.where(ASSET.ID.eq(id).and(ASSET.STATUS.eq(from.name())))
+			.execute() == 1;
+	}
+
+	private AssetRecord fields(AssetInput in, Map<String, Object> customFields, String actor) {
+		var r = dsl.newRecord(ASSET);
+		r.setName(in.name());
+		r.setCategoryId(in.categoryId());
+		r.setBrand(in.brand());
+		r.setModel(in.model());
+		r.setSerial(in.serial());
+		r.setHostname(in.hostname());
+		r.setCondition(in.condition().name());
+		r.setLocationId(in.locationId());
+		r.setDepartmentId(in.departmentId());
+		r.setPurchaseCost(in.purchaseCost());
+		r.setPurchaseDate(in.purchaseDate());
+		r.setVendor(in.vendor());
+		r.setPoNumber(in.poNumber());
+		r.setWarrantyEnd(in.warrantyEnd());
+		r.setDepreciationMethod(in.depreciationMethod() == null ? null : in.depreciationMethod().name());
+		r.setUsefulLifeMonths(in.usefulLifeMonths());
+		r.setCustomFields(JSONB.valueOf(json.writeValueAsString(customFields)));
+		r.setUpdatedBy(actor);
+		r.changed(ASSET.ID, false);
+		return r;
+	}
+
+	PageResponse<AssetView> search(Condition where, SortField<?> sort, int page, int size) {
+		long total = dsl.fetchCount(dsl.selectOne().from(joined()).where(where));
+		var items = select().where(where).orderBy(sort, ASSET.ID).limit(size).offset((long) page * size).fetch(this::toView);
+		return new PageResponse<>(items, page, size, total);
+	}
+
+	AssetCounts counts(Condition where) {
+		var byGroup = dsl.select(ASSET.ASSET_GROUP, DSL.count()).from(joined()).where(where).groupBy(ASSET.ASSET_GROUP)
+			.fetchMap(ASSET.ASSET_GROUP, DSL.count());
+		long it = byGroup.getOrDefault(AssetGroup.IT.name(), 0);
+		long company = byGroup.getOrDefault(AssetGroup.COMPANY.name(), 0);
+		return new AssetCounts(it + company, it, company);
+	}
+
+	/** Streams rows to the consumer without holding them all in memory; call inside a transaction. */
+	void forEach(Condition where, SortField<?> sort, int limit, Consumer<AssetView> consumer) {
+		try (var rows = select().where(where).orderBy(sort, ASSET.ID).limit(limit).fetchSize(500).fetchStream()) {
+			rows.map(this::toView).forEach(consumer);
+		}
+	}
+
+	SelectOnConditionStep<Record> select() {
+		return dsl.select(ASSET.asterisk(), CATEGORY_NAME, LOCATION_NAME, DEPARTMENT_NAME, HOLDER_NAME).from(ASSET)
+			.join(CATEGORY).on(CATEGORY.ID.eq(ASSET.CATEGORY_ID))
+			.leftJoin(LOCATION).on(LOCATION.ID.eq(ASSET.LOCATION_ID))
+			.leftJoin(DEPARTMENT).on(DEPARTMENT.ID.eq(ASSET.DEPARTMENT_ID))
+			.leftJoin(EMPLOYEE).on(EMPLOYEE.ID.eq(ASSET.HOLDER_EMPLOYEE_ID));
+	}
+
+	private static Table<?> joined() {
+		return ASSET.join(CATEGORY).on(CATEGORY.ID.eq(ASSET.CATEGORY_ID))
+			.leftJoin(LOCATION).on(LOCATION.ID.eq(ASSET.LOCATION_ID))
+			.leftJoin(DEPARTMENT).on(DEPARTMENT.ID.eq(ASSET.DEPARTMENT_ID))
+			.leftJoin(EMPLOYEE).on(EMPLOYEE.ID.eq(ASSET.HOLDER_EMPLOYEE_ID));
+	}
+
+	@SuppressWarnings("unchecked")
+	AssetView toView(Record r) {
+		Map<String, Object> customFields = json.readerFor(Map.class)
+			.with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+			.readValue(r.get(ASSET.CUSTOM_FIELDS).data());
+		var method = r.get(ASSET.DEPRECIATION_METHOD);
+		return new AssetView(r.get(ASSET.ID), r.get(ASSET.TAG), r.get(ASSET.NAME), AssetGroup.valueOf(r.get(ASSET.ASSET_GROUP)),
+				r.get(ASSET.CATEGORY_ID), r.get(CATEGORY_NAME), r.get(ASSET.BRAND), r.get(ASSET.MODEL), r.get(ASSET.SERIAL),
+				r.get(ASSET.HOSTNAME), AssetStatus.valueOf(r.get(ASSET.STATUS)), AssetCondition.valueOf(r.get(ASSET.CONDITION)),
+				r.get(ASSET.LOCATION_ID), r.get(LOCATION_NAME), r.get(ASSET.DEPARTMENT_ID), r.get(DEPARTMENT_NAME),
+				r.get(ASSET.HOLDER_EMPLOYEE_ID), r.get(HOLDER_NAME), r.get(ASSET.PURCHASE_COST), r.get(ASSET.PURCHASE_DATE),
+				r.get(ASSET.VENDOR), r.get(ASSET.PO_NUMBER), r.get(ASSET.WARRANTY_END),
+				method == null ? null : DepreciationMethod.valueOf(method), r.get(ASSET.USEFUL_LIFE_MONTHS), customFields,
+				List.of(), r.get(ASSET.VERSION), r.get(ASSET.CREATED_AT), r.get(ASSET.UPDATED_AT));
+	}
+
+}

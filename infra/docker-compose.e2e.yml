@@ -1,0 +1,33 @@
+# Throwaway stack for Playwright (frontend: npm run e2e). Own ports so it can run beside the dev stack;
+# Postgres on tmpfs and Keycloak's built-in dev store, so `down` leaves nothing behind.
+name: assethub-e2e
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: assethub
+      POSTGRES_USER: assethub
+      POSTGRES_PASSWORD: assethub
+    ports: ["25432:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U assethub -d assethub"]
+      interval: 2s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    command: ["start-dev", "--import-realm", "--health-enabled=true"]
+    environment:
+      KC_HOSTNAME: http://localhost:25173/auth
+      KC_HTTP_RELATIVE_PATH: /auth
+      ASSETHUB_URL: http://localhost:25173
+    ports: ["28180:8080"]
+    volumes:
+      - ./keycloak/realm-assethub.json:/opt/keycloak/data/import/assethub-realm.json:ro
+      - ./keycloak/dev/assethub-users-0.json:/opt/keycloak/data/import/assethub-users-0.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /auth/health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 3s
+      retries: 60

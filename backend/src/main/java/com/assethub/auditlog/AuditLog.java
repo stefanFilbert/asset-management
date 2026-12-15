@@ -2,6 +2,8 @@ package com.assethub.auditlog;
 
 import static com.assethub.shared.jooq.Tables.AUDIT_LOG;
 
+import com.assethub.auditlog.internal.AuditLogQuery;
+import com.assethub.shared.web.PageResponse;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,9 +23,17 @@ public class AuditLog {
 
 	private final JsonMapper json;
 
-	AuditLog(DSLContext dsl, JsonMapper json) {
+	private final AuditLogQuery query;
+
+	AuditLog(DSLContext dsl, JsonMapper json, AuditLogQuery query) {
 		this.dsl = dsl;
 		this.json = json;
+		this.query = query;
+	}
+
+	/** Newest first. The caller decides who may see it and removes values the reader must not see. */
+	public PageResponse<AuditLogEntry> history(String entity, String entityId, int page, int size) {
+		return query.search(new AuditLogQuery.Filter(null, entity, entityId, null, null), page, size);
 	}
 
 	/**

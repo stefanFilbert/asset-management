@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
+import { createFileRoute, Link, Outlet, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { requireUser, signOut } from '@/auth/oidc'
 import { type Permission, useCan, useMe } from '@/auth/permissions'
@@ -29,6 +29,7 @@ function DesktopShell() {
   const { t } = useTranslation()
   const { data: me } = useMe()
   const can = useCan()
+  const navigate = useNavigate()
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
       <aside className="w-60 shrink-0 bg-slate-900 p-4 text-slate-100">
@@ -50,12 +51,17 @@ function DesktopShell() {
       </aside>
       <div className="flex flex-1 flex-col">
         <header className="flex items-center gap-3 border-b bg-white px-6 py-3">
-          <input
-            type="search"
-            aria-label={t('topbar.search')}
-            placeholder={t('topbar.search')}
-            className="flex-1 rounded border px-3 py-2"
-          />
+          <form
+            role="search"
+            className="flex-1"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const q = String(new FormData(e.currentTarget).get('q') ?? '').trim()
+              void navigate({ to: '/assets', search: q ? { q } : {} })
+            }}
+          >
+            <input name="q" type="search" aria-label={t('topbar.search')} placeholder={t('topbar.search')} className="w-full rounded border px-3 py-2" />
+          </form>
           <Link to="/m/scan" className="rounded border px-3 py-2">{t('topbar.scanQr')}</Link>
           {can('ASSET_EDIT') && (
             <Link to="/assets/new" className="rounded bg-slate-900 px-3 py-2 text-white">{t('topbar.addAsset')}</Link>
