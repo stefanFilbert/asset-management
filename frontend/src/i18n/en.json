@@ -42,7 +42,8 @@
     "mScan": "Scan QR",
     "mOpnameScan": "Opname scan",
     "mProfile": "Profile",
-    "roles": "Roles & permissions"
+    "roles": "Roles & permissions",
+    "employees": "Employees"
   },
   "roles": {
     "admin": "Admin",
@@ -121,8 +122,10 @@
     "PARENT_INACTIVE": "Activate the parent first.",
     "INVALID_PARENT": "Invalid parent.",
     "constraint": {
-      "location_name_unique": "This name is already used at the same place."
-    }
+      "location_name_unique": "This name is already used at the same place.",
+      "employee_email_unique": "Another employee already uses this email."
+    },
+    "INVALID_DEPARTMENT": "The department must be active."
   },
   "common": {
     "save": "Save",
@@ -145,5 +148,18 @@
     "ROOM": "Room",
     "addSite": "Add site",
     "addChild": "Add {{kind}}"
+  },
+  "employees": {
+    "add": "Add employee",
+    "search": "Search name or email…",
+    "email": "Email",
+    "phone": "Phone",
+    "jobTitle": "Job title",
+    "department": "Department",
+    "status": "Status",
+    "lastDay": "Last day",
+    "none": "—",
+    "ACTIVE": "Active",
+    "LEFT": "Left"
   }
 }

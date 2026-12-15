@@ -12,6 +12,7 @@ const tabs: { to: string; key: string; permission: Permission }[] = [
   { to: '/settings/roles', key: 'roles', permission: 'PERMISSION_MANAGE' },
   { to: '/settings/categories', key: 'categories', permission: 'CATEGORY_MANAGE' },
   { to: '/settings/departments', key: 'departments', permission: 'DEPARTMENT_MANAGE' },
+  { to: '/settings/employees', key: 'employees', permission: 'DEPARTMENT_MANAGE' },
   { to: '/settings/locations', key: 'locations', permission: 'LOCATION_MANAGE' },
   { to: '/settings/audit-log', key: 'auditLog', permission: 'AUDIT_LOG_VIEW' },
 ]
