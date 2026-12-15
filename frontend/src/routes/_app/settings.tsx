@@ -9,6 +9,7 @@ export const Route = createFileRoute('/_app/settings')({
 
 const tabs: { to: string; key: string; permission: Permission }[] = [
   { to: '/settings', key: 'settings', permission: 'SETTINGS_MANAGE' },
+  { to: '/settings/roles', key: 'roles', permission: 'PERMISSION_MANAGE' },
   { to: '/settings/categories', key: 'categories', permission: 'CATEGORY_MANAGE' },
   { to: '/settings/departments', key: 'departments', permission: 'DEPARTMENT_MANAGE' },
   { to: '/settings/locations', key: 'locations', permission: 'LOCATION_MANAGE' },

@@ -41,7 +41,8 @@
     "mAssetDetail": "Asset {{tag}}",
     "mScan": "Scan QR",
     "mOpnameScan": "Opname scan",
-    "mProfile": "Profile"
+    "mProfile": "Profile",
+    "roles": "Roles & permissions"
   },
   "roles": {
     "admin": "Admin",
@@ -76,5 +77,40 @@
     "next": "Next",
     "range": "{{from}}–{{to}} of {{total}}",
     "system": "System"
+  },
+  "permissions": {
+    "ASSET_VIEW": "View assets",
+    "ASSET_EDIT": "Add/edit assets",
+    "ASSET_COST_VIEW": "See cost & book value",
+    "ASSET_IMPORT": "Import assets",
+    "ASSET_CHECKOUT": "Check out / check in",
+    "LABEL_PRINT": "Print QR labels",
+    "CATEGORY_MANAGE": "Manage categories",
+    "CATEGORY_DEPRECIATION_EDIT": "Edit category depreciation",
+    "DEPARTMENT_MANAGE": "Manage departments",
+    "DEPARTMENT_COST_CENTRE_EDIT": "Edit cost centre",
+    "LOCATION_MANAGE": "Manage locations",
+    "OPNAME_MANAGE": "Manage audits",
+    "OPNAME_SCAN": "Scan in audits",
+    "DEPRECIATION_VIEW": "View depreciation",
+    "AUDIT_LOG_VIEW": "View audit log",
+    "PERMISSION_MANAGE": "Manage roles & permissions",
+    "SETTINGS_MANAGE": "Manage settings"
+  },
+  "scopes": {
+    "ALL": "All",
+    "IT": "IT",
+    "COMPANY": "Company",
+    "OWN_DEPARTMENT": "Own department",
+    "OWN": "Own"
+  },
+  "rolesPage": {
+    "role": "Role",
+    "permission": "Permission",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "error": "Could not save.",
+    "ADMIN_LOCKOUT": "Admin must keep \"Manage roles & permissions\" with scope All."
   }
 }

@@ -41,7 +41,8 @@
     "mAssetDetail": "Aset {{tag}}",
     "mScan": "Pindai QR",
     "mOpnameScan": "Pindai stock opname",
-    "mProfile": "Profil"
+    "mProfile": "Profil",
+    "roles": "Peran & izin"
   },
   "roles": {
     "admin": "Admin",
@@ -76,5 +77,40 @@
     "next": "Berikutnya",
     "range": "{{from}}–{{to}} dari {{total}}",
     "system": "Sistem"
+  },
+  "permissions": {
+    "ASSET_VIEW": "Lihat aset",
+    "ASSET_EDIT": "Tambah/ubah aset",
+    "ASSET_COST_VIEW": "Lihat biaya & nilai buku",
+    "ASSET_IMPORT": "Impor aset",
+    "ASSET_CHECKOUT": "Serah terima aset",
+    "LABEL_PRINT": "Cetak label QR",
+    "CATEGORY_MANAGE": "Kelola kategori",
+    "CATEGORY_DEPRECIATION_EDIT": "Ubah penyusutan kategori",
+    "DEPARTMENT_MANAGE": "Kelola departemen",
+    "DEPARTMENT_COST_CENTRE_EDIT": "Ubah cost centre",
+    "LOCATION_MANAGE": "Kelola lokasi",
+    "OPNAME_MANAGE": "Kelola stock opname",
+    "OPNAME_SCAN": "Pindai stock opname",
+    "DEPRECIATION_VIEW": "Lihat penyusutan",
+    "AUDIT_LOG_VIEW": "Lihat log audit",
+    "PERMISSION_MANAGE": "Kelola peran & izin",
+    "SETTINGS_MANAGE": "Kelola pengaturan"
+  },
+  "scopes": {
+    "ALL": "Semua",
+    "IT": "TI",
+    "COMPANY": "Perusahaan",
+    "OWN_DEPARTMENT": "Departemen sendiri",
+    "OWN": "Milik sendiri"
+  },
+  "rolesPage": {
+    "role": "Peran",
+    "permission": "Izin",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "saved": "Tersimpan.",
+    "error": "Gagal menyimpan.",
+    "ADMIN_LOCKOUT": "Admin harus tetap punya \"Kelola peran & izin\" dengan cakupan Semua."
   }
 }

@@ -30,6 +30,7 @@ import { Route as AppSettingsAuditLogRouteImport } from './routes/_app/settings/
 import { Route as AppSettingsCategoriesRouteImport } from './routes/_app/settings/categories'
 import { Route as AppSettingsDepartmentsRouteImport } from './routes/_app/settings/departments'
 import { Route as AppSettingsLocationsRouteImport } from './routes/_app/settings/locations'
+import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
 import { Route as MAssetsIndexRouteImport } from './routes/m/assets/index'
 import { Route as MAssetsTagRouteImport } from './routes/m/assets/$tag'
 import { Route as AppAssetsTagIndexRouteImport } from './routes/_app/assets/$tag/index'
@@ -141,6 +142,11 @@ const AppSettingsLocationsRoute = AppSettingsLocationsRouteImport.update({
   path: '/locations',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsRolesRoute = AppSettingsRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const MAssetsIndexRoute = MAssetsIndexRouteImport.update({
   id: '/assets/',
   path: '/assets/',
@@ -190,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/departments': typeof AppSettingsDepartmentsRoute
   '/settings/locations': typeof AppSettingsLocationsRoute
+  '/settings/roles': typeof AppSettingsRolesRoute
   '/m/assets/$tag': typeof MAssetsTagRoute
   '/assets/': typeof AppAssetsIndexRoute
   '/audits/': typeof AppAuditsIndexRoute
@@ -216,6 +223,7 @@ export interface FileRoutesByTo {
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/departments': typeof AppSettingsDepartmentsRoute
   '/settings/locations': typeof AppSettingsLocationsRoute
+  '/settings/roles': typeof AppSettingsRolesRoute
   '/m/assets/$tag': typeof MAssetsTagRoute
   '/assets': typeof AppAssetsIndexRoute
   '/audits': typeof AppAuditsIndexRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/_app/settings/categories': typeof AppSettingsCategoriesRoute
   '/_app/settings/departments': typeof AppSettingsDepartmentsRoute
   '/_app/settings/locations': typeof AppSettingsLocationsRoute
+  '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/m/assets/$tag': typeof MAssetsTagRoute
   '/_app/assets/': typeof AppAssetsIndexRoute
   '/_app/audits/': typeof AppAuditsIndexRoute
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/settings/categories'
     | '/settings/departments'
     | '/settings/locations'
+    | '/settings/roles'
     | '/m/assets/$tag'
     | '/assets/'
     | '/audits/'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/settings/categories'
     | '/settings/departments'
     | '/settings/locations'
+    | '/settings/roles'
     | '/m/assets/$tag'
     | '/assets'
     | '/audits'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/_app/settings/categories'
     | '/_app/settings/departments'
     | '/_app/settings/locations'
+    | '/_app/settings/roles'
     | '/m/assets/$tag'
     | '/_app/assets/'
     | '/_app/audits/'
@@ -499,6 +511,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsLocationsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/roles': {
+      id: '/_app/settings/roles'
+      path: '/roles'
+      fullPath: '/settings/roles'
+      preLoaderRoute: typeof AppSettingsRolesRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/m/assets/': {
       id: '/m/assets/'
       path: '/assets'
@@ -549,6 +568,7 @@ interface AppSettingsRouteChildren {
   AppSettingsCategoriesRoute: typeof AppSettingsCategoriesRoute
   AppSettingsDepartmentsRoute: typeof AppSettingsDepartmentsRoute
   AppSettingsLocationsRoute: typeof AppSettingsLocationsRoute
+  AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
 
@@ -557,6 +577,7 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsCategoriesRoute: AppSettingsCategoriesRoute,
   AppSettingsDepartmentsRoute: AppSettingsDepartmentsRoute,
   AppSettingsLocationsRoute: AppSettingsLocationsRoute,
+  AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }
 
