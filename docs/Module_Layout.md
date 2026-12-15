@@ -175,7 +175,7 @@ How the cross-module cases in the SRS fit these rules:
 | Notifications | Services call `NotificationApi.send(eventCode, recipients, model)` and the message is sent **after commit**. Spring Modulith's event publication registry keeps the message until it is sent, so a crash or SMTP outage does not lose it. |
 | Register list shows book value and holder name (FR-AST-01/04) | **Read-side exception:** list and search queries may use jOOQ to join other modules' tables read-only (for example `depreciation_entry`, `employee`). Writes always go through the owning module. Every such join is listed in the module's `package-info.java`. |
 | `reporting` | Read-only jOOQ queries across all tables. It never writes to another module's tables. |
-| Department and type scope (NFR-SEC-03) | `access` provides `ScopeConditions` that return jOOQ `Condition`s; every repository adds them to its queries. `RbacMatrixTest` checks the result. |
+| Department and type scope (NFR-SEC-03) | `access` gives the user's scopes per permission (`CurrentUser.scopes`); each module turns them into jOOQ `Condition`s on its own columns (for assets: `asset/internal/AssetAccess`) and adds them to every query. Own-department and own scopes find the user's employee through `OrganisationApi.employeeOf`, linked by verified email. `RbacMatrixTest` checks the result. |
 
 ### 3.5 Database migrations
 
