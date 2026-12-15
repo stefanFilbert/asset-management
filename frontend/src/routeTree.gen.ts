@@ -29,6 +29,7 @@ import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/ind
 import { Route as AppSettingsAuditLogRouteImport } from './routes/_app/settings/audit-log'
 import { Route as AppSettingsCategoriesRouteImport } from './routes/_app/settings/categories'
 import { Route as AppSettingsDepartmentsRouteImport } from './routes/_app/settings/departments'
+import { Route as AppSettingsEmployeesRouteImport } from './routes/_app/settings/employees'
 import { Route as AppSettingsLocationsRouteImport } from './routes/_app/settings/locations'
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
 import { Route as MAssetsIndexRouteImport } from './routes/m/assets/index'
@@ -36,6 +37,7 @@ import { Route as MAssetsTagRouteImport } from './routes/m/assets/$tag'
 import { Route as AppAssetsTagIndexRouteImport } from './routes/_app/assets/$tag/index'
 import { Route as AppAssetsTagCheckOutRouteImport } from './routes/_app/assets/$tag/check-out'
 import { Route as AppAssetsTagEditRouteImport } from './routes/_app/assets/$tag/edit'
+import { Route as AppSettingsCategoriesIdRouteImport } from './routes/_app/settings/categories_.$id'
 import { Route as MAuditsIdScanRouteImport } from './routes/m/audits/$id/scan'
 
 const AppRoute = AppRouteImport.update({
@@ -137,6 +139,11 @@ const AppSettingsDepartmentsRoute = AppSettingsDepartmentsRouteImport.update({
   path: '/departments',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsEmployeesRoute = AppSettingsEmployeesRouteImport.update({
+  id: '/employees',
+  path: '/employees',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsLocationsRoute = AppSettingsLocationsRouteImport.update({
   id: '/locations',
   path: '/locations',
@@ -172,6 +179,11 @@ const AppAssetsTagEditRoute = AppAssetsTagEditRouteImport.update({
   path: '/assets/$tag/edit',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsCategoriesIdRoute = AppSettingsCategoriesIdRouteImport.update({
+  id: '/categories_/$id',
+  path: '/categories/$id',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const MAuditsIdScanRoute = MAuditsIdScanRouteImport.update({
   id: '/audits/$id/scan',
   path: '/audits/$id/scan',
@@ -195,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/settings/audit-log': typeof AppSettingsAuditLogRoute
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/departments': typeof AppSettingsDepartmentsRoute
+  '/settings/employees': typeof AppSettingsEmployeesRoute
   '/settings/locations': typeof AppSettingsLocationsRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/m/assets/$tag': typeof MAssetsTagRoute
@@ -204,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/m/assets/': typeof MAssetsIndexRoute
   '/assets/$tag/check-out': typeof AppAssetsTagCheckOutRoute
   '/assets/$tag/edit': typeof AppAssetsTagEditRoute
+  '/settings/categories/$id': typeof AppSettingsCategoriesIdRoute
   '/m/audits/$id/scan': typeof MAuditsIdScanRoute
   '/assets/$tag/': typeof AppAssetsTagIndexRoute
 }
@@ -222,6 +236,7 @@ export interface FileRoutesByTo {
   '/settings/audit-log': typeof AppSettingsAuditLogRoute
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/departments': typeof AppSettingsDepartmentsRoute
+  '/settings/employees': typeof AppSettingsEmployeesRoute
   '/settings/locations': typeof AppSettingsLocationsRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/m/assets/$tag': typeof MAssetsTagRoute
@@ -231,6 +246,7 @@ export interface FileRoutesByTo {
   '/m/assets': typeof MAssetsIndexRoute
   '/assets/$tag/check-out': typeof AppAssetsTagCheckOutRoute
   '/assets/$tag/edit': typeof AppAssetsTagEditRoute
+  '/settings/categories/$id': typeof AppSettingsCategoriesIdRoute
   '/m/audits/$id/scan': typeof MAuditsIdScanRoute
   '/assets/$tag': typeof AppAssetsTagIndexRoute
 }
@@ -253,6 +269,7 @@ export interface FileRoutesById {
   '/_app/settings/audit-log': typeof AppSettingsAuditLogRoute
   '/_app/settings/categories': typeof AppSettingsCategoriesRoute
   '/_app/settings/departments': typeof AppSettingsDepartmentsRoute
+  '/_app/settings/employees': typeof AppSettingsEmployeesRoute
   '/_app/settings/locations': typeof AppSettingsLocationsRoute
   '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/m/assets/$tag': typeof MAssetsTagRoute
@@ -262,6 +279,7 @@ export interface FileRoutesById {
   '/m/assets/': typeof MAssetsIndexRoute
   '/_app/assets/$tag/check-out': typeof AppAssetsTagCheckOutRoute
   '/_app/assets/$tag/edit': typeof AppAssetsTagEditRoute
+  '/_app/settings/categories_/$id': typeof AppSettingsCategoriesIdRoute
   '/m/audits/$id/scan': typeof MAuditsIdScanRoute
   '/_app/assets/$tag/': typeof AppAssetsTagIndexRoute
 }
@@ -284,6 +302,7 @@ export interface FileRouteTypes {
     | '/settings/audit-log'
     | '/settings/categories'
     | '/settings/departments'
+    | '/settings/employees'
     | '/settings/locations'
     | '/settings/roles'
     | '/m/assets/$tag'
@@ -293,6 +312,7 @@ export interface FileRouteTypes {
     | '/m/assets/'
     | '/assets/$tag/check-out'
     | '/assets/$tag/edit'
+    | '/settings/categories/$id'
     | '/m/audits/$id/scan'
     | '/assets/$tag/'
   fileRoutesByTo: FileRoutesByTo
@@ -311,6 +331,7 @@ export interface FileRouteTypes {
     | '/settings/audit-log'
     | '/settings/categories'
     | '/settings/departments'
+    | '/settings/employees'
     | '/settings/locations'
     | '/settings/roles'
     | '/m/assets/$tag'
@@ -320,6 +341,7 @@ export interface FileRouteTypes {
     | '/m/assets'
     | '/assets/$tag/check-out'
     | '/assets/$tag/edit'
+    | '/settings/categories/$id'
     | '/m/audits/$id/scan'
     | '/assets/$tag'
   id:
@@ -341,6 +363,7 @@ export interface FileRouteTypes {
     | '/_app/settings/audit-log'
     | '/_app/settings/categories'
     | '/_app/settings/departments'
+    | '/_app/settings/employees'
     | '/_app/settings/locations'
     | '/_app/settings/roles'
     | '/m/assets/$tag'
@@ -350,6 +373,7 @@ export interface FileRouteTypes {
     | '/m/assets/'
     | '/_app/assets/$tag/check-out'
     | '/_app/assets/$tag/edit'
+    | '/_app/settings/categories_/$id'
     | '/m/audits/$id/scan'
     | '/_app/assets/$tag/'
   fileRoutesById: FileRoutesById
@@ -504,6 +528,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsDepartmentsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/employees': {
+      id: '/_app/settings/employees'
+      path: '/employees'
+      fullPath: '/settings/employees'
+      preLoaderRoute: typeof AppSettingsEmployeesRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/locations': {
       id: '/_app/settings/locations'
       path: '/locations'
@@ -553,6 +584,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAssetsTagEditRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/categories_/$id': {
+      id: '/_app/settings/categories_/$id'
+      path: '/categories/$id'
+      fullPath: '/settings/categories/$id'
+      preLoaderRoute: typeof AppSettingsCategoriesIdRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/m/audits/$id/scan': {
       id: '/m/audits/$id/scan'
       path: '/audits/$id/scan'
@@ -567,18 +605,22 @@ interface AppSettingsRouteChildren {
   AppSettingsAuditLogRoute: typeof AppSettingsAuditLogRoute
   AppSettingsCategoriesRoute: typeof AppSettingsCategoriesRoute
   AppSettingsDepartmentsRoute: typeof AppSettingsDepartmentsRoute
+  AppSettingsEmployeesRoute: typeof AppSettingsEmployeesRoute
   AppSettingsLocationsRoute: typeof AppSettingsLocationsRoute
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+  AppSettingsCategoriesIdRoute: typeof AppSettingsCategoriesIdRoute
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsAuditLogRoute: AppSettingsAuditLogRoute,
   AppSettingsCategoriesRoute: AppSettingsCategoriesRoute,
   AppSettingsDepartmentsRoute: AppSettingsDepartmentsRoute,
+  AppSettingsEmployeesRoute: AppSettingsEmployeesRoute,
   AppSettingsLocationsRoute: AppSettingsLocationsRoute,
   AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
+  AppSettingsCategoriesIdRoute: AppSettingsCategoriesIdRoute,
 }
 
 const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(

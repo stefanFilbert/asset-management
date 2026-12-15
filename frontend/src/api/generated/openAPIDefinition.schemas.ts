@@ -83,6 +83,319 @@ export interface Grant {
   scope?: GrantScope;
 }
 
+export interface UpdateLocation {
+  /**
+     * @minLength 0
+     * @maxLength 120
+     */
+  name: string;
+  active?: boolean;
+}
+
+export type LocationViewKind = typeof LocationViewKind[keyof typeof LocationViewKind];
+
+
+export const LocationViewKind = {
+  SITE: 'SITE',
+  FLOOR: 'FLOOR',
+  ROOM: 'ROOM',
+} as const;
+
+export interface LocationView {
+  id?: number;
+  parentId?: number;
+  kind?: LocationViewKind;
+  name?: string;
+  active?: boolean;
+}
+
+export type EmployeeRequestStatus = typeof EmployeeRequestStatus[keyof typeof EmployeeRequestStatus];
+
+
+export const EmployeeRequestStatus = {
+  ACTIVE: 'ACTIVE',
+  LEFT: 'LEFT',
+} as const;
+
+export interface EmployeeRequest {
+  /**
+     * @minLength 0
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minLength 0
+     * @maxLength 254
+     */
+  email: string;
+  /**
+     * @minLength 0
+     * @maxLength 32
+     */
+  phone?: string;
+  /**
+     * @minLength 0
+     * @maxLength 120
+     */
+  jobTitle?: string;
+  departmentId?: number;
+  status: EmployeeRequestStatus;
+  lastDay?: string;
+}
+
+export type EmployeeViewStatus = typeof EmployeeViewStatus[keyof typeof EmployeeViewStatus];
+
+
+export const EmployeeViewStatus = {
+  ACTIVE: 'ACTIVE',
+  LEFT: 'LEFT',
+} as const;
+
+export interface EmployeeView {
+  id?: number;
+  name?: string;
+  email?: string;
+  phone?: string;
+  jobTitle?: string;
+  departmentId?: number;
+  status?: EmployeeViewStatus;
+  lastDay?: string;
+}
+
+export interface DepartmentRequest {
+  /**
+     * @minLength 0
+     * @maxLength 20
+     */
+  code: string;
+  /**
+     * @minLength 0
+     * @maxLength 120
+     */
+  name: string;
+  parentId?: number;
+  headEmployeeId?: number;
+  backupApproverId?: number;
+  headAway?: boolean;
+  /**
+     * @minLength 0
+     * @maxLength 32
+     */
+  costCentre?: string;
+  siteIds: number[];
+  active?: boolean;
+}
+
+export interface DepartmentView {
+  id?: number;
+  code?: string;
+  name?: string;
+  parentId?: number;
+  headEmployeeId?: number;
+  headName?: string;
+  backupApproverId?: number;
+  backupApproverName?: string;
+  headAway?: boolean;
+  costCentre?: string;
+  siteIds?: number[];
+  active?: boolean;
+}
+
+export interface CostCentreRequest {
+  /**
+     * @minLength 0
+     * @maxLength 32
+     */
+  costCentre?: string;
+}
+
+export type DepreciationRequestMethod = typeof DepreciationRequestMethod[keyof typeof DepreciationRequestMethod];
+
+
+export const DepreciationRequestMethod = {
+  STRAIGHT_LINE: 'STRAIGHT_LINE',
+  DECLINING_BALANCE: 'DECLINING_BALANCE',
+  NONE: 'NONE',
+} as const;
+
+export interface DepreciationRequest {
+  method?: DepreciationRequestMethod;
+  /**
+     * @minimum 1
+     * @maximum 4
+     */
+  taxGroup?: number;
+  /**
+     * @minimum 1
+     * @maximum 600
+     */
+  usefulLifeMonths?: number;
+}
+
+export interface CategoryFields {
+  /**
+     * @minLength 0
+     * @maxLength 20
+     */
+  code: string;
+  /**
+     * @minLength 0
+     * @maxLength 120
+     */
+  name: string;
+  parentId?: number;
+  /**
+     * @minLength 0
+     * @maxLength 16
+     * @pattern ^[A-Z0-9]+(-[A-Z0-9]+)*$
+     */
+  tagPrefix: string;
+  /**
+     * @minLength 0
+     * @maxLength 2000
+     */
+  description?: string;
+  depreciation: DepreciationRequest;
+  bastRequired?: boolean;
+}
+
+export interface UpdateCategory {
+  fields: CategoryFields;
+  active?: boolean;
+}
+
+export type CategoryViewGroup = typeof CategoryViewGroup[keyof typeof CategoryViewGroup];
+
+
+export const CategoryViewGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export type DepreciationMethod = typeof DepreciationMethod[keyof typeof DepreciationMethod];
+
+
+export const DepreciationMethod = {
+  STRAIGHT_LINE: 'STRAIGHT_LINE',
+  DECLINING_BALANCE: 'DECLINING_BALANCE',
+  NONE: 'NONE',
+} as const;
+
+export interface Depreciation {
+  method?: DepreciationMethod;
+  taxGroup?: number;
+  usefulLifeMonths?: number;
+}
+
+export interface CategoryView {
+  id?: number;
+  code?: string;
+  name?: string;
+  group?: CategoryViewGroup;
+  parentId?: number;
+  tagPrefix?: string;
+  description?: string;
+  depreciation?: Depreciation;
+  bastRequired?: boolean;
+  active?: boolean;
+}
+
+export type FieldRequestType = typeof FieldRequestType[keyof typeof FieldRequestType];
+
+
+export const FieldRequestType = {
+  TEXT: 'TEXT',
+  NUMBER: 'NUMBER',
+  DATE: 'DATE',
+  DROPDOWN: 'DROPDOWN',
+  BOOLEAN: 'BOOLEAN',
+  ENCRYPTED_TEXT: 'ENCRYPTED_TEXT',
+} as const;
+
+export interface FieldRequest {
+  /**
+     * @minLength 1
+     * @pattern ^[a-z][a-z0-9_]{0,39}$
+     */
+  key: string;
+  /**
+     * @minLength 0
+     * @maxLength 120
+     */
+  label: string;
+  type: FieldRequestType;
+  required?: boolean;
+  /**
+     * @minItems 0
+     * @maxItems 100
+     * @items.minLength 0
+     * @items.maxLength 120
+     */
+  options?: string[];
+}
+
+export type CustomFieldType = typeof CustomFieldType[keyof typeof CustomFieldType];
+
+
+export const CustomFieldType = {
+  TEXT: 'TEXT',
+  NUMBER: 'NUMBER',
+  DATE: 'DATE',
+  DROPDOWN: 'DROPDOWN',
+  BOOLEAN: 'BOOLEAN',
+  ENCRYPTED_TEXT: 'ENCRYPTED_TEXT',
+} as const;
+
+export interface CustomField {
+  categoryId?: number;
+  key?: string;
+  label?: string;
+  type?: CustomFieldType;
+  required?: boolean;
+  options?: string[];
+  sortOrder?: number;
+}
+
+export interface CategoryDetail {
+  category?: CategoryView;
+  effectiveDepreciation?: Depreciation;
+  effectiveUsefulLifeMonths?: number;
+  effectiveBastRequired?: boolean;
+  fields?: CustomField[];
+}
+
+export type CreateLocationKind = typeof CreateLocationKind[keyof typeof CreateLocationKind];
+
+
+export const CreateLocationKind = {
+  SITE: 'SITE',
+  FLOOR: 'FLOOR',
+  ROOM: 'ROOM',
+} as const;
+
+export interface CreateLocation {
+  parentId?: number;
+  kind: CreateLocationKind;
+  /**
+     * @minLength 0
+     * @maxLength 120
+     */
+  name: string;
+}
+
+export type CreateCategoryGroup = typeof CreateCategoryGroup[keyof typeof CreateCategoryGroup];
+
+
+export const CreateCategoryGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export interface CreateCategory {
+  group: CreateCategoryGroup;
+  fields: CategoryFields;
+}
+
 export type PermissionMatrixPermissionsItem = typeof PermissionMatrixPermissionsItem[keyof typeof PermissionMatrixPermissionsItem];
 
 
@@ -146,6 +459,13 @@ export interface MeResponse {
   permissions?: MeResponsePermissions;
 }
 
+export interface PageResponseEmployeeView {
+  items?: EmployeeView[];
+  page?: number;
+  size?: number;
+  total?: number;
+}
+
 export interface JsonNode {}
 
 export interface AuditLogEntry {
@@ -167,6 +487,29 @@ export interface PageResponseAuditLogEntry {
   size?: number;
   total?: number;
 }
+
+export type ListLocationsParams = {
+  includeInactive?: boolean;
+};
+
+export type SearchEmployeesParams = {
+  q?: string;
+  /** @minimum 0 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: number;
+};
+
+export type ListDepartmentsParams = {
+  includeInactive?: boolean;
+};
+
+export type ListCategoriesParams = {
+  includeInactive?: boolean;
+};
 
 export type SearchAuditLogParams = {
   actor?: string;

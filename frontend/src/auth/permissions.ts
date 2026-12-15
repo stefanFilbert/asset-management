@@ -11,3 +11,9 @@ export function useCan() {
   const { data } = useMe()
   return (permission: Permission) => (data?.permissions?.[permission]?.length ?? 0) > 0
 }
+
+/** Scopes the user holds for a permission (ALL, IT, COMPANY, OWN_DEPARTMENT, OWN). */
+export function useScopes(permission: Permission): string[] {
+  const { data } = useMe()
+  return data?.permissions?.[permission] ?? []
+}

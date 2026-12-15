@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchAuditLog } from '@/api/generated'
+import { Pager } from '@/components/pager'
 import { formatDateTime, wibDayStart } from '@/lib/format'
 
 /** FR-LOG-02: search the audit log by user, entity and date. */
@@ -10,7 +11,6 @@ export const Route = createFileRoute('/_app/settings/audit-log')({
   component: AuditLogPage,
 })
 
-const PAGE_SIZES = [10, 25, 50, 100]
 const emptyFilters = { actor: '', entity: '', entityId: '', from: '', to: '' }
 
 function AuditLogPage() {
@@ -104,32 +104,7 @@ function AuditLogPage() {
         </table>
       </div>
 
-      <div className="mt-3 flex items-center justify-between text-sm">
-        <label className="flex items-center gap-2">
-          {t('auditLog.perPage')}
-          <select
-            value={size}
-            onChange={(e) => {
-              setSize(Number(e.target.value))
-              setPage(0)
-            }}
-            className="rounded border px-2 py-1"
-          >
-            {PAGE_SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </label>
-        <div className="flex items-center gap-3">
-          <span>
-            {t('auditLog.range', { from: total === 0 ? 0 : page * size + 1, to: Math.min((page + 1) * size, total), total })}
-          </span>
-          <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)} className="rounded border px-3 py-1 disabled:opacity-40">
-            {t('auditLog.prev')}
-          </button>
-          <button type="button" disabled={(page + 1) * size >= total} onClick={() => setPage(page + 1)} className="rounded border px-3 py-1 disabled:opacity-40">
-            {t('auditLog.next')}
-          </button>
-        </div>
-      </div>
+      <Pager page={page} size={size} total={total} onPage={setPage} onSize={setSize} />
     </section>
   )
 }
