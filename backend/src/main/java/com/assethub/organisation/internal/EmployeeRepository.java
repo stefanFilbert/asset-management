@@ -53,6 +53,7 @@ class EmployeeRepository {
 		r.setEmail(e.email());
 		r.setPhone(e.phone());
 		r.setJobTitle(e.jobTitle());
+		r.setDepartmentId(e.departmentId());
 		r.setStatus(e.status().name());
 		r.setLastDay(e.lastDay());
 		r.changed(EMPLOYEE.ID, false);
@@ -60,7 +61,7 @@ class EmployeeRepository {
 	}
 
 	private static EmployeeView toView(EmployeeRecord r) {
-		return new EmployeeView(r.getId(), r.getName(), r.getEmail(), r.getPhone(), r.getJobTitle(),
+		return new EmployeeView(r.getId(), r.getName(), r.getEmail(), r.getPhone(), r.getJobTitle(), r.getDepartmentId(),
 				EmployeeStatus.valueOf(r.getStatus()), r.getLastDay());
 	}
 

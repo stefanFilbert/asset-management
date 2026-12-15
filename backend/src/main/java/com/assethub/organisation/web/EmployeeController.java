@@ -64,11 +64,12 @@ class EmployeeController {
 			@NotBlank @Email @Size(max = 254) String email,
 			@Size(max = 32) String phone,
 			@Size(max = 120) String jobTitle,
+			Long departmentId,
 			@NotNull EmployeeStatus status,
 			LocalDate lastDay) {
 
 		EmployeeView toView() {
-			return new EmployeeView(0, name.strip(), email.strip(), phone, jobTitle, status, lastDay);
+			return new EmployeeView(0, name.strip(), email.strip(), phone, jobTitle, departmentId, status, lastDay);
 		}
 	}
 
