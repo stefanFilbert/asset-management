@@ -332,5 +332,33 @@
     "NOT_DATE": "Harus tanggal.",
     "NOT_AN_OPTION": "Pilih salah satu opsi.",
     "NOT_BOOLEAN": "Pilih ya atau tidak."
+  },
+  "assetDetail": {
+    "printLabel": "Cetak label",
+    "qr": "Kode QR {{tag}}",
+    "identity": "Identitas",
+    "place": "Lokasi & pemegang",
+    "purchase": "Pembelian",
+    "depreciation": "Penyusutan",
+    "customFields": "Field kategori",
+    "history": "Riwayat",
+    "secret": "•••••• (tersimpan terenkripsi)",
+    "reason": "Alasan (opsional)",
+    "confirm": "Ubah status",
+    "disposeWarning": "Aset yang dilepas tidak bisa diubah lagi.",
+    "moveTo": {
+      "AVAILABLE": "Tandai tersedia",
+      "MAINTENANCE": "Kirim ke perbaikan",
+      "RETIRED": "Pensiunkan",
+      "DISPOSED": "Lepas (dispose)"
+    },
+    "publish": "Terbitkan draf",
+    "actions": {
+      "CREATE": "Dibuat",
+      "UPDATE": "Diubah",
+      "STATUS_CHANGE": "Status diubah"
+    },
+    "by": "oleh {{name}}",
+    "noHistory": "Belum ada riwayat."
   }
 }

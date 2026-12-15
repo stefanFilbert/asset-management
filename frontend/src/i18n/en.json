@@ -332,5 +332,33 @@
     "NOT_DATE": "Must be a date.",
     "NOT_AN_OPTION": "Pick one of the options.",
     "NOT_BOOLEAN": "Pick yes or no."
+  },
+  "assetDetail": {
+    "printLabel": "Print label",
+    "qr": "QR code for {{tag}}",
+    "identity": "Identification",
+    "place": "Location & holder",
+    "purchase": "Purchase",
+    "depreciation": "Depreciation",
+    "customFields": "Category fields",
+    "history": "History",
+    "secret": "•••••• (stored encrypted)",
+    "reason": "Reason (optional)",
+    "confirm": "Change status",
+    "disposeWarning": "A disposed asset can no longer be changed.",
+    "moveTo": {
+      "AVAILABLE": "Mark available",
+      "MAINTENANCE": "Send to maintenance",
+      "RETIRED": "Retire",
+      "DISPOSED": "Dispose"
+    },
+    "publish": "Publish draft",
+    "actions": {
+      "CREATE": "Created",
+      "UPDATE": "Changed",
+      "STATUS_CHANGE": "Status changed"
+    },
+    "by": "by {{name}}",
+    "noHistory": "No history yet."
   }
 }
