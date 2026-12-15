@@ -10,19 +10,25 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import com.assethub.asset.AssetCondition;
+import com.assethub.asset.AssetCounts;
 import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
 import com.assethub.category.AssetGroup;
 import com.assethub.category.DepreciationMethod;
 import com.assethub.shared.jooq.tables.records.AssetRecord;
+import com.assethub.shared.web.PageResponse;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.SelectOnConditionStep;
+import org.jooq.SortField;
+import org.jooq.Table;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -98,10 +104,37 @@ class AssetRepository {
 		return r;
 	}
 
+	PageResponse<AssetView> search(Condition where, SortField<?> sort, int page, int size) {
+		long total = dsl.fetchCount(dsl.selectOne().from(joined()).where(where));
+		var items = select().where(where).orderBy(sort, ASSET.ID).limit(size).offset((long) page * size).fetch(this::toView);
+		return new PageResponse<>(items, page, size, total);
+	}
+
+	AssetCounts counts(Condition where) {
+		var byGroup = dsl.select(ASSET.ASSET_GROUP, DSL.count()).from(joined()).where(where).groupBy(ASSET.ASSET_GROUP)
+			.fetchMap(ASSET.ASSET_GROUP, DSL.count());
+		long it = byGroup.getOrDefault(AssetGroup.IT.name(), 0);
+		long company = byGroup.getOrDefault(AssetGroup.COMPANY.name(), 0);
+		return new AssetCounts(it + company, it, company);
+	}
+
+	/** Streams rows to the consumer without holding them all in memory; call inside a transaction. */
+	void forEach(Condition where, SortField<?> sort, int limit, Consumer<AssetView> consumer) {
+		try (var rows = select().where(where).orderBy(sort, ASSET.ID).limit(limit).fetchSize(500).fetchStream()) {
+			rows.map(this::toView).forEach(consumer);
+		}
+	}
+
 	SelectOnConditionStep<Record> select() {
-		return dsl.select(ASSET.asterisk(), CATEGORY_NAME, LOCATION_NAME, DEPARTMENT_NAME, HOLDER_NAME)
-			.from(ASSET)
+		return dsl.select(ASSET.asterisk(), CATEGORY_NAME, LOCATION_NAME, DEPARTMENT_NAME, HOLDER_NAME).from(ASSET)
 			.join(CATEGORY).on(CATEGORY.ID.eq(ASSET.CATEGORY_ID))
+			.leftJoin(LOCATION).on(LOCATION.ID.eq(ASSET.LOCATION_ID))
+			.leftJoin(DEPARTMENT).on(DEPARTMENT.ID.eq(ASSET.DEPARTMENT_ID))
+			.leftJoin(EMPLOYEE).on(EMPLOYEE.ID.eq(ASSET.HOLDER_EMPLOYEE_ID));
+	}
+
+	private static Table<?> joined() {
+		return ASSET.join(CATEGORY).on(CATEGORY.ID.eq(ASSET.CATEGORY_ID))
 			.leftJoin(LOCATION).on(LOCATION.ID.eq(ASSET.LOCATION_ID))
 			.leftJoin(DEPARTMENT).on(DEPARTMENT.ID.eq(ASSET.DEPARTMENT_ID))
 			.leftJoin(EMPLOYEE).on(EMPLOYEE.ID.eq(ASSET.HOLDER_EMPLOYEE_ID));

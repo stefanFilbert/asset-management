@@ -1,10 +1,20 @@
 package com.assethub.asset.internal;
 
+import static com.assethub.shared.jooq.Tables.ASSET;
+import static com.assethub.shared.jooq.Tables.EMPLOYEE;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.io.Writer;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeSet;
 
+import com.assethub.asset.AssetCounts;
 import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
 import com.assethub.auditlog.AuditAction;
@@ -17,7 +27,13 @@ import com.assethub.category.DepreciationMethod;
 import com.assethub.location.LocationApi;
 import com.assethub.organisation.OrganisationApi;
 import com.assethub.shared.crypto.Encryptor;
+import com.assethub.shared.spreadsheet.Csv;
+import com.assethub.shared.web.PageResponse;
 import com.assethub.shared.web.Problems;
+import org.jooq.Condition;
+import org.jooq.Field;
+import org.jooq.SortField;
+import org.jooq.impl.DSL;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +67,72 @@ public class AssetService {
 		this.organisation = organisation;
 		this.auditLog = auditLog;
 		this.encryptor = encryptor;
+	}
+
+	/** Sortable columns; cost is left out so the order cannot reveal hidden costs. */
+	private static final Map<String, Field<?>> SORTS = Map.of("tag", ASSET.TAG, "name", ASSET.NAME, "status", ASSET.STATUS,
+			"purchaseDate", ASSET.PURCHASE_DATE, "warrantyEnd", ASSET.WARRANTY_END, "updatedAt", ASSET.UPDATED_AT);
+
+	/** Most rows one export may hold (50,000 assets is the sizing target, NFR-PER-01). */
+	private static final int EXPORT_LIMIT = 50_000;
+
+	@Transactional
+	public PageResponse<AssetView> list(AssetFilter filter, String sort, int page, int size) {
+		var result = repository.search(where(filter), sortField(sort), page, size);
+		return new PageResponse<>(result.items().stream().map(this::forReader).toList(), page, size, result.total());
+	}
+
+	/** Counts per group for the register tabs, with every filter except the group. */
+	@Transactional
+	public AssetCounts counts(AssetFilter filter) {
+		return repository.counts(where(filter.withoutGroup()));
+	}
+
+	/** FR-AST-08: the filtered list as CSV, with the same scope and cost rules as the screen. */
+	@Transactional(readOnly = true)
+	public void exportCsv(AssetFilter filter, String sort, Writer out) {
+		try {
+			out.write(Csv.BOM);
+		}
+		catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		Csv.writeRow(out, List.of("Tag", "Name", "Group", "Category", "Status", "Condition", "Brand", "Model", "Serial",
+				"Hostname", "Location", "Department", "Holder", "Purchase date", "Purchase cost", "Vendor", "PO number",
+				"Warranty end"));
+		repository.forEach(where(filter), sortField(sort), EXPORT_LIMIT, raw -> {
+			var a = forReader(raw);
+			Csv.writeRow(out, Arrays.asList(a.tag(), a.name(), a.group(), a.categoryName(), a.status(), a.condition(), a.brand(),
+					a.model(), a.serial(), a.hostname(), a.locationName(), a.departmentName(), a.holderName(), a.purchaseDate(),
+					a.purchaseCost(), a.vendor(), a.poNumber(), a.warrantyEnd()));
+		});
+	}
+
+	private Condition where(AssetFilter f) {
+		var c = new ArrayList<Condition>();
+		c.add(access.visible());
+		if (f.q() != null && !f.q().isBlank()) {
+			var q = f.q().strip();
+			c.add(DSL.or(ASSET.TAG.containsIgnoreCase(q), ASSET.NAME.containsIgnoreCase(q), ASSET.SERIAL.containsIgnoreCase(q),
+					ASSET.HOSTNAME.containsIgnoreCase(q), EMPLOYEE.NAME.containsIgnoreCase(q)));
+		}
+		if (f.group() != null) c.add(ASSET.ASSET_GROUP.eq(f.group().name()));
+		if (f.categoryId() != null) c.add(ASSET.CATEGORY_ID.in(categories.withDescendants(f.categoryId())));
+		if (f.statuses() != null && !f.statuses().isEmpty()) c.add(ASSET.STATUS.in(f.statuses().stream().map(Enum::name).toList()));
+		if (f.locationId() != null) c.add(ASSET.LOCATION_ID.in(locations.withDescendants(f.locationId())));
+		if (f.departmentId() != null) c.add(ASSET.DEPARTMENT_ID.eq(f.departmentId()));
+		if (f.holderId() != null) c.add(ASSET.HOLDER_EMPLOYEE_ID.eq(f.holderId()));
+		return DSL.and(c);
+	}
+
+	/** {@code field,asc} or {@code field,desc}. */
+	private static SortField<?> sortField(String sort) {
+		var parts = (sort == null || sort.isBlank() ? "tag,asc" : sort).split(",");
+		var field = SORTS.get(parts[0].strip());
+		if (field == null || parts.length > 2) {
+			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_SORT", "Sort by one of " + new TreeSet<>(SORTS.keySet()) + ", then asc or desc.");
+		}
+		return parts.length == 2 && parts[1].strip().equalsIgnoreCase("desc") ? field.desc() : field.asc();
 	}
 
 	@Transactional

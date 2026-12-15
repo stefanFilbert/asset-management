@@ -1,24 +1,35 @@
 package com.assethub.asset.web;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 import com.assethub.asset.AssetCondition;
+import com.assethub.asset.AssetCounts;
+import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
+import com.assethub.asset.internal.AssetFilter;
 import com.assethub.asset.internal.AssetInput;
 import com.assethub.asset.internal.AssetService;
+import com.assethub.category.AssetGroup;
 import com.assethub.category.DepreciationMethod;
+import com.assethub.shared.web.PageResponse;
 import com.assethub.shared.web.Problems;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,6 +40,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,6 +54,40 @@ class AssetController {
 
 	AssetController(AssetService service) {
 		this.service = service;
+	}
+
+	/** Register list (FR-AST-01/02). {@code sort}: tag, name, status, purchaseDate, warrantyEnd or updatedAt, then asc/desc. */
+	@GetMapping
+	@PreAuthorize("@access.can('ASSET_VIEW')")
+	PageResponse<AssetView> listAssets(@ParameterObject AssetQuery query, @RequestParam(defaultValue = "0") @Min(0) int page,
+			@RequestParam(defaultValue = "25") @Min(1) @Max(100) int size, @RequestParam(defaultValue = "tag,asc") String sort) {
+		return service.list(query.toFilter(), sort, page, size);
+	}
+
+	/** Tab counts (FR-AST-03); the group filter is ignored. */
+	@GetMapping("/counts")
+	@PreAuthorize("@access.can('ASSET_VIEW')")
+	AssetCounts countAssets(@ParameterObject AssetQuery query) {
+		return service.counts(query.toFilter());
+	}
+
+	/** The filtered list as CSV for Excel (FR-AST-08), at most 50,000 rows. */
+	@GetMapping(value = "/export", produces = "text/csv")
+	@PreAuthorize("@access.can('ASSET_VIEW')")
+	void exportAssets(@ParameterObject AssetQuery query, @RequestParam(defaultValue = "tag,asc") String sort,
+			HttpServletResponse response) throws IOException {
+		response.setContentType("text/csv; charset=UTF-8");
+		response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"assets.csv\"");
+		service.exportCsv(query.toFilter(), sort, response.getWriter());
+	}
+
+	/** Filters shared by the list, counts and export. */
+	record AssetQuery(String q, AssetGroup group, Long categoryId, List<AssetStatus> status, Long locationId, Long departmentId,
+			Long holderId) {
+
+		AssetFilter toFilter() {
+			return new AssetFilter(q, group, categoryId, status, locationId, departmentId, holderId);
+		}
 	}
 
 	/** The ETag is the version; send it back in If-Match when updating. */
