@@ -2,6 +2,7 @@ package com.assethub.category;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 import com.assethub.category.internal.CategoryService;
 import com.assethub.shared.web.Problems;
@@ -40,10 +41,19 @@ public class CategoryApi {
 	 * Throws 400 {@code INVALID_CUSTOM_FIELDS} with {@code errors: {key: code}} when any value is wrong.
 	 */
 	public Map<String, Object> validateCustomFields(long categoryId, Map<String, ?> values) {
+		return validateCustomFields(categoryId, values, false);
+	}
+
+	/** As above; with {@code allowMissingRequired} a draft may leave required fields empty (FR-ADD-08). */
+	public Map<String, Object> validateCustomFields(long categoryId, Map<String, ?> values, boolean allowMissingRequired) {
 		var result = service.validateCustomFields(categoryId, values);
-		if (!result.errors().isEmpty()) {
+		var errors = new TreeMap<>(result.errors());
+		if (allowMissingRequired) {
+			errors.values().removeIf("REQUIRED"::equals);
+		}
+		if (!errors.isEmpty()) {
 			var e = Problems.of(HttpStatus.BAD_REQUEST, "INVALID_CUSTOM_FIELDS", "Some custom fields are invalid.");
-			e.getBody().setProperty("errors", result.errors());
+			e.getBody().setProperty("errors", errors);
 			throw e;
 		}
 		return result.values();
