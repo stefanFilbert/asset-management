@@ -59,4 +59,9 @@ management:
 assethub:
   # AES-256 key for secrets at rest (NFR-SEC-05), base64 of 32 bytes. The default is for local development only;
   # the prod profile has no default, so the API refuses to start without ENCRYPTION_KEY. Losing the key loses the secrets.
+  # Base of the URL in QR codes (FR-QR-01): https://<host>/a/<tag>
+  public-url: ${ASSETHUB_URL:http://localhost:5173}
+  label:
+    # shortcut: from the environment until general settings (FR-SET-02) hold the company name.
+    company-line: ${LABEL_COMPANY_LINE:AssetHub}
   encryption-key: ${ENCRYPTION_KEY:4vf6BMBhreHrWbytCyq5c+EVyU4gNOs3c7biCXfrC28=}
