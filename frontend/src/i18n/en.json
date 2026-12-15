@@ -126,7 +126,8 @@
       "employee_email_unique": "Another employee already uses this email.",
       "department_code_unique": "This department code is already used.",
       "category_code_unique": "This category code is already used.",
-      "category_tag_prefix_unique": "Another category already uses this tag prefix."
+      "category_tag_prefix_unique": "Another category already uses this tag prefix.",
+      "asset_serial_unique": "This serial number is already used in the same category."
     },
     "INVALID_DEPARTMENT": "The department must be active.",
     "INVALID_EMPLOYEE": "Head and backup must be different, active employees.",
@@ -137,7 +138,13 @@
     "INVALID_OPTIONS": "Dropdowns need distinct options; other types have none.",
     "KEY_IN_USE": "A parent or sub-category already uses this key.",
     "INVALID_SORT": "Unknown sort order.",
-    "NOT_FOUND": "Not found, or outside what you can see."
+    "NOT_FOUND": "Not found, or outside what you can see.",
+    "INVALID_CUSTOM_FIELDS": "Check the marked category fields.",
+    "VERSION_CONFLICT": "Someone else just changed this asset. Reload and try again.",
+    "ASSET_DISPOSED": "A disposed asset cannot be changed.",
+    "INVALID_CATEGORY": "Choose an active category of the same group.",
+    "INVALID_LOCATION": "Choose an active location.",
+    "INVALID_TRANSITION": "This status change is not allowed."
   },
   "common": {
     "save": "Save",
@@ -281,5 +288,49 @@
       "POOR": "Poor",
       "BROKEN": "Broken"
     }
+  },
+  "assetForm": {
+    "steps": {
+      "type": "Type & category",
+      "details": "Details",
+      "purchase": "Purchase & depreciation",
+      "place": "Location"
+    },
+    "stepOf": "Step {{n}} of {{total}}",
+    "group": "Type",
+    "brand": "Brand",
+    "model": "Model",
+    "serial": "Serial number",
+    "hostname": "Hostname",
+    "purchaseDate": "Purchase date",
+    "vendor": "Vendor",
+    "poNumber": "PO number",
+    "depreciationMethod": "Depreciation method",
+    "categoryDefault": "Category default ({{value}})",
+    "noDefault": "none",
+    "usefulLife": "Useful life (months)",
+    "none": "—",
+    "yes": "Yes",
+    "no": "No",
+    "secretSet": "Set — type to replace",
+    "secretEmpty": "Not set",
+    "back": "Back",
+    "next": "Next",
+    "saveDraft": "Save as draft",
+    "save": "Save",
+    "saveAndAnother": "Save and add another",
+    "saveAndPrint": "Save and print label",
+    "saved": "{{tag}} saved.",
+    "months": "{{n}} mo"
+  },
+  "customFieldErrors": {
+    "REQUIRED": "Required.",
+    "UNKNOWN_FIELD": "Unknown field.",
+    "NOT_TEXT": "Must be text.",
+    "TOO_LONG": "Too long.",
+    "NOT_NUMBER": "Must be a number.",
+    "NOT_DATE": "Must be a date.",
+    "NOT_AN_OPTION": "Pick one of the options.",
+    "NOT_BOOLEAN": "Pick yes or no."
   }
 }

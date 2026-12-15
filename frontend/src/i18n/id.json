@@ -126,7 +126,8 @@
       "employee_email_unique": "Email ini sudah dipakai karyawan lain.",
       "department_code_unique": "Kode departemen ini sudah dipakai.",
       "category_code_unique": "Kode kategori ini sudah dipakai.",
-      "category_tag_prefix_unique": "Prefiks tag ini sudah dipakai kategori lain."
+      "category_tag_prefix_unique": "Prefiks tag ini sudah dipakai kategori lain.",
+      "asset_serial_unique": "Nomor seri ini sudah dipakai di kategori yang sama."
     },
     "INVALID_DEPARTMENT": "Departemen harus aktif.",
     "INVALID_EMPLOYEE": "Kepala dan pengganti harus karyawan aktif dan berbeda orang.",
@@ -137,7 +138,13 @@
     "INVALID_OPTIONS": "Field pilihan butuh opsi yang berbeda-beda; tipe lain tidak boleh punya opsi.",
     "KEY_IN_USE": "Kunci ini sudah dipakai di induk atau sub-kategori.",
     "INVALID_SORT": "Urutan tidak dikenal.",
-    "NOT_FOUND": "Data tidak ditemukan atau di luar akses Anda."
+    "NOT_FOUND": "Data tidak ditemukan atau di luar akses Anda.",
+    "INVALID_CUSTOM_FIELDS": "Periksa field kategori yang ditandai.",
+    "VERSION_CONFLICT": "Aset ini baru diubah orang lain. Muat ulang lalu coba lagi.",
+    "ASSET_DISPOSED": "Aset yang sudah dilepas tidak bisa diubah.",
+    "INVALID_CATEGORY": "Pilih kategori aktif dari grup yang sama.",
+    "INVALID_LOCATION": "Pilih lokasi yang aktif.",
+    "INVALID_TRANSITION": "Perubahan status ini tidak diizinkan."
   },
   "common": {
     "save": "Simpan",
@@ -281,5 +288,49 @@
       "POOR": "Kurang",
       "BROKEN": "Rusak"
     }
+  },
+  "assetForm": {
+    "steps": {
+      "type": "Tipe & kategori",
+      "details": "Detail",
+      "purchase": "Pembelian & penyusutan",
+      "place": "Lokasi"
+    },
+    "stepOf": "Langkah {{n}} dari {{total}}",
+    "group": "Tipe",
+    "brand": "Merek",
+    "model": "Model",
+    "serial": "Nomor seri",
+    "hostname": "Hostname",
+    "purchaseDate": "Tanggal beli",
+    "vendor": "Vendor",
+    "poNumber": "Nomor PO",
+    "depreciationMethod": "Metode penyusutan",
+    "categoryDefault": "Default kategori ({{value}})",
+    "noDefault": "tidak ada",
+    "usefulLife": "Umur manfaat (bulan)",
+    "none": "—",
+    "yes": "Ya",
+    "no": "Tidak",
+    "secretSet": "Sudah diisi — ketik untuk mengganti",
+    "secretEmpty": "Belum diisi",
+    "back": "Kembali",
+    "next": "Lanjut",
+    "saveDraft": "Simpan sebagai draf",
+    "save": "Simpan",
+    "saveAndAnother": "Simpan & tambah lagi",
+    "saveAndPrint": "Simpan & cetak label",
+    "saved": "{{tag}} tersimpan.",
+    "months": "{{n}} bln"
+  },
+  "customFieldErrors": {
+    "REQUIRED": "Wajib diisi.",
+    "UNKNOWN_FIELD": "Field tidak dikenal.",
+    "NOT_TEXT": "Harus teks.",
+    "TOO_LONG": "Terlalu panjang.",
+    "NOT_NUMBER": "Harus angka.",
+    "NOT_DATE": "Harus tanggal.",
+    "NOT_AN_OPTION": "Pilih salah satu opsi.",
+    "NOT_BOOLEAN": "Pilih ya atau tidak."
   }
 }
