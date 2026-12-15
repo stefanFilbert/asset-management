@@ -55,5 +55,26 @@
   "profile": {
     "roles": "Roles",
     "language": "Language"
+  },
+  "auditLog": {
+    "actor": "User",
+    "entity": "Entity",
+    "entityId": "Entity ID",
+    "from": "From",
+    "to": "To",
+    "at": "Time",
+    "action": "Action",
+    "ip": "IP",
+    "details": "Details",
+    "before": "Before",
+    "after": "After",
+    "empty": "No entries.",
+    "loading": "Loading…",
+    "error": "Could not load the audit log.",
+    "perPage": "Per page",
+    "prev": "Previous",
+    "next": "Next",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "system": "System"
   }
 }

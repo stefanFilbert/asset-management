@@ -55,5 +55,26 @@
   "profile": {
     "roles": "Peran",
     "language": "Bahasa"
+  },
+  "auditLog": {
+    "actor": "Pengguna",
+    "entity": "Entitas",
+    "entityId": "ID entitas",
+    "from": "Dari",
+    "to": "Sampai",
+    "at": "Waktu",
+    "action": "Aksi",
+    "ip": "IP",
+    "details": "Detail",
+    "before": "Sebelum",
+    "after": "Sesudah",
+    "empty": "Tidak ada entri.",
+    "loading": "Memuat…",
+    "error": "Gagal memuat log audit.",
+    "perPage": "Per halaman",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya",
+    "range": "{{from}}–{{to}} dari {{total}}",
+    "system": "Sistem"
   }
 }

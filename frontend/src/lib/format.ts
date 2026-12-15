@@ -8,3 +8,14 @@ export const formatRupiah = (amount: number) => rupiah.format(amount).replace(/\
 
 /** DD MMM YYYY in WIB, e.g. 14 Des 2026 (NFR-USA-04) */
 export const formatDate = (value: string | Date) => date.format(new Date(value))
+
+const dateTime = new Intl.DateTimeFormat('id-ID', {
+  day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: ZONE,
+})
+
+/** DD MMM YYYY HH.mm in WIB */
+export const formatDateTime = (value: string | Date) => dateTime.format(new Date(value))
+
+/** Start of a calendar day in WIB as ISO, for API date filters. {@code endOfDay} gives the next day's start (exclusive). */
+export const wibDayStart = (day: string, endOfDay = false) =>
+  new Date(new Date(`${day}T00:00:00+07:00`).getTime() + (endOfDay ? 86_400_000 : 0)).toISOString()
