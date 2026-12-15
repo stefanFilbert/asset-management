@@ -1,5 +1,8 @@
 package com.assethub.organisation.internal;
 
+import java.util.Map;
+import java.util.Optional;
+
 import com.assethub.auditlog.AuditAction;
 import com.assethub.auditlog.AuditLog;
 import com.assethub.organisation.EmployeeView;
@@ -44,6 +47,25 @@ public class EmployeeService {
 		var after = get(id);
 		auditLog.record(AuditAction.UPDATE, "employee", String.valueOf(id), before, after);
 		return after;
+	}
+
+	/**
+	 * The employee record of a signed-in user. On first use it is linked by email, but only when the identity
+	 * provider has verified that email, so nobody can claim another person's record by changing their own email.
+	 */
+	@Transactional
+	public Optional<EmployeeView> linked(String subject, String email, boolean emailVerified) {
+		var found = repository.findBySubject(subject);
+		if (found.isPresent() || email == null || !emailVerified) {
+			return found;
+		}
+		var id = repository.linkByEmail(subject, email);
+		id.ifPresent(i -> auditLog.record(AuditAction.UPDATE, "employee", String.valueOf(i), null, Map.of("idpSubject", subject)));
+		return id.flatMap(repository::find);
+	}
+
+	public boolean isActiveDepartment(long id) {
+		return departments.isActive(id);
 	}
 
 	private void checkDepartment(EmployeeView e) {
