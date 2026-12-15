@@ -131,11 +131,13 @@
     "INVALID_DEPARTMENT": "Departemen harus aktif.",
     "INVALID_EMPLOYEE": "Kepala dan pengganti harus karyawan aktif dan berbeda orang.",
     "INVALID_SITE": "Pilih lokasi kerja yang aktif.",
-    "OUT_OF_SCOPE": "Anda hanya bisa mengubah kategori grup Anda sendiri.",
+    "OUT_OF_SCOPE": "Anda hanya bisa mengubah data grup Anda sendiri.",
     "INVALID_DEPRECIATION": "Isi metode dengan kelompok pajak atau umur manfaat, atau kosongkan semua untuk ikut induk.",
     "DUPLICATE_KEY": "Ada kunci field yang dipakai dua kali.",
     "INVALID_OPTIONS": "Field pilihan butuh opsi yang berbeda-beda; tipe lain tidak boleh punya opsi.",
-    "KEY_IN_USE": "Kunci ini sudah dipakai di induk atau sub-kategori."
+    "KEY_IN_USE": "Kunci ini sudah dipakai di induk atau sub-kategori.",
+    "INVALID_SORT": "Urutan tidak dikenal.",
+    "NOT_FOUND": "Data tidak ditemukan atau di luar akses Anda."
   },
   "common": {
     "save": "Simpan",
@@ -241,6 +243,43 @@
       "DROPDOWN": "Pilihan",
       "BOOLEAN": "Ya/Tidak",
       "ENCRYPTED_TEXT": "Teks terenkripsi"
+    }
+  },
+  "assets": {
+    "all": "Semua",
+    "IT": "TI",
+    "COMPANY": "Perusahaan",
+    "any": "Semua",
+    "filters": "Filter",
+    "tag": "Tag",
+    "name": "Nama",
+    "category": "Kategori",
+    "status": "Status",
+    "condition": "Kondisi",
+    "location": "Lokasi",
+    "department": "Departemen",
+    "holder": "Pemegang",
+    "cost": "Harga beli",
+    "warrantyEnd": "Garansi berakhir",
+    "export": "Ekspor CSV",
+    "printLabels": "Cetak label ({{n}})",
+    "selectAll": "Pilih semua di halaman ini",
+    "select": "Pilih {{tag}}",
+    "clearFilters": "Hapus filter",
+    "sortBy": "Urutkan menurut {{col}}",
+    "statuses": {
+      "DRAFT": "Draf",
+      "AVAILABLE": "Tersedia",
+      "IN_USE": "Dipakai",
+      "MAINTENANCE": "Perbaikan",
+      "RETIRED": "Pensiun",
+      "DISPOSED": "Dilepas"
+    },
+    "conditions": {
+      "GOOD": "Baik",
+      "FAIR": "Cukup",
+      "POOR": "Kurang",
+      "BROKEN": "Rusak"
     }
   }
 }

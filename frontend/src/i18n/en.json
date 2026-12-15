@@ -131,11 +131,13 @@
     "INVALID_DEPARTMENT": "The department must be active.",
     "INVALID_EMPLOYEE": "Head and backup must be different, active employees.",
     "INVALID_SITE": "Choose active sites.",
-    "OUT_OF_SCOPE": "You can only change categories of your own group.",
+    "OUT_OF_SCOPE": "You can only change items of your own group.",
     "INVALID_DEPRECIATION": "Give a method with a tax group or a useful life, or leave all empty to inherit.",
     "DUPLICATE_KEY": "A field key is used twice.",
     "INVALID_OPTIONS": "Dropdowns need distinct options; other types have none.",
-    "KEY_IN_USE": "A parent or sub-category already uses this key."
+    "KEY_IN_USE": "A parent or sub-category already uses this key.",
+    "INVALID_SORT": "Unknown sort order.",
+    "NOT_FOUND": "Not found, or outside what you can see."
   },
   "common": {
     "save": "Save",
@@ -241,6 +243,43 @@
       "DROPDOWN": "Dropdown",
       "BOOLEAN": "Yes/No",
       "ENCRYPTED_TEXT": "Encrypted text"
+    }
+  },
+  "assets": {
+    "all": "All",
+    "IT": "IT",
+    "COMPANY": "Company",
+    "any": "All",
+    "filters": "Filters",
+    "tag": "Tag",
+    "name": "Name",
+    "category": "Category",
+    "status": "Status",
+    "condition": "Condition",
+    "location": "Location",
+    "department": "Department",
+    "holder": "Holder",
+    "cost": "Purchase cost",
+    "warrantyEnd": "Warranty ends",
+    "export": "Export CSV",
+    "printLabels": "Print labels ({{n}})",
+    "selectAll": "Select all on this page",
+    "select": "Select {{tag}}",
+    "clearFilters": "Clear filters",
+    "sortBy": "Sort by {{col}}",
+    "statuses": {
+      "DRAFT": "Draft",
+      "AVAILABLE": "Available",
+      "IN_USE": "In use",
+      "MAINTENANCE": "Maintenance",
+      "RETIRED": "Retired",
+      "DISPOSED": "Disposed"
+    },
+    "conditions": {
+      "GOOD": "Good",
+      "FAIR": "Fair",
+      "POOR": "Poor",
+      "BROKEN": "Broken"
     }
   }
 }
