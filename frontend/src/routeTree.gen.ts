@@ -14,6 +14,7 @@ import { Route as MRouteImport } from './routes/m'
 import { Route as SigninCallbackRouteImport } from './routes/signin-callback'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAssignmentsRouteImport } from './routes/_app/assignments'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as ATagRouteImport } from './routes/a.$tag'
 import { Route as MIndexRouteImport } from './routes/m/index'
 import { Route as MProfileRouteImport } from './routes/m/profile'
@@ -58,6 +59,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAssignmentsRoute = AppAssignmentsRouteImport.update({
   id: '/assignments',
   path: '/assignments',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
 const ATagRoute = ATagRouteImport.update({
@@ -111,29 +117,29 @@ const AppAuditsIdRoute = AppAuditsIdRouteImport.update({
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
-  id: '/settings/',
-  path: '/settings/',
-  getParentRoute: () => AppRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppSettingsRoute,
 } as any)
 const AppSettingsAuditLogRoute = AppSettingsAuditLogRouteImport.update({
-  id: '/settings/audit-log',
-  path: '/settings/audit-log',
-  getParentRoute: () => AppRoute,
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => AppSettingsRoute,
 } as any)
 const AppSettingsCategoriesRoute = AppSettingsCategoriesRouteImport.update({
-  id: '/settings/categories',
-  path: '/settings/categories',
-  getParentRoute: () => AppRoute,
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AppSettingsRoute,
 } as any)
 const AppSettingsDepartmentsRoute = AppSettingsDepartmentsRouteImport.update({
-  id: '/settings/departments',
-  path: '/settings/departments',
-  getParentRoute: () => AppRoute,
+  id: '/departments',
+  path: '/departments',
+  getParentRoute: () => AppSettingsRoute,
 } as any)
 const AppSettingsLocationsRoute = AppSettingsLocationsRouteImport.update({
-  id: '/settings/locations',
-  path: '/settings/locations',
-  getParentRoute: () => AppRoute,
+  id: '/locations',
+  path: '/locations',
+  getParentRoute: () => AppSettingsRoute,
 } as any)
 const MAssetsIndexRoute = MAssetsIndexRouteImport.update({
   id: '/assets/',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/m': typeof MRouteWithChildren
   '/signin-callback': typeof SigninCallbackRoute
   '/assignments': typeof AppAssignmentsRoute
+  '/settings': typeof AppSettingsRouteWithChildren
   '/a/$tag': typeof ATagRoute
   '/m/profile': typeof MProfileRoute
   '/m/scan': typeof MScanRoute
@@ -225,6 +232,7 @@ export interface FileRoutesById {
   '/m': typeof MRouteWithChildren
   '/signin-callback': typeof SigninCallbackRoute
   '/_app/assignments': typeof AppAssignmentsRoute
+  '/_app/settings': typeof AppSettingsRouteWithChildren
   '/a/$tag': typeof ATagRoute
   '/m/profile': typeof MProfileRoute
   '/m/scan': typeof MScanRoute
@@ -255,6 +263,7 @@ export interface FileRouteTypes {
     | '/m'
     | '/signin-callback'
     | '/assignments'
+    | '/settings'
     | '/a/$tag'
     | '/m/profile'
     | '/m/scan'
@@ -308,6 +317,7 @@ export interface FileRouteTypes {
     | '/m'
     | '/signin-callback'
     | '/_app/assignments'
+    | '/_app/settings'
     | '/a/$tag'
     | '/m/profile'
     | '/m/scan'
@@ -375,6 +385,13 @@ declare module '@tanstack/react-router' {
       path: '/assignments'
       fullPath: '/assignments'
       preLoaderRoute: typeof AppAssignmentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
     '/a/$tag': {
@@ -449,38 +466,38 @@ declare module '@tanstack/react-router' {
     }
     '/_app/settings/': {
       id: '/_app/settings/'
-      path: '/settings'
+      path: '/'
       fullPath: '/settings/'
       preLoaderRoute: typeof AppSettingsIndexRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppSettingsRoute
     }
     '/_app/settings/audit-log': {
       id: '/_app/settings/audit-log'
-      path: '/settings/audit-log'
+      path: '/audit-log'
       fullPath: '/settings/audit-log'
       preLoaderRoute: typeof AppSettingsAuditLogRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppSettingsRoute
     }
     '/_app/settings/categories': {
       id: '/_app/settings/categories'
-      path: '/settings/categories'
+      path: '/categories'
       fullPath: '/settings/categories'
       preLoaderRoute: typeof AppSettingsCategoriesRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppSettingsRoute
     }
     '/_app/settings/departments': {
       id: '/_app/settings/departments'
-      path: '/settings/departments'
+      path: '/departments'
       fullPath: '/settings/departments'
       preLoaderRoute: typeof AppSettingsDepartmentsRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppSettingsRoute
     }
     '/_app/settings/locations': {
       id: '/_app/settings/locations'
-      path: '/settings/locations'
+      path: '/locations'
       fullPath: '/settings/locations'
       preLoaderRoute: typeof AppSettingsLocationsRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppSettingsRoute
     }
     '/m/assets/': {
       id: '/m/assets/'
@@ -527,19 +544,35 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AppRouteChildren {
-  AppAssignmentsRoute: typeof AppAssignmentsRoute
-  AppIndexRoute: typeof AppIndexRoute
-  AppAssetsImportRoute: typeof AppAssetsImportRoute
-  AppAssetsNewRoute: typeof AppAssetsNewRoute
-  AppAuditsIdRoute: typeof AppAuditsIdRoute
+interface AppSettingsRouteChildren {
   AppSettingsAuditLogRoute: typeof AppSettingsAuditLogRoute
   AppSettingsCategoriesRoute: typeof AppSettingsCategoriesRoute
   AppSettingsDepartmentsRoute: typeof AppSettingsDepartmentsRoute
   AppSettingsLocationsRoute: typeof AppSettingsLocationsRoute
+  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+}
+
+const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsAuditLogRoute: AppSettingsAuditLogRoute,
+  AppSettingsCategoriesRoute: AppSettingsCategoriesRoute,
+  AppSettingsDepartmentsRoute: AppSettingsDepartmentsRoute,
+  AppSettingsLocationsRoute: AppSettingsLocationsRoute,
+  AppSettingsIndexRoute: AppSettingsIndexRoute,
+}
+
+const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
+  AppSettingsRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppAssignmentsRoute: typeof AppAssignmentsRoute
+  AppSettingsRoute: typeof AppSettingsRouteWithChildren
+  AppIndexRoute: typeof AppIndexRoute
+  AppAssetsImportRoute: typeof AppAssetsImportRoute
+  AppAssetsNewRoute: typeof AppAssetsNewRoute
+  AppAuditsIdRoute: typeof AppAuditsIdRoute
   AppAssetsIndexRoute: typeof AppAssetsIndexRoute
   AppAuditsIndexRoute: typeof AppAuditsIndexRoute
-  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppAssetsTagCheckOutRoute: typeof AppAssetsTagCheckOutRoute
   AppAssetsTagEditRoute: typeof AppAssetsTagEditRoute
   AppAssetsTagIndexRoute: typeof AppAssetsTagIndexRoute
@@ -547,17 +580,13 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAssignmentsRoute: AppAssignmentsRoute,
+  AppSettingsRoute: AppSettingsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppAssetsImportRoute: AppAssetsImportRoute,
   AppAssetsNewRoute: AppAssetsNewRoute,
   AppAuditsIdRoute: AppAuditsIdRoute,
-  AppSettingsAuditLogRoute: AppSettingsAuditLogRoute,
-  AppSettingsCategoriesRoute: AppSettingsCategoriesRoute,
-  AppSettingsDepartmentsRoute: AppSettingsDepartmentsRoute,
-  AppSettingsLocationsRoute: AppSettingsLocationsRoute,
   AppAssetsIndexRoute: AppAssetsIndexRoute,
   AppAuditsIndexRoute: AppAuditsIndexRoute,
-  AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppAssetsTagCheckOutRoute: AppAssetsTagCheckOutRoute,
   AppAssetsTagEditRoute: AppAssetsTagEditRoute,
   AppAssetsTagIndexRoute: AppAssetsTagIndexRoute,
