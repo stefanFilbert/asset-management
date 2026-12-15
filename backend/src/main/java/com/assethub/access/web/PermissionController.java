@@ -32,16 +32,16 @@ class PermissionController {
 	}
 
 	@GetMapping
-	MatrixResponse matrix() {
-		return new MatrixResponse(Roles.ALL, List.of(Permission.values()), List.of(Scope.values()), service.grants());
+	PermissionMatrix getPermissionMatrix() {
+		return new PermissionMatrix(Roles.ALL, List.of(Permission.values()), List.of(Scope.values()), service.grants());
 	}
 
 	@PutMapping("/{role}")
-	List<Grant> replace(@PathVariable String role, @RequestBody @Valid List<@Valid GrantRequest> grants) {
+	List<Grant> replaceRoleGrants(@PathVariable String role, @RequestBody @Valid List<@Valid GrantRequest> grants) {
 		return service.replace(role, grants.stream().map(g -> new Grant(role, g.permission(), g.scope())).toList());
 	}
 
-	record MatrixResponse(List<String> roles, List<Permission> permissions, List<Scope> scopes, List<Grant> grants) {
+	record PermissionMatrix(List<String> roles, List<Permission> permissions, List<Scope> scopes, List<Grant> grants) {
 	}
 
 	record GrantRequest(@NotNull Permission permission, @NotNull Scope scope) {

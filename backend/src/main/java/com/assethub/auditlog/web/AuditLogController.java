@@ -30,7 +30,7 @@ class AuditLogController {
 	/** Search by user, entity and date, newest first (FR-LOG-02). */
 	@GetMapping
 	@PreAuthorize("@access.can('AUDIT_LOG_VIEW')")
-	PageResponse<AuditLogEntry> search(
+	PageResponse<AuditLogEntry> searchAuditLog(
 			@RequestParam(required = false) String actor,
 			@RequestParam(required = false) String entity,
 			@RequestParam(required = false) String entityId,

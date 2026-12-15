@@ -25,7 +25,7 @@ class MeController {
 
 	/** Profile, roles and effective permissions. The UI uses this only to show or hide controls (FR-AUTH-04). */
 	@GetMapping
-	MeResponse me() {
+	MeResponse getMe() {
 		var u = access.currentUser();
 		return new MeResponse(u.subject(), u.username(), u.name(), u.email(), u.roles(), u.permissions());
 	}
