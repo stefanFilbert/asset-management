@@ -37,6 +37,7 @@ import { Route as MAssetsTagRouteImport } from './routes/m/assets/$tag'
 import { Route as AppAssetsTagIndexRouteImport } from './routes/_app/assets/$tag/index'
 import { Route as AppAssetsTagCheckOutRouteImport } from './routes/_app/assets/$tag/check-out'
 import { Route as AppAssetsTagEditRouteImport } from './routes/_app/assets/$tag/edit'
+import { Route as AppSettingsCategoriesIdRouteImport } from './routes/_app/settings/categories_.$id'
 import { Route as MAuditsIdScanRouteImport } from './routes/m/audits/$id/scan'
 
 const AppRoute = AppRouteImport.update({
@@ -178,6 +179,11 @@ const AppAssetsTagEditRoute = AppAssetsTagEditRouteImport.update({
   path: '/assets/$tag/edit',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsCategoriesIdRoute = AppSettingsCategoriesIdRouteImport.update({
+  id: '/categories_/$id',
+  path: '/categories/$id',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const MAuditsIdScanRoute = MAuditsIdScanRouteImport.update({
   id: '/audits/$id/scan',
   path: '/audits/$id/scan',
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/m/assets/': typeof MAssetsIndexRoute
   '/assets/$tag/check-out': typeof AppAssetsTagCheckOutRoute
   '/assets/$tag/edit': typeof AppAssetsTagEditRoute
+  '/settings/categories/$id': typeof AppSettingsCategoriesIdRoute
   '/m/audits/$id/scan': typeof MAuditsIdScanRoute
   '/assets/$tag/': typeof AppAssetsTagIndexRoute
 }
@@ -239,6 +246,7 @@ export interface FileRoutesByTo {
   '/m/assets': typeof MAssetsIndexRoute
   '/assets/$tag/check-out': typeof AppAssetsTagCheckOutRoute
   '/assets/$tag/edit': typeof AppAssetsTagEditRoute
+  '/settings/categories/$id': typeof AppSettingsCategoriesIdRoute
   '/m/audits/$id/scan': typeof MAuditsIdScanRoute
   '/assets/$tag': typeof AppAssetsTagIndexRoute
 }
@@ -271,6 +279,7 @@ export interface FileRoutesById {
   '/m/assets/': typeof MAssetsIndexRoute
   '/_app/assets/$tag/check-out': typeof AppAssetsTagCheckOutRoute
   '/_app/assets/$tag/edit': typeof AppAssetsTagEditRoute
+  '/_app/settings/categories_/$id': typeof AppSettingsCategoriesIdRoute
   '/m/audits/$id/scan': typeof MAuditsIdScanRoute
   '/_app/assets/$tag/': typeof AppAssetsTagIndexRoute
 }
@@ -303,6 +312,7 @@ export interface FileRouteTypes {
     | '/m/assets/'
     | '/assets/$tag/check-out'
     | '/assets/$tag/edit'
+    | '/settings/categories/$id'
     | '/m/audits/$id/scan'
     | '/assets/$tag/'
   fileRoutesByTo: FileRoutesByTo
@@ -331,6 +341,7 @@ export interface FileRouteTypes {
     | '/m/assets'
     | '/assets/$tag/check-out'
     | '/assets/$tag/edit'
+    | '/settings/categories/$id'
     | '/m/audits/$id/scan'
     | '/assets/$tag'
   id:
@@ -362,6 +373,7 @@ export interface FileRouteTypes {
     | '/m/assets/'
     | '/_app/assets/$tag/check-out'
     | '/_app/assets/$tag/edit'
+    | '/_app/settings/categories_/$id'
     | '/m/audits/$id/scan'
     | '/_app/assets/$tag/'
   fileRoutesById: FileRoutesById
@@ -572,6 +584,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAssetsTagEditRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/categories_/$id': {
+      id: '/_app/settings/categories_/$id'
+      path: '/categories/$id'
+      fullPath: '/settings/categories/$id'
+      preLoaderRoute: typeof AppSettingsCategoriesIdRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/m/audits/$id/scan': {
       id: '/m/audits/$id/scan'
       path: '/audits/$id/scan'
@@ -590,6 +609,7 @@ interface AppSettingsRouteChildren {
   AppSettingsLocationsRoute: typeof AppSettingsLocationsRoute
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+  AppSettingsCategoriesIdRoute: typeof AppSettingsCategoriesIdRoute
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
@@ -600,6 +620,7 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsLocationsRoute: AppSettingsLocationsRoute,
   AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
+  AppSettingsCategoriesIdRoute: AppSettingsCategoriesIdRoute,
 }
 
 const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(

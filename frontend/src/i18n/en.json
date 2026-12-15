@@ -124,11 +124,15 @@
     "constraint": {
       "location_name_unique": "This name is already used at the same place.",
       "employee_email_unique": "Another employee already uses this email.",
-      "department_code_unique": "This department code is already used."
+      "department_code_unique": "This department code is already used.",
+      "category_code_unique": "This category code is already used.",
+      "category_tag_prefix_unique": "Another category already uses this tag prefix."
     },
     "INVALID_DEPARTMENT": "The department must be active.",
     "INVALID_EMPLOYEE": "Head and backup must be different, active employees.",
-    "INVALID_SITE": "Choose active sites."
+    "INVALID_SITE": "Choose active sites.",
+    "OUT_OF_SCOPE": "You can only change categories of your own group.",
+    "INVALID_DEPRECIATION": "Give a method with a tax group or a useful life, or leave all empty to inherit."
   },
   "common": {
     "save": "Save",
@@ -182,5 +186,33 @@
     "search": "Type a name or email…",
     "clear": "Clear",
     "noMatch": "No match."
+  },
+  "categories": {
+    "add": "Add category",
+    "addChild": "Add sub-category",
+    "fields": "Fields",
+    "group": "Group",
+    "IT": "IT",
+    "COMPANY": "Company",
+    "code": "Code",
+    "parent": "Parent",
+    "tagPrefix": "Tag prefix",
+    "description": "Description",
+    "depreciation": "Depreciation",
+    "method": "Method",
+    "inherit": "Inherit from parent",
+    "STRAIGHT_LINE": "Straight-line",
+    "DECLINING_BALANCE": "Declining balance",
+    "NONE": "None",
+    "taxGroup": "Tax group",
+    "taxGroupN": "Group {{n}} ({{years}} yrs)",
+    "custom": "Custom",
+    "usefulLife": "Useful life (months)",
+    "bast": "BAST required",
+    "yes": "Yes",
+    "no": "No",
+    "none": "—",
+    "inherited": "inherited",
+    "months": "{{n}} mo"
   }
 }

@@ -124,11 +124,15 @@
     "constraint": {
       "location_name_unique": "Nama ini sudah dipakai di lokasi yang sama.",
       "employee_email_unique": "Email ini sudah dipakai karyawan lain.",
-      "department_code_unique": "Kode departemen ini sudah dipakai."
+      "department_code_unique": "Kode departemen ini sudah dipakai.",
+      "category_code_unique": "Kode kategori ini sudah dipakai.",
+      "category_tag_prefix_unique": "Prefiks tag ini sudah dipakai kategori lain."
     },
     "INVALID_DEPARTMENT": "Departemen harus aktif.",
     "INVALID_EMPLOYEE": "Kepala dan pengganti harus karyawan aktif dan berbeda orang.",
-    "INVALID_SITE": "Pilih lokasi kerja yang aktif."
+    "INVALID_SITE": "Pilih lokasi kerja yang aktif.",
+    "OUT_OF_SCOPE": "Anda hanya bisa mengubah kategori grup Anda sendiri.",
+    "INVALID_DEPRECIATION": "Isi metode dengan kelompok pajak atau umur manfaat, atau kosongkan semua untuk ikut induk."
   },
   "common": {
     "save": "Simpan",
@@ -182,5 +186,33 @@
     "search": "Ketik nama atau email…",
     "clear": "Hapus",
     "noMatch": "Tidak ditemukan."
+  },
+  "categories": {
+    "add": "Tambah kategori",
+    "addChild": "Tambah sub-kategori",
+    "fields": "Field",
+    "group": "Grup",
+    "IT": "TI",
+    "COMPANY": "Perusahaan",
+    "code": "Kode",
+    "parent": "Induk",
+    "tagPrefix": "Prefiks tag",
+    "description": "Deskripsi",
+    "depreciation": "Penyusutan",
+    "method": "Metode",
+    "inherit": "Ikuti induk",
+    "STRAIGHT_LINE": "Garis lurus",
+    "DECLINING_BALANCE": "Saldo menurun",
+    "NONE": "Tidak disusutkan",
+    "taxGroup": "Kelompok pajak",
+    "taxGroupN": "Kelompok {{n}} ({{years}} th)",
+    "custom": "Kustom",
+    "usefulLife": "Umur manfaat (bulan)",
+    "bast": "Wajib BAST",
+    "yes": "Ya",
+    "no": "Tidak",
+    "none": "—",
+    "inherited": "mengikuti induk",
+    "months": "{{n}} bln"
   }
 }
