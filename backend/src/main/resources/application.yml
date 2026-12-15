@@ -26,6 +26,9 @@ spring:
   mail:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1025}
+  mvc:
+    problemdetails:
+      enabled: true    # RFC 7807 errors (SRS §7.2)
   servlet:
     multipart:
       max-file-size: 10MB        # FR-ADD-06
