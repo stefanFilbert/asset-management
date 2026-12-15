@@ -15,6 +15,7 @@ import java.util.Objects;
 import java.util.TreeSet;
 
 import com.assethub.asset.AssetCounts;
+import com.assethub.asset.AssetHistoryEntry;
 import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
 import com.assethub.auditlog.AuditAction;
@@ -38,6 +39,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.ErrorResponseException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @Service
 public class AssetService {
@@ -220,6 +223,25 @@ public class AssetService {
 		if (reason != null && !reason.isBlank()) after.put("reason", reason.strip());
 		auditLog.record(AuditAction.STATUS_CHANGE, "asset", String.valueOf(before.id()), Map.of("status", from), after);
 		return forReader(find(tag));
+	}
+
+	/** Newest first; cost values are removed for readers without the cost permission (FR-AST-04). */
+	@Transactional
+	public PageResponse<AssetHistoryEntry> history(String tag, int page, int size) {
+		var asset = find(tag);
+		boolean cost = access.canSeeCost(asset.group());
+		var entries = auditLog.history("asset", String.valueOf(asset.id()), page, size);
+		return new PageResponse<>(entries.items().stream()
+			.map(e -> new AssetHistoryEntry(e.at(), e.actorName(), e.action(), cost ? e.before() : withoutCost(e.before()),
+					cost ? e.after() : withoutCost(e.after())))
+			.toList(), page, size, entries.total());
+	}
+
+	private static JsonNode withoutCost(JsonNode node) {
+		if (node instanceof ObjectNode o) {
+			o.remove("purchaseCost");
+		}
+		return node;
 	}
 
 	AssetView find(String tag) {

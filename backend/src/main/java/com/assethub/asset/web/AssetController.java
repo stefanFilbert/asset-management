@@ -8,6 +8,7 @@ import java.util.Map;
 
 import com.assethub.asset.AssetCondition;
 import com.assethub.asset.AssetCounts;
+import com.assethub.asset.AssetHistoryEntry;
 import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
 import com.assethub.asset.internal.AssetFilter;
@@ -111,6 +112,14 @@ class AssetController {
 	@PreAuthorize("@access.can('ASSET_EDIT')")
 	AssetView updateAsset(@PathVariable String tag, @RequestHeader("If-Match") String ifMatch, @RequestBody @Valid AssetRequest body) {
 		return service.update(tag, version(ifMatch), body.toInput());
+	}
+
+	/** Timeline of changes, newest first (FR-AST-06). */
+	@GetMapping("/{tag}/history")
+	@PreAuthorize("@access.can('ASSET_VIEW')")
+	PageResponse<AssetHistoryEntry> getAssetHistory(@PathVariable String tag, @RequestParam(defaultValue = "0") @Min(0) int page,
+			@RequestParam(defaultValue = "25") @Min(1) @Max(100) int size) {
+		return service.history(tag, page, size);
 	}
 
 	/** Valid moves only (FR-AST-09); 409 INVALID_TRANSITION otherwise. Check-out and check-in set "in use". */

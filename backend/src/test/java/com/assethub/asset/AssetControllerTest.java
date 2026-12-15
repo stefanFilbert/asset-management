@@ -119,8 +119,7 @@ class AssetControllerTest {
 
 	@Test
 	void costIsHiddenAndKeptWithoutCostPermission() throws Exception {
-		// A role that may edit IT assets but not see their cost
-		dsl.execute("INSERT INTO role_permission (role, permission, scope) VALUES ('store-keeper', 'ASSET_VIEW', 'IT'), ('store-keeper', 'ASSET_EDIT', 'IT')");
+		storeKeeper();
 		var c = category("IT", "{}");
 		var tag = tag(create("admin", asset(c.id, "\"purchaseCost\":1000")));
 		mvc.perform(get("/api/v1/assets/" + tag).with(user("store-keeper")))
@@ -186,7 +185,31 @@ class AssetControllerTest {
 			.content("{\"status\":\"%s\",\"reason\":\"old\"}".formatted(status)));
 	}
 
+	@Test
+	void historyShowsChangesWithoutCostOrIpForOthers() throws Exception {
+		storeKeeper();
+		var c = category("IT", "{}");
+		var tag = tag(create("admin", asset(c.id, "\"purchaseCost\":777")));
+		update("admin", tag, 0, asset(c.id, "\"name\":\"Renamed\",\"purchaseCost\":888")).andExpect(status().isOk());
+		mvc.perform(get("/api/v1/assets/" + tag + "/history").with(user("admin")))
+			.andExpect(jsonPath("$.total").value(2))
+			.andExpect(jsonPath("$.items[0].action").value("UPDATE"))
+			.andExpect(jsonPath("$.items[0].after.name").value("Renamed"))
+			.andExpect(jsonPath("$.items[0].after.purchaseCost").value(888))
+			.andExpect(jsonPath("$.items[0].ip").doesNotExist());
+		mvc.perform(get("/api/v1/assets/" + tag + "/history").with(user("store-keeper")))
+			.andExpect(jsonPath("$.items[0].after.name").value("Renamed"))
+			.andExpect(jsonPath("$.items[0].after.purchaseCost").doesNotExist())
+			.andExpect(jsonPath("$.items[0].before.purchaseCost").doesNotExist());
+		mvc.perform(get("/api/v1/assets/" + tag + "/history").with(user("ga-asset-manager"))).andExpect(status().isNotFound());
+	}
+
 	// --- helpers
+
+	/** A role that may edit IT assets but not see their cost. */
+	private void storeKeeper() {
+		dsl.execute("INSERT INTO role_permission (role, permission, scope) VALUES ('store-keeper', 'ASSET_VIEW', 'IT'), ('store-keeper', 'ASSET_EDIT', 'IT') ON CONFLICT DO NOTHING");
+	}
 
 	record Category(long id, String prefix) {
 	}
