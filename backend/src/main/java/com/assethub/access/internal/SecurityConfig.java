@@ -1,11 +1,10 @@
 package com.assethub.access.internal;
 
 import java.util.Collection;
-import java.util.List;
-import java.util.Map;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
@@ -20,6 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * Actuator is not routed by Caddy, so it is only reachable inside the Docker network.
  */
 @Configuration(proxyBeanMethods = false)
+@EnableMethodSecurity
 class SecurityConfig {
 
 	@Bean
@@ -41,13 +41,8 @@ class SecurityConfig {
 		return converter;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static Collection<GrantedAuthority> realmRoles(Jwt jwt) {
-		Map<String, Object> realmAccess = jwt.getClaimAsMap("realm_access");
-		if (realmAccess == null || !(realmAccess.get("roles") instanceof List<?> roles)) {
-			return List.of();
-		}
-		return ((List<String>) roles).stream()
+		return KeycloakRoles.of(jwt).stream()
 			.map(r -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + r.toUpperCase().replace('-', '_')))
 			.toList();
 	}

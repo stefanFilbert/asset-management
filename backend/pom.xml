@@ -216,7 +216,7 @@
 										<excludes>flyway_schema_history</excludes>
 									</database>
 									<target>
-										<packageName>com.assethub.jooq</packageName>
+										<packageName>com.assethub.shared.jooq</packageName>
 										<directory>target/generated-sources/jooq</directory>
 									</target>
 								</generator>
