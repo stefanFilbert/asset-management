@@ -5,6 +5,8 @@ import java.util.List;
 import com.assethub.category.AssetGroup;
 import com.assethub.category.CategoryDetail;
 import com.assethub.category.CategoryView;
+import com.assethub.category.CustomField;
+import com.assethub.category.CustomFieldType;
 import com.assethub.category.Depreciation;
 import com.assethub.category.DepreciationMethod;
 import com.assethub.category.internal.CategoryService;
@@ -67,6 +69,27 @@ class CategoryController {
 	@PreAuthorize("@access.can('CATEGORY_MANAGE') or @access.can('CATEGORY_DEPRECIATION_EDIT')")
 	CategoryView updateCategoryDepreciation(@PathVariable long id, @RequestBody @Valid DepreciationRequest body) {
 		return service.updateDepreciation(id, body.toDepreciation());
+	}
+
+	@PutMapping("/{id}/fields")
+	@PreAuthorize("@access.can('CATEGORY_MANAGE')")
+	CategoryDetail replaceCategoryFields(@PathVariable long id, @RequestBody @Valid List<@Valid FieldRequest> body) {
+		var fields = new java.util.ArrayList<CustomField>();
+		for (int i = 0; i < body.size(); i++) {
+			var f = body.get(i);
+			fields.add(new CustomField(id, f.key(), f.label().strip(), f.type(), Boolean.TRUE.equals(f.required()),
+					f.options() == null ? null : f.options().stream().map(String::strip).toList(), i));
+		}
+		return service.replaceFields(id, fields);
+	}
+
+	/** Fields in display order; the list position becomes the sort order. */
+	record FieldRequest(
+			@NotBlank @Pattern(regexp = "^[a-z][a-z0-9_]{0,39}$") String key,
+			@NotBlank @Size(max = 120) String label,
+			@NotNull CustomFieldType type,
+			Boolean required,
+			@Size(max = 100) List<@NotNull @Size(max = 120) String> options) {
 	}
 
 	record CreateCategory(@NotNull AssetGroup group, @NotNull @Valid CategoryFields fields) {

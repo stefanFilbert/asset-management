@@ -1,5 +1,7 @@
 package com.assethub.category.internal;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -11,6 +13,8 @@ import com.assethub.auditlog.AuditLog;
 import com.assethub.category.AssetGroup;
 import com.assethub.category.CategoryDetail;
 import com.assethub.category.CategoryView;
+import com.assethub.category.CustomField;
+import com.assethub.category.CustomFieldType;
 import com.assethub.category.Depreciation;
 import com.assethub.category.DepreciationMethod;
 import com.assethub.shared.web.Problems;
@@ -23,12 +27,15 @@ public class CategoryService {
 
 	private final CategoryRepository repository;
 
+	private final CategoryFieldRepository fields;
+
 	private final AccessApi access;
 
 	private final AuditLog auditLog;
 
-	CategoryService(CategoryRepository repository, AccessApi access, AuditLog auditLog) {
+	CategoryService(CategoryRepository repository, CategoryFieldRepository fields, AccessApi access, AuditLog auditLog) {
 		this.repository = repository;
+		this.fields = fields;
 		this.access = access;
 		this.auditLog = auditLog;
 	}
@@ -45,7 +52,9 @@ public class CategoryService {
 		}
 		Depreciation depreciation = null;
 		Boolean bastRequired = null;
+		var chain = new ArrayList<Long>();
 		for (var c = category; c != null; c = c.parentId() == null ? null : all.get(c.parentId())) {
+			chain.addFirst(c.id());
 			if (depreciation == null && c.depreciation().method() != null) {
 				depreciation = c.depreciation();
 			}
@@ -56,7 +65,11 @@ public class CategoryService {
 		if (depreciation == null) {
 			depreciation = new Depreciation(DepreciationMethod.NONE, null, null);
 		}
-		return new CategoryDetail(category, depreciation, depreciation.effectiveUsefulLifeMonths(), Boolean.TRUE.equals(bastRequired));
+		var effectiveFields = fields.findByCategories(chain).stream()
+			.sorted(java.util.Comparator.comparingInt((CustomField f) -> chain.indexOf(f.categoryId())))
+			.toList(); // ancestors first; each category's own order is kept (stable sort)
+		return new CategoryDetail(category, depreciation, depreciation.effectiveUsefulLifeMonths(),
+				Boolean.TRUE.equals(bastRequired), effectiveFields);
 	}
 
 	@Transactional
@@ -95,6 +108,62 @@ public class CategoryService {
 		var after = get(id);
 		auditLog.record(AuditAction.UPDATE, "category", String.valueOf(id), before, after);
 		return after;
+	}
+
+	/** For {@link com.assethub.category.CategoryApi}: checks values against the category's effective fields. */
+	public CustomFieldValidator.Result validateCustomFields(long categoryId, Map<String, ?> values) {
+		return CustomFieldValidator.validate(detail(categoryId).fields(), values);
+	}
+
+	/** Replaces the fields this category defines itself (FR-CAT-04). Keys must not clash with ancestors or descendants. */
+	@Transactional
+	public CategoryDetail replaceFields(long id, List<CustomField> requested) {
+		var category = get(id);
+		requireScope(Permission.CATEGORY_MANAGE, category.group());
+		var keys = new HashSet<String>();
+		for (var f : requested) {
+			if (!keys.add(f.key())) {
+				throw invalidField("DUPLICATE_KEY", "Key used twice: " + f.key());
+			}
+			boolean dropdown = f.type() == CustomFieldType.DROPDOWN;
+			if (dropdown && (f.options() == null || f.options().isEmpty() || f.options().stream().anyMatch(String::isBlank)
+					|| f.options().stream().distinct().count() != f.options().size())) {
+				throw invalidField("INVALID_OPTIONS", "A dropdown needs distinct, non-empty options: " + f.key());
+			}
+			if (!dropdown && f.options() != null && !f.options().isEmpty()) {
+				throw invalidField("INVALID_OPTIONS", "Only dropdowns have options: " + f.key());
+			}
+		}
+		var related = relatives(id);
+		fields.findByCategories(related).stream().map(CustomField::key).filter(keys::contains).findFirst().ifPresent(k -> {
+			throw invalidField("KEY_IN_USE", "A parent or sub-category already defines key: " + k);
+		});
+		var before = fields.findByCategories(List.of(id));
+		fields.replace(id, requested);
+		auditLog.record(AuditAction.UPDATE, "category_fields", String.valueOf(id), before, requested);
+		return detail(id);
+	}
+
+	/** Ancestors and descendants of a category, without itself. */
+	private List<Long> relatives(long id) {
+		var all = repository.byId();
+		var result = new ArrayList<Long>();
+		for (var p = all.get(id).parentId(); p != null; p = all.get(p).parentId()) {
+			result.add(p);
+		}
+		for (var c : all.values()) {
+			for (var p = c.parentId(); p != null; p = all.get(p).parentId()) {
+				if (p == id) {
+					result.add(c.id());
+					break;
+				}
+			}
+		}
+		return result;
+	}
+
+	private static RuntimeException invalidField(String code, String detail) {
+		return Problems.of(HttpStatus.BAD_REQUEST, code, detail);
 	}
 
 	private void check(Long id, CategoryView c, AssetGroup group) {
