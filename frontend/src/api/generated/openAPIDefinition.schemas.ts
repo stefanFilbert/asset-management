@@ -892,6 +892,23 @@ export interface MeResponse {
   permissions?: MeResponsePermissions;
 }
 
+export interface MyAssetView {
+  assetTag?: string;
+  assetName?: string;
+  categoryName?: string;
+  brand?: string;
+  model?: string;
+  serial?: string;
+  type?: string;
+  since?: string;
+  dueBack?: string;
+  condition?: string;
+  accessories?: string;
+  bastId?: number;
+  bastNumber?: string;
+  bastStatus?: string;
+}
+
 export interface PageResponseImportBatchView {
   items?: ImportBatchView[];
   page?: number;

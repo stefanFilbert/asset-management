@@ -10,4 +10,5 @@ export * from './labels/labels';
 export * from './locations/locations';
 export * from './me/me';
 export * from './permissions/permissions';
+export * from './self-service/self-service';
 export * from './signing/signing';

@@ -232,6 +232,168 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getSignMutationOptions(options), queryClient);
     }
+    export const getGetMyHandoverUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/me/handovers/${id}`
+}
+
+export const getMyHandover = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<SigningView> => {
+
+  return apiFetch<SigningView>(getGetMyHandoverUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyHandoverQueryKey = (id: number,) => {
+    const queryKey = [
+    `/api/v1/me/handovers/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMyHandover>>, unknown>;
+    }
+
+
+export const getGetMyHandoverQueryOptions = <TData = Awaited<ReturnType<typeof getMyHandover>>, TError = unknown>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyHandover>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyHandoverQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyHandover>>> = ({ signal }) => getMyHandover(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyHandover>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandover>>, TError> }
+}
+
+export type GetMyHandoverQueryResult = NonNullable<Awaited<ReturnType<typeof getMyHandover>>>
+export type GetMyHandoverQueryError = unknown
+
+
+export function useGetMyHandover<TData = Awaited<ReturnType<typeof getMyHandover>>, TError = unknown>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyHandover>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyHandover>>,
+          TError,
+          Awaited<ReturnType<typeof getMyHandover>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandover>>, TError> }
+export function useGetMyHandover<TData = Awaited<ReturnType<typeof getMyHandover>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyHandover>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyHandover>>,
+          TError,
+          Awaited<ReturnType<typeof getMyHandover>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandover>>, TError> }
+export function useGetMyHandover<TData = Awaited<ReturnType<typeof getMyHandover>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyHandover>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandover>>, TError> }
+export function useGetMyHandover<TData = Awaited<ReturnType<typeof getMyHandover>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyHandover>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandover>>, TError> } {
+
+  const queryOptions = getGetMyHandoverQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandover>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSignMyHandoverUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/me/handovers/${id}`
+}
+
+export const signMyHandover = async (id: number,
+    signRequest: SignRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SigningView> => {
+
+  return apiFetch<SigningView>(getSignMyHandoverUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(signRequest)
+  }
+);}
+
+
+
+
+
+export const getSignMyHandoverMutationKey = () => ['signMyHandover'] as const;
+
+export const getSignMyHandoverMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signMyHandover>>, TError,SignMyHandoverMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof signMyHandover>>, TError,SignMyHandoverMutationVariables, TContext> => {
+
+const mutationKey = getSignMyHandoverMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof signMyHandover>>, SignMyHandoverMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  signMyHandover(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SignMyHandoverMutationResult = NonNullable<Awaited<ReturnType<typeof signMyHandover>>>
+    export type SignMyHandoverMutationBody = SignRequest
+    export type SignMyHandoverMutationError = unknown
+    export type SignMyHandoverMutationVariables = {id: number;data: SignRequest}
+
+    export const useSignMyHandover = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signMyHandover>>, TError,SignMyHandoverMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof signMyHandover>>,
+        TError,
+        SignMyHandoverMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSignMyHandoverMutationOptions(options), queryClient);
+    }
     export const getGetSigningPdfUrl = (token: string,) => {
 
 
@@ -317,6 +479,100 @@ export function useGetSigningPdf<TData = Awaited<ReturnType<typeof getSigningPdf
   const queryOptions = getGetSigningPdfQueryOptions(token,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSigningPdf>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetMyHandoverPdfUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/me/handovers/${id}/pdf`
+}
+
+export const getMyHandoverPdf = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
+
+  return apiFetch<Blob>(getGetMyHandoverPdfUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyHandoverPdfQueryKey = (id: number,) => {
+    const queryKey = [
+    `/api/v1/me/handovers/${id}/pdf`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMyHandoverPdf>>, unknown>;
+    }
+
+
+export const getGetMyHandoverPdfQueryOptions = <TData = Awaited<ReturnType<typeof getMyHandoverPdf>>, TError = unknown>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyHandoverPdf>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyHandoverPdfQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyHandoverPdf>>> = ({ signal }) => getMyHandoverPdf(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyHandoverPdf>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandoverPdf>>, TError> }
+}
+
+export type GetMyHandoverPdfQueryResult = NonNullable<Awaited<ReturnType<typeof getMyHandoverPdf>>>
+export type GetMyHandoverPdfQueryError = unknown
+
+
+export function useGetMyHandoverPdf<TData = Awaited<ReturnType<typeof getMyHandoverPdf>>, TError = unknown>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyHandoverPdf>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyHandoverPdf>>,
+          TError,
+          Awaited<ReturnType<typeof getMyHandoverPdf>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandoverPdf>>, TError> }
+export function useGetMyHandoverPdf<TData = Awaited<ReturnType<typeof getMyHandoverPdf>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyHandoverPdf>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyHandoverPdf>>,
+          TError,
+          Awaited<ReturnType<typeof getMyHandoverPdf>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandoverPdf>>, TError> }
+export function useGetMyHandoverPdf<TData = Awaited<ReturnType<typeof getMyHandoverPdf>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyHandoverPdf>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandoverPdf>>, TError> }
+export function useGetMyHandoverPdf<TData = Awaited<ReturnType<typeof getMyHandoverPdf>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyHandoverPdf>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandoverPdf>>, TError> } {
+
+  const queryOptions = getGetMyHandoverPdfQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMyHandoverPdf>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
