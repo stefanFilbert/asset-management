@@ -117,6 +117,40 @@ class SignControllerTest {
 	}
 
 	@Test
+	void theReceiverSignsInTheAppEvenAfterTheLinkExpired() throws Exception {
+		var waiting = waitingBast();
+		var receiver = employee(waiting.email);
+		dsl.execute("UPDATE handover_document SET token_expires_at = now() - interval '1 day' WHERE id = ?", waiting.id);
+
+		mvc.perform(get("/api/v1/me/handovers/" + waiting.id).with(employee("someone-else@example.com")))
+			.andExpect(status().isNotFound());
+		mvc.perform(post("/api/v1/me/handovers/" + waiting.id).with(employee("someone-else@example.com"))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"typedName\":\"Not Me\"}"))
+			.andExpect(status().isNotFound());
+		mvc.perform(post("/api/v1/sign/" + waiting.token).with(receiver).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"typedName\":\"Receiver\"}"))
+			.andExpect(status().isGone()).andExpect(jsonPath("$.code").value("LINK_EXPIRED"));
+
+		mvc.perform(get("/api/v1/me/handovers/" + waiting.id).with(receiver))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("WAITING"))
+			.andExpect(jsonPath("$.expired").value(false));
+		mvc.perform(get("/api/v1/me/handovers/" + waiting.id + "/pdf").with(receiver)).andExpect(status().isOk());
+		mvc.perform(post("/api/v1/me/handovers/" + waiting.id).with(receiver).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"typedName\":\"Receiver\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("SIGNED"));
+		mvc.perform(post("/api/v1/me/handovers/" + waiting.id).with(receiver).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"typedName\":\"Receiver\"}"))
+			.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NOT_WAITING"));
+
+		var evidence = dsl.resultQuery("SELECT evidence->>'method', evidence->>'channel' FROM handover_document WHERE id = ?", waiting.id)
+			.fetchOne();
+		assertThat(evidence.get(0)).isEqualTo("TYPED");
+		assertThat(evidence.get(1)).isEqualTo("APP");
+	}
+
+	@Test
 	void signingRequestsAreRateLimitedPerUser() throws Exception {
 		var someone = employee("busy-" + SEQ.incrementAndGet() + "@example.com");
 		for (int i = 0; i < 30; i++) {

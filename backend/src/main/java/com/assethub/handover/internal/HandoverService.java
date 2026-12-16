@@ -83,7 +83,7 @@ public class HandoverService {
 		long id = repository.insertWaiting(number, bast, receiverEmployeeId, sha256(token.getBytes()), expiry(),
 				access.currentUser().username());
 		auditLog.record(AuditAction.CREATE, "handover_document", String.valueOf(id), null, Map.of("number", number, "asset", bast.assetTag()));
-		sendLink(repository.find(id).orElseThrow(), token);
+		sendLink(repository.find(id, false).orElseThrow(), token);
 		return id;
 	}
 
@@ -108,7 +108,7 @@ public class HandoverService {
 		if (!repository.newToken(id, sha256(token.getBytes()), expiry())) {
 			throw Problems.of(HttpStatus.CONFLICT, "NOT_WAITING", "This BAST is not waiting for a signature.");
 		}
-		sendLink(repository.find(id).orElseThrow(), token);
+		sendLink(repository.find(id, false).orElseThrow(), token);
 	}
 
 	/** When the asset comes back before the BAST was signed. */
@@ -121,7 +121,7 @@ public class HandoverService {
 
 	@Transactional // not read-only: the receiver's first sign-in links their employee record
 	public SigningView open(String token) {
-		return view(receiverDoc(token, false));
+		return view(receiverDoc(token, false), true);
 	}
 
 	/** The stored signed PDF, or the unsigned document to read before signing. */
@@ -136,11 +136,31 @@ public class HandoverService {
 	 */
 	@Transactional
 	public SigningView sign(String token, String drawn, String typedName, String ip, String userAgent) {
-		var doc = receiverDoc(token, true);
+		return sign(receiverDoc(token, true), true, drawn, typedName, ip, userAgent);
+	}
+
+	/** A BAST opened in the app by its receiver (FR-ESS-02). The emailed link's expiry does not apply: SSO is the proof. */
+	@Transactional // not read-only: the receiver's first sign-in links their employee record
+	public SigningView openMine(long id) {
+		return view(myDoc(id, false), false);
+	}
+
+	@Transactional // not read-only: the receiver's first sign-in links their employee record
+	public Pdf pdfMine(long id) {
+		return pdf(myDoc(id, false));
+	}
+
+	/** Signs in the app, as {@link #sign(String, String, String, String, String)} but by document id. */
+	@Transactional
+	public SigningView signMine(long id, String drawn, String typedName, String ip, String userAgent) {
+		return sign(myDoc(id, true), false, drawn, typedName, ip, userAgent);
+	}
+
+	private SigningView sign(HandoverRepository.Doc doc, boolean byLink, String drawn, String typedName, String ip, String userAgent) {
 		if (!doc.status().equals("WAITING")) {
 			throw Problems.of(HttpStatus.CONFLICT, "NOT_WAITING", "This BAST is not waiting for a signature.");
 		}
-		if (doc.tokenExpiresAt().isBefore(OffsetDateTime.now())) {
+		if (byLink && doc.tokenExpiresAt().isBefore(OffsetDateTime.now())) {
 			throw Problems.of(HttpStatus.GONE, "LINK_EXPIRED", "This link has expired. Ask for a new one.");
 		}
 		byte[] image = drawn == null || drawn.isBlank() ? null : png(drawn);
@@ -154,15 +174,16 @@ public class HandoverService {
 		var pdf = BastPdf.render(doc.number(), doc.direction(), doc.createdAt(), doc.content(), signature);
 		var evidence = evidence(signature, image == null ? "TYPED" : "DRAWN", userAgent);
 		evidence.put("subject", user.subject());
+		evidence.put("channel", byLink ? "LINK" : "APP");
 		repository.sign(doc.id(), pdf, sha256(pdf), evidence, now);
 		auditLog.record(AuditAction.SIGN, "asset", String.valueOf(doc.assetId()), null, Map.of("bast", doc.number()));
-		return view(repository.find(doc.id()).orElseThrow());
+		return view(repository.find(doc.id(), false).orElseThrow(), byLink);
 	}
 
 	/** For staff with the check-out permission for the asset's group. */
 	@Transactional(readOnly = true)
 	public Pdf pdf(long id) {
-		var doc = repository.find(id).orElseThrow(() -> Problems.notFound("BAST", id));
+		var doc = repository.find(id, false).orElseThrow(() -> Problems.notFound("BAST", id));
 		var scopes = access.currentUser().scopes(Permission.ASSET_CHECKOUT);
 		if (!scopes.contains(Scope.ALL) && !scopes.contains(Scope.valueOf(doc.content().group().name()))) {
 			throw Problems.notFound("BAST", id);
@@ -188,15 +209,24 @@ public class HandoverService {
 		return doc;
 	}
 
-	private SigningView view(HandoverRepository.Doc d) {
+	/** A BAST whose receiver is the signed-in user; anyone else gets 404. */
+	private HandoverRepository.Doc myDoc(long id, boolean forUpdate) {
+		var me = organisation.employeeOf(access.currentUser());
+		return repository.find(id, forUpdate)
+			.filter(d -> me.isPresent() && Long.valueOf(me.get().id()).equals(d.receiverEmployeeId()))
+			.orElseThrow(() -> Problems.notFound("BAST", id));
+	}
+
+	/** {@code byLink}: opened through the emailed link, whose expiry then counts. */
+	private SigningView view(HandoverRepository.Doc d, boolean byLink) {
 		return new SigningView(d.id(), d.number(), d.status(), d.content(), d.createdAt(), d.tokenExpiresAt(),
-				d.tokenExpiresAt() != null && d.tokenExpiresAt().isBefore(OffsetDateTime.now()), d.signedAt(), d.sha256());
+				byLink && d.tokenExpiresAt() != null && d.tokenExpiresAt().isBefore(OffsetDateTime.now()), d.signedAt(), d.sha256());
 	}
 
 	private void sendLink(HandoverRepository.Doc doc, String token) {
 		var receiver = organisation.employee(doc.receiverEmployeeId()).orElseThrow();
 		if (receiver.email() == null || receiver.email().isBlank()) {
-			return; // shortcut: no email on file, so no link; the receiver signs in the app once self-service (step 6) lists pending BASTs.
+			return; // no email on file: the receiver signs in the app, where self-service lists the pending BAST
 		}
 		var b = doc.content();
 		var url = publicUrl + "/sign/" + token;

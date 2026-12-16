@@ -75,8 +75,10 @@ class HandoverRepository {
 		return r;
 	}
 
-	Optional<Doc> find(long id) {
-		return dsl.selectFrom(HANDOVER_DOCUMENT).where(HANDOVER_DOCUMENT.ID.eq(id)).fetchOptional(this::toDoc);
+	/** {@code forUpdate} locks the row, so two signatures on one document cannot both win. */
+	Optional<Doc> find(long id, boolean forUpdate) {
+		var q = dsl.selectFrom(HANDOVER_DOCUMENT).where(HANDOVER_DOCUMENT.ID.eq(id));
+		return (forUpdate ? q.forUpdate() : q).fetchOptional(this::toDoc);
 	}
 
 	/** Locks the row, so two signatures on one document cannot both win. */
