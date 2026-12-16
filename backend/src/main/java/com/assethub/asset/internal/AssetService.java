@@ -15,6 +15,7 @@ import java.util.Objects;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+import com.assethub.asset.AssetCondition;
 import com.assethub.asset.AssetCounts;
 import com.assethub.asset.AssetHistoryEntry;
 import com.assethub.asset.AssetInput;
@@ -226,6 +227,59 @@ public class AssetService {
 		if (reason != null && !reason.isBlank()) after.put("reason", reason.strip());
 		auditLog.record(AuditAction.STATUS_CHANGE, "asset", String.valueOf(before.id()), Map.of("status", from), after);
 		return forReader(find(tag));
+	}
+
+	/** Check-out (FR-CHK-01): an available asset goes in use, held by an employee or placed at a location (or both). */
+	@Transactional
+	public AssetView checkOut(String tag, Long holderId, Long locationId, AssetCondition condition) {
+		var before = find(tag);
+		requireCheckOut(before);
+		if (before.status() != AssetStatus.AVAILABLE) {
+			throw Problems.of(HttpStatus.CONFLICT, "NOT_AVAILABLE", "Only an available asset can be checked out.");
+		}
+		return move(before, AssetStatus.IN_USE, holderId, locationId, condition, AuditAction.CHECK_OUT);
+	}
+
+	/** Check-in (FR-CHK-06): an asset in use comes back available or goes to maintenance, held by nobody. */
+	@Transactional
+	public AssetView checkIn(String tag, AssetStatus target, Long locationId, AssetCondition condition) {
+		var before = find(tag);
+		requireCheckOut(before);
+		if (before.status() != AssetStatus.IN_USE || (target != AssetStatus.AVAILABLE && target != AssetStatus.MAINTENANCE)) {
+			throw Problems.of(HttpStatus.CONFLICT, "INVALID_TRANSITION", "An asset cannot go from " + before.status() + " to " + target + " here.");
+		}
+		return move(before, target, null, locationId, condition, AuditAction.CHECK_IN);
+	}
+
+	/** {@code locationId} null keeps the asset where it is. */
+	private AssetView move(AssetView before, AssetStatus target, Long holderId, Long locationId, AssetCondition condition,
+			AuditAction action) {
+		if (locationId != null && !Objects.equals(locationId, before.locationId()) && !locations.isActive(locationId)) {
+			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_LOCATION", "The location must exist and be active.");
+		}
+		if (!repository.moveHolder(before.id(), before.status(), target, holderId, locationId == null ? before.locationId() : locationId,
+				condition, access.user().username())) {
+			throw Problems.of(HttpStatus.CONFLICT, "VERSION_CONFLICT", "Someone else changed this asset. Reload and try again.");
+		}
+		var after = find(before.tag());
+		auditLog.record(action, "asset", String.valueOf(before.id()), place(before), place(after));
+		return forReader(after);
+	}
+
+	/** What check-out and check-in change, by name, for the history timeline. */
+	private static Map<String, Object> place(AssetView a) {
+		var m = new LinkedHashMap<String, Object>();
+		m.put("status", a.status());
+		m.put("holder", a.holderName());
+		m.put("location", a.locationName());
+		m.put("condition", a.condition());
+		return m;
+	}
+
+	private void requireCheckOut(AssetView asset) {
+		if (!access.canCheckOut(asset.group())) {
+			throw Problems.of(HttpStatus.FORBIDDEN, "OUT_OF_SCOPE", "You cannot check out " + asset.group() + " assets.");
+		}
 	}
 
 	/** Newest first; cost values are removed for readers without the cost permission (FR-AST-04). */

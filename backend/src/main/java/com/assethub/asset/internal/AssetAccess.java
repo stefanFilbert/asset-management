@@ -57,6 +57,10 @@ class AssetAccess {
 		return inScope(Permission.ASSET_EDIT, group);
 	}
 
+	boolean canCheckOut(AssetGroup group) {
+		return inScope(Permission.ASSET_CHECKOUT, group);
+	}
+
 	boolean canSeeCost(AssetGroup group) {
 		return inScope(Permission.ASSET_COST_VIEW, group);
 	}
