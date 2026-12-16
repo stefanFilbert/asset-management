@@ -382,7 +382,9 @@
     },
     "by": "by {{name}}",
     "noHistory": "No history yet.",
-    "checkOut": "Check out"
+    "checkOut": "Check out",
+    "checkIn": "Check in",
+    "assignments": "Assignments"
   },
   "imports": {
     "intro": "Add many assets at once, or move existing spreadsheets in at go-live. Download the template for a category, fill it in, check the file, then import.",
@@ -475,6 +477,38 @@
     "notAvailable": "This asset is {{status}}. Only an available asset can be checked out."
   },
   "assignments": {
+    "tabs": {
+      "ACTIVE": "Active",
+      "DUE_SOON": "Due back",
+      "OVERDUE": "Overdue",
+      "WAITING_SIGNATURE": "Waiting signature",
+      "HISTORY": "History"
+    },
+    "search": "Tag, asset, employee or location",
+    "searchButton": "Search",
+    "clearAsset": "Asset {{tag}}",
+    "empty": "Nothing here.",
+    "asset": "Asset",
+    "heldBy": "Held by",
+    "out": "Checked out",
+    "in": "Checked in",
+    "dueBack": "Due back",
+    "actions": "Actions",
+    "bastStatus": {
+      "WAITING": "waiting signature",
+      "SIGNED": "signed",
+      "VOID": "void"
+    },
+    "checkIn": "Check in",
+    "checkInOf": "Check in {{tag}}",
+    "returnTo": "Asset goes to",
+    "accessoriesReturned": "Accessories returned",
+    "confirmCheckIn": "Check in and create return BAST",
+    "checkedIn": "{{tag}} checked in. Return BAST {{number}}.",
+    "resendLink": "Resend link",
+    "linkResent": "A new signing link has been emailed to {{name}}.",
+    "remind": "Send reminder",
+    "reminded": "Reminder emailed to {{name}}.",
     "downloadBast": "Download BAST"
   }
 }

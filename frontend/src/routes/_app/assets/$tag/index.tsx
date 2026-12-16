@@ -67,6 +67,12 @@ function AssetDetailPage() {
             {canCheckOut && asset.status === 'AVAILABLE' && (
               <Link to="/assets/$tag/check-out" params={{ tag }} className="rounded bg-slate-900 px-3 py-1.5 text-white">{t('assetDetail.checkOut')}</Link>
             )}
+            {canCheckOut && asset.status === 'IN_USE' && (
+              <Link to="/assignments" search={{ tab: 'ACTIVE', assetTag: tag }} className="rounded bg-slate-900 px-3 py-1.5 text-white">{t('assetDetail.checkIn')}</Link>
+            )}
+            {canCheckOut && (
+              <Link to="/assignments" search={{ tab: 'HISTORY', assetTag: tag }} className="rounded border px-3 py-1.5">{t('assetDetail.assignments')}</Link>
+            )}
             {can('LABEL_PRINT') && (
               <button type="button" onClick={() => downloadLabels([tag]).catch(setLabelError)} className="rounded border px-3 py-1.5">
                 {t('assetDetail.printLabel')}

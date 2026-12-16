@@ -382,7 +382,9 @@
     },
     "by": "oleh {{name}}",
     "noHistory": "Belum ada riwayat.",
-    "checkOut": "Serahkan"
+    "checkOut": "Serahkan",
+    "checkIn": "Terima kembali",
+    "assignments": "Riwayat serah terima"
   },
   "imports": {
     "intro": "Tambahkan banyak aset sekaligus, atau pindahkan spreadsheet lama saat go-live. Unduh template untuk sebuah kategori, isi, periksa file, lalu impor.",
@@ -475,6 +477,38 @@
     "notAvailable": "Aset ini berstatus {{status}}. Hanya aset tersedia yang bisa diserahkan."
   },
   "assignments": {
+    "tabs": {
+      "ACTIVE": "Aktif",
+      "DUE_SOON": "Segera kembali",
+      "OVERDUE": "Terlambat",
+      "WAITING_SIGNATURE": "Menunggu tanda tangan",
+      "HISTORY": "Riwayat"
+    },
+    "search": "Tag, aset, karyawan atau lokasi",
+    "searchButton": "Cari",
+    "clearAsset": "Aset {{tag}}",
+    "empty": "Tidak ada data.",
+    "asset": "Aset",
+    "heldBy": "Dipegang oleh",
+    "out": "Diserahkan",
+    "in": "Dikembalikan",
+    "dueBack": "Tanggal kembali",
+    "actions": "Aksi",
+    "bastStatus": {
+      "WAITING": "menunggu tanda tangan",
+      "SIGNED": "sudah ditandatangani",
+      "VOID": "batal"
+    },
+    "checkIn": "Terima kembali",
+    "checkInOf": "Terima kembali {{tag}}",
+    "returnTo": "Aset menjadi",
+    "accessoriesReturned": "Kelengkapan yang kembali",
+    "confirmCheckIn": "Terima kembali dan buat BAST pengembalian",
+    "checkedIn": "{{tag}} sudah diterima kembali. BAST pengembalian {{number}}.",
+    "resendLink": "Kirim ulang tautan",
+    "linkResent": "Tautan tanda tangan baru sudah dikirim ke email {{name}}.",
+    "remind": "Kirim pengingat",
+    "reminded": "Pengingat sudah dikirim ke email {{name}}.",
     "downloadBast": "Unduh BAST"
   }
 }
