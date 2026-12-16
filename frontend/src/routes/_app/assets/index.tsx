@@ -112,6 +112,9 @@ function AssetRegister() {
           <button type="button" onClick={() => file(() => downloadAssetsCsv({ ...filters, group: search.group, sort }))} className="rounded border px-3 py-1.5 text-sm">
             {t('assets.export')}
           </button>
+          {can('ASSET_IMPORT') && (
+            <Link to="/assets/import" className="rounded border px-3 py-1.5 text-sm">{t('assets.import')}</Link>
+          )}
         </div>
       </div>
       {fileError != null && <p role="alert" className="mb-3 text-sm text-red-700">{errorMessage(fileError)}</p>}

@@ -272,6 +272,7 @@
     "cost": "Purchase cost",
     "warrantyEnd": "Warranty ends",
     "export": "Export CSV",
+    "import": "Import",
     "printLabels": "Print labels ({{n}})",
     "selectAll": "Select all on this page",
     "select": "Select {{tag}}",

@@ -272,6 +272,7 @@
     "cost": "Harga beli",
     "warrantyEnd": "Garansi berakhir",
     "export": "Ekspor CSV",
+    "import": "Impor",
     "printLabels": "Cetak label ({{n}})",
     "selectAll": "Pilih semua di halaman ini",
     "select": "Pilih {{tag}}",
