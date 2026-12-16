@@ -510,5 +510,36 @@
     "remind": "Send reminder",
     "reminded": "Reminder emailed to {{name}}.",
     "downloadBast": "Download BAST"
+  },
+  "sign": {
+    "number": "Number",
+    "date": "Date",
+    "giver": "Handed over by",
+    "receiver": "Received by",
+    "asset": "Asset",
+    "brandModel": "Brand, model",
+    "serial": "Serial number",
+    "condition": "Condition",
+    "accessories": "Accessories",
+    "location": "Location",
+    "dueBack": "Due back",
+    "notes": "Notes",
+    "downloadDocument": "Download the document (PDF)",
+    "downloadSigned": "Download the signed BAST (PDF)",
+    "statement": "By signing, you confirm that you received the asset above in the stated condition and take responsibility for its use.",
+    "how": "How do you want to sign?",
+    "methods": {
+      "DRAW": "Draw my signature",
+      "TYPE": "Type my name"
+    },
+    "padLabel": "Signature area: draw your signature here",
+    "clear": "Clear",
+    "typedName": "Your full name",
+    "agree": "I have checked the details above and agree with them.",
+    "submit": "Sign BAST",
+    "evidence": "Your company account, the time, your IP address and browser are saved with the signed document.",
+    "signed": "Signed on {{at}}. Thank you.",
+    "void": "This BAST is no longer valid: the asset was returned before it was signed.",
+    "expired": "This link has expired. Ask the asset team for a new one."
   }
 }

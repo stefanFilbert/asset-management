@@ -5,6 +5,7 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: false,
   workers: 1,
+  timeout: 60_000, // the first test also pays Vite's cold compile
   reporter: 'list',
   use: { baseURL: 'http://localhost:25173', trace: 'retain-on-failure', locale: 'en-US' },
   webServer: [
@@ -18,6 +19,8 @@ export default defineConfig({
         DB_URL: 'jdbc:postgresql://localhost:25432/assethub',
         OIDC_ISSUER_URI: 'http://localhost:25173/auth/realms/assethub',
         OIDC_JWK_SET_URI: 'http://localhost:28180/auth/realms/assethub/protocol/openid-connect/certs',
+        ASSETHUB_URL: 'http://localhost:25173',
+        SMTP_PORT: '21025',
       },
     },
     {

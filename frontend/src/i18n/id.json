@@ -510,5 +510,36 @@
     "remind": "Kirim pengingat",
     "reminded": "Pengingat sudah dikirim ke email {{name}}.",
     "downloadBast": "Unduh BAST"
+  },
+  "sign": {
+    "number": "Nomor",
+    "date": "Tanggal",
+    "giver": "Yang menyerahkan",
+    "receiver": "Yang menerima",
+    "asset": "Aset",
+    "brandModel": "Merek, model",
+    "serial": "Nomor seri",
+    "condition": "Kondisi",
+    "accessories": "Kelengkapan",
+    "location": "Lokasi",
+    "dueBack": "Tanggal kembali",
+    "notes": "Catatan",
+    "downloadDocument": "Unduh dokumen (PDF)",
+    "downloadSigned": "Unduh BAST yang sudah ditandatangani (PDF)",
+    "statement": "Dengan menandatangani, Anda menyatakan telah menerima aset di atas dalam kondisi seperti tercantum dan bertanggung jawab atas penggunaannya.",
+    "how": "Bagaimana Anda ingin menandatangani?",
+    "methods": {
+      "DRAW": "Gambar tanda tangan",
+      "TYPE": "Ketik nama"
+    },
+    "padLabel": "Area tanda tangan: gambar tanda tangan Anda di sini",
+    "clear": "Hapus",
+    "typedName": "Nama lengkap Anda",
+    "agree": "Saya sudah memeriksa data di atas dan menyetujuinya.",
+    "submit": "Tandatangani BAST",
+    "evidence": "Akun perusahaan Anda, waktu, alamat IP dan browser Anda disimpan bersama dokumen yang ditandatangani.",
+    "signed": "Ditandatangani pada {{at}}. Terima kasih.",
+    "void": "BAST ini tidak berlaku lagi: aset sudah dikembalikan sebelum ditandatangani.",
+    "expired": "Tautan ini sudah kedaluwarsa. Minta tautan baru ke tim aset."
   }
 }

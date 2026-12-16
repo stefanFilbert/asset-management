@@ -31,3 +31,7 @@ services:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /auth/health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
       interval: 3s
       retries: 60
+
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports: ["21025:1025", "28025:8025"]   # SMTP; API that the tests read the signing link from

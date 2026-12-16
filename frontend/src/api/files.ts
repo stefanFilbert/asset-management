@@ -4,6 +4,7 @@ import { getGetHandoverPdfUrl } from './generated/handovers/handovers'
 import { getDownloadImportTemplateUrl } from './generated/imports/imports'
 import { getPrintLabelsUrl } from './generated/labels/labels'
 import type { ExportAssetsParams } from './generated/openAPIDefinition.schemas'
+import { getGetSigningPdfUrl } from './generated/signing/signing'
 
 /** Label PDF for a roll printer, one 50 × 25 mm page per asset (FR-QR-02). */
 export async function downloadLabels(tags: string[]) {
@@ -30,3 +31,7 @@ export async function downloadBast(documentId: number, number: string) {
   saveBlob(await apiBlob(getGetHandoverPdfUrl(documentId)), `${number.replaceAll('/', '-')}.pdf`)
 }
 
+/** The BAST behind a signing link: unsigned to read before signing, or the signed copy to keep. */
+export async function downloadSigningPdf(token: string, number: string) {
+  saveBlob(await apiBlob(getGetSigningPdfUrl(token)), `${number.replaceAll('/', '-')}.pdf`)
+}
