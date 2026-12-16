@@ -113,20 +113,18 @@ public class CategoryService {
 		return after;
 	}
 
-	/** For {@link com.assethub.category.CategoryApi}: checks values against the category's effective fields. */
 	public Set<Long> withDescendants(long id) {
 		return Trees.withDescendants(id, repository.findAll(true), CategoryView::id, CategoryView::parentId);
 	}
 
-	// shortcut: fixed format PREFIX-NNNNN; make it configurable when FR-SET-02 (tag format setting) is built.
 	@Transactional(propagation = Propagation.MANDATORY)
 	public String nextTag(long id) {
-		long seq = repository.takeNextSeq(id).orElseThrow(() -> Problems.notFound("Category", id));
-		return "%s-%05d".formatted(get(id).tagPrefix(), seq);
+		return repository.takeNextTag(id).orElseThrow(() -> Problems.notFound("Category", id));
 	}
 
-	public CustomFieldValidator.Result validateCustomFields(long categoryId, Map<String, ?> values) {
-		return CustomFieldValidator.validate(detail(categoryId).fields(), values);
+	/** For {@link com.assethub.category.CategoryApi}: checks values against the category's effective fields. */
+	public CustomFieldValidator.Result validateCustomFields(List<CustomField> fields, Map<String, ?> values) {
+		return CustomFieldValidator.validate(fields, values);
 	}
 
 	/** Replaces the fields this category defines itself (FR-CAT-04). Keys must not clash with ancestors or descendants. */

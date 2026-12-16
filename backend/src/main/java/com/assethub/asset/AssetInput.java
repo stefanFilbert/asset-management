@@ -1,13 +1,15 @@
-package com.assethub.asset.internal;
+package com.assethub.asset;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 
-import com.assethub.asset.AssetCondition;
 import com.assethub.category.DepreciationMethod;
 
-/** The editable fields of an asset, as sent by the client. Custom fields are validated by the category module. */
+/**
+ * The editable fields of an asset, from the web form or another module (importing). Custom fields are validated by the
+ * category module; text is expected stripped, with blanks as null.
+ */
 public record AssetInput(
 		long categoryId,
 		String name,
@@ -19,6 +21,7 @@ public record AssetInput(
 		Long locationId,
 		Long departmentId,
 		BigDecimal purchaseCost,
+		Currency purchaseCurrency,
 		LocalDate purchaseDate,
 		String vendor,
 		String poNumber,
@@ -27,14 +30,14 @@ public record AssetInput(
 		Integer usefulLifeMonths,
 		Map<String, Object> customFields) {
 
-	AssetInput withCost(BigDecimal cost) {
+	public AssetInput withCost(BigDecimal cost, Currency currency) {
 		return new AssetInput(categoryId, name, brand, model, serial, hostname, condition, locationId, departmentId, cost,
-				purchaseDate, vendor, poNumber, warrantyEnd, depreciationMethod, usefulLifeMonths, customFields);
+				currency, purchaseDate, vendor, poNumber, warrantyEnd, depreciationMethod, usefulLifeMonths, customFields);
 	}
 
-	AssetInput withDepreciation(DepreciationMethod method, Integer months) {
+	public AssetInput withDepreciation(DepreciationMethod method, Integer months) {
 		return new AssetInput(categoryId, name, brand, model, serial, hostname, condition, locationId, departmentId,
-				purchaseCost, purchaseDate, vendor, poNumber, warrantyEnd, method, months, customFields);
+				purchaseCost, purchaseCurrency, purchaseDate, vendor, poNumber, warrantyEnd, method, months, customFields);
 	}
 
 }

@@ -9,7 +9,7 @@ import { AssetViewStatus, type ListAssetsParams } from '@/api/generated/openAPID
 import { useCan, useScopes } from '@/auth/permissions'
 import { Pager } from '@/components/pager'
 import { StatusBadge } from '@/components/status-badge'
-import { formatDate, formatRupiah } from '@/lib/format'
+import { formatDate, formatMoney } from '@/lib/format'
 import { pathOf, treeOrder } from '@/lib/tree'
 
 type Group = 'IT' | 'COMPANY'
@@ -112,6 +112,9 @@ function AssetRegister() {
           <button type="button" onClick={() => file(() => downloadAssetsCsv({ ...filters, group: search.group, sort }))} className="rounded border px-3 py-1.5 text-sm">
             {t('assets.export')}
           </button>
+          {can('ASSET_IMPORT') && (
+            <Link to="/assets/import" className="rounded border px-3 py-1.5 text-sm">{t('assets.import')}</Link>
+          )}
         </div>
       </div>
       {fileError != null && <p role="alert" className="mb-3 text-sm text-red-700">{errorMessage(fileError)}</p>}
@@ -195,7 +198,7 @@ function AssetRegister() {
                 <td className="px-3 py-2"><StatusBadge status={a.status} /></td>
                 <td className="px-3 py-2">{pathOf(locations, a.locationId) ?? a.locationName}</td>
                 <td className="px-3 py-2">{a.holderName}</td>
-                {showCost && <td className="px-3 py-2 text-right whitespace-nowrap">{a.purchaseCost != null && formatRupiah(a.purchaseCost)}</td>}
+                {showCost && <td className="px-3 py-2 text-right whitespace-nowrap">{a.purchaseCost != null && formatMoney(a.purchaseCost, a.purchaseCurrency)}</td>}
                 <td className="px-3 py-2 whitespace-nowrap">{a.warrantyEnd && formatDate(a.warrantyEnd)}</td>
               </tr>
             ))}

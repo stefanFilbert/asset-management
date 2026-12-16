@@ -17,8 +17,10 @@ import java.util.stream.Collectors;
 
 import com.assethub.asset.AssetCounts;
 import com.assethub.asset.AssetHistoryEntry;
+import com.assethub.asset.AssetInput;
 import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
+import com.assethub.asset.Currency;
 import com.assethub.auditlog.AuditAction;
 import com.assethub.auditlog.AuditLog;
 import com.assethub.category.CategoryApi;
@@ -102,13 +104,13 @@ public class AssetService {
 			throw new UncheckedIOException(e);
 		}
 		Csv.writeRow(out, List.of("Tag", "Name", "Group", "Category", "Status", "Condition", "Brand", "Model", "Serial",
-				"Hostname", "Location", "Department", "Holder", "Purchase date", "Purchase cost", "Vendor", "PO number",
+				"Hostname", "Location", "Department", "Holder", "Purchase date", "Purchase cost", "Currency", "Vendor", "PO number",
 				"Warranty end"));
 		repository.forEach(where(filter), sortField(sort), EXPORT_LIMIT, raw -> {
 			var a = forReader(raw);
 			Csv.writeRow(out, Arrays.asList(a.tag(), a.name(), a.group(), a.categoryName(), a.status(), a.condition(), a.brand(),
 					a.model(), a.serial(), a.hostname(), a.locationName(), a.departmentName(), a.holderName(), a.purchaseDate(),
-					a.purchaseCost(), a.vendor(), a.poNumber(), a.warrantyEnd()));
+					a.purchaseCost(), a.purchaseCurrency(), a.vendor(), a.poNumber(), a.warrantyEnd()));
 		});
 	}
 
@@ -150,9 +152,9 @@ public class AssetService {
 		var category = category(in.categoryId());
 		var group = category.category().group();
 		requireEdit(group);
-		checkReferences(in, null);
+		checkReferences(in, null, category);
 		if (!access.canSeeCost(group)) {
-			in = in.withCost(null);
+			in = in.withCost(null, Currency.IDR);
 		}
 		in = withDepreciationDefaults(in, category);
 		var stored = storedCustomFields(category, in.customFields(), draft);
@@ -178,9 +180,9 @@ public class AssetService {
 		if (category.category().group() != before.group()) {
 			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_CATEGORY", "The category must stay in the " + before.group() + " group.");
 		}
-		checkReferences(in, before);
+		checkReferences(in, before, category);
 		if (!access.canSeeCost(before.group())) {
-			in = in.withCost(before.purchaseCost());
+			in = in.withCost(before.purchaseCost(), before.purchaseCurrency());
 		}
 		in = withDepreciationDefaults(in, category);
 		var values = new LinkedHashMap<String, Object>(in.customFields());
@@ -265,7 +267,7 @@ public class AssetService {
 		}
 		return new AssetView(v.id(), v.tag(), v.name(), v.group(), v.categoryId(), v.categoryName(), v.brand(), v.model(),
 				v.serial(), v.hostname(), v.status(), v.condition(), v.locationId(), v.locationName(), v.departmentId(),
-				v.departmentName(), v.holderId(), v.holderName(), null, v.purchaseDate(), v.vendor(), v.poNumber(),
+				v.departmentName(), v.holderId(), v.holderName(), null, v.purchaseCurrency(), v.purchaseDate(), v.vendor(), v.poNumber(),
 				v.warrantyEnd(), v.depreciationMethod(), v.usefulLifeMonths(), v.customFields(), v.secretFields(), v.version(),
 				v.createdAt(), v.updatedAt());
 	}
@@ -279,7 +281,7 @@ public class AssetService {
 		});
 		return new AssetView(a.id(), a.tag(), a.name(), a.group(), a.categoryId(), a.categoryName(), a.brand(), a.model(),
 				a.serial(), a.hostname(), a.status(), a.condition(), a.locationId(), a.locationName(), a.departmentId(),
-				a.departmentName(), a.holderId(), a.holderName(), a.purchaseCost(), a.purchaseDate(), a.vendor(), a.poNumber(),
+				a.departmentName(), a.holderId(), a.holderName(), a.purchaseCost(), a.purchaseCurrency(), a.purchaseDate(), a.vendor(), a.poNumber(),
 				a.warrantyEnd(), a.depreciationMethod(), a.usefulLifeMonths(), visible, secret.stream().toList(), a.version(),
 				a.createdAt(), a.updatedAt());
 	}
@@ -290,7 +292,7 @@ public class AssetService {
 
 	/** Validated and normalised by the category module; ENCRYPTED_TEXT values are encrypted here (NFR-SEC-05). */
 	private Map<String, Object> storedCustomFields(CategoryDetail category, Map<String, Object> values, boolean draft) {
-		var stored = new LinkedHashMap<>(categories.validateCustomFields(category.category().id(), values, draft));
+		var stored = new LinkedHashMap<>(categories.validateCustomFields(category, values, draft));
 		category.fields().stream()
 			.filter(f -> f.type() == CustomFieldType.ENCRYPTED_TEXT)
 			.map(CustomField::key)
@@ -320,7 +322,7 @@ public class AssetService {
 	}
 
 	/** Only changed references must be active, so an old inactive location does not block other edits. */
-	private void checkReferences(AssetInput in, AssetView before) {
+	private void checkReferences(AssetInput in, AssetView before, CategoryDetail category) {
 		boolean newLocation = before == null || !Objects.equals(in.locationId(), before.locationId());
 		if (newLocation && in.locationId() != null && !locations.isActive(in.locationId())) {
 			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_LOCATION", "The location must exist and be active.");
@@ -330,7 +332,7 @@ public class AssetService {
 			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_DEPARTMENT", "The department must exist and be active.");
 		}
 		boolean newCategory = before == null || in.categoryId() != before.categoryId();
-		if (newCategory && !category(in.categoryId()).category().active()) {
+		if (newCategory && !category.category().active()) {
 			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_CATEGORY", "The category must be active.");
 		}
 	}

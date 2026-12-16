@@ -12,7 +12,7 @@ import { useCan, useScopes } from '@/auth/permissions'
 import { Pager } from '@/components/pager'
 import { StatusBadge } from '@/components/status-badge'
 import { changes } from '@/lib/changes'
-import { formatDate, formatDateTime, formatRupiah } from '@/lib/format'
+import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
 import { pathOf } from '@/lib/tree'
 
 /** P03 Asset detail (FR-AST-06, 07). Check-in, transfer and report issue arrive with their modules. */
@@ -88,7 +88,7 @@ function AssetDetailPage() {
         ]} />
         <Section title={t('assetDetail.purchase')} rows={[
           [t('assetForm.purchaseDate'), value(asset.purchaseDate && formatDate(asset.purchaseDate))],
-          ...(asset.purchaseCost != null ? [[t('assets.cost'), formatRupiah(asset.purchaseCost)] as [string, ReactNode]] : []),
+          ...(asset.purchaseCost != null ? [[t('assets.cost'), formatMoney(asset.purchaseCost, asset.purchaseCurrency)] as [string, ReactNode]] : []),
           [t('assetForm.vendor'), value(asset.vendor)],
           [t('assetForm.poNumber'), value(asset.poNumber)],
           [t('assets.warrantyEnd'), value(asset.warrantyEnd && formatDate(asset.warrantyEnd))],

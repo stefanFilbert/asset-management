@@ -144,7 +144,10 @@
     "ASSET_DISPOSED": "A disposed asset cannot be changed.",
     "INVALID_CATEGORY": "Choose an active category of the same group.",
     "INVALID_LOCATION": "Choose an active location.",
-    "INVALID_TRANSITION": "This status change is not allowed."
+    "INVALID_TRANSITION": "This status change is not allowed.",
+    "UNREADABLE_FILE": "The file is not a readable .xlsx, .xls or .csv file.",
+    "EMPTY_FILE": "The file has no rows to import.",
+    "TOO_MANY_ROWS": "At most 5,000 rows per file. Split the file."
   },
   "common": {
     "save": "Save",
@@ -269,6 +272,7 @@
     "cost": "Purchase cost",
     "warrantyEnd": "Warranty ends",
     "export": "Export CSV",
+    "import": "Import",
     "printLabels": "Print labels ({{n}})",
     "selectAll": "Select all on this page",
     "select": "Select {{tag}}",
@@ -321,7 +325,8 @@
     "saveAndAnother": "Save and add another",
     "saveAndPrint": "Save and print label",
     "saved": "{{tag}} saved.",
-    "months": "{{n}} mo"
+    "months": "{{n}} mo",
+    "currency": "Currency"
   },
   "customFieldErrors": {
     "REQUIRED": "Required.",
@@ -360,5 +365,74 @@
     },
     "by": "by {{name}}",
     "noHistory": "No history yet."
+  },
+  "imports": {
+    "intro": "Add many assets at once, or move existing spreadsheets in at go-live. Download the template for a category, fill it in, check the file, then import.",
+    "form": "Import file",
+    "categoryHint": "Rows may also use its sub-categories.",
+    "template": "Download template (.xlsx)",
+    "file": "File",
+    "fileHint": ".xlsx, .xls or .csv, at most 5,000 rows.",
+    "mode": "When some rows have errors",
+    "modes": {
+      "ALL_OR_NOTHING": "Import nothing",
+      "VALID_ROWS": "Import the valid rows, skip the others"
+    },
+    "check": "Check file",
+    "run": "Import",
+    "working": "Working… large files take a minute.",
+    "report": "Result for {{file}}",
+    "summary": {
+      "CHECKED": "Checked only, nothing saved: {{valid}} of {{total}} rows are valid.",
+      "IMPORTED": "Imported {{valid}} assets.",
+      "PARTIAL": "Imported {{valid}} of {{total}} rows; the rows below were skipped.",
+      "REJECTED": "Nothing imported. Fix the rows below and upload the file again."
+    },
+    "tags": "Tags {{first}} to {{last}}",
+    "labelsPart": "Labels {{from}}–{{to}}",
+    "errorsCaption": "Problems, by row as numbered in the spreadsheet (the header is row 1)",
+    "row": "Row",
+    "column": "Column",
+    "problem": "Problem",
+    "moreErrors": "Showing the first {{shown}} of {{total}} problems.",
+    "history": "Earlier imports",
+    "noHistory": "No imports yet.",
+    "when": "When",
+    "rows": "Valid rows",
+    "by": "By",
+    "show": "Show",
+    "showOne": "Show result for {{file}}",
+    "validOfTotal": "{{valid}} of {{total}}",
+    "status": {
+      "CHECKED": "Checked",
+      "IMPORTED": "Imported",
+      "PARTIAL": "Partly imported",
+      "REJECTED": "Rejected"
+    },
+    "errors": {
+      "REQUIRED": "Required.",
+      "TOO_LONG": "Too long.",
+      "NOT_NUMBER": "Must be a number.",
+      "NOT_AMOUNT": "Must be an amount of at least 0, with at most 2 decimals.",
+      "NOT_MONTHS": "Must be whole months from 1 to 600.",
+      "NOT_DATE": "Must be a date: a date cell, YYYY-MM-DD or DD/MM/YYYY.",
+      "NOT_AN_OPTION": "Not one of the allowed values (see the Help sheet).",
+      "NOT_BOOLEAN": "Must be yes or no.",
+      "NOT_TEXT": "Must be text.",
+      "UNKNOWN": "Not found, or inactive. Use a value from the Lists sheet.",
+      "AMBIGUOUS": "Matches more than one; use the code or the full path.",
+      "UNKNOWN_FIELD": "This row's category has no such field.",
+      "UNKNOWN_COLUMN": "Unknown column. Use the template's headers.",
+      "DUPLICATE_COLUMN": "This column appears more than once.",
+      "MISSING_COLUMN": "This column is missing.",
+      "DUPLICATE_SERIAL": "This serial number is already used in the category, maybe in an earlier row.",
+      "DUPLICATE": "A record with this value already exists.",
+      "INVALID_CATEGORY": "The category must be active and in your group.",
+      "INVALID_LOCATION": "The location must be active.",
+      "INVALID_DEPARTMENT": "The department must be active.",
+      "INVALID_DEPRECIATION": "Give useful life months with a depreciation method other than NONE, or leave both empty.",
+      "OUT_OF_SCOPE": "You cannot add assets of this group.",
+      "INVALID_VALUE": "A value in this row was rejected."
+    }
   }
 }

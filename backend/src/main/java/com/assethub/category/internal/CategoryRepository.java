@@ -36,13 +36,17 @@ class CategoryRepository {
 		return findAll(true).stream().collect(Collectors.toMap(CategoryView::id, Function.identity()));
 	}
 
-	/** Returns the number to use and moves the counter on; the update locks the row until commit. */
-	Optional<Long> takeNextSeq(long id) {
+	/**
+	 * The next asset tag, for example {@code AST-LPT-00042}, in one statement: moves the counter on and locks the row
+	 * until commit.
+	 */
+	// shortcut: fixed format PREFIX-NNNNN; make it configurable when FR-SET-02 (tag format setting) is built.
+	Optional<String> takeNextTag(long id) {
 		return dsl.update(CATEGORY)
 			.set(CATEGORY.NEXT_SEQ, CATEGORY.NEXT_SEQ.plus(1))
 			.where(CATEGORY.ID.eq(id))
-			.returning(CATEGORY.NEXT_SEQ)
-			.fetchOptional(r -> r.getNextSeq() - 1);
+			.returning(CATEGORY.NEXT_SEQ, CATEGORY.TAG_PREFIX)
+			.fetchOptional(r -> "%s-%05d".formatted(r.getTagPrefix(), r.getNextSeq() - 1));
 	}
 
 	Optional<CategoryView> find(long id) {

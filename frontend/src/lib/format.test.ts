@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatRupiah, wibDayStart } from './format'
+import { formatDate, formatMoney, wibDayStart } from './format'
 
 describe('format', () => {
   it('formats Rupiah with dot separators and no decimals', () => {
-    expect(formatRupiah(1234567)).toBe('Rp 1.234.567')
+    expect(formatMoney(1234567)).toBe('Rp 1.234.567')
+    expect(formatMoney(1234.5, 'USD')).toBe('US$1.234,50')
   })
 
   it('formats dates in WIB, so 20:00 UTC is already the next day', () => {

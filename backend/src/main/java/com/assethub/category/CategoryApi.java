@@ -46,7 +46,12 @@ public class CategoryApi {
 
 	/** As above; with {@code allowMissingRequired} a draft may leave required fields empty (FR-ADD-08). */
 	public Map<String, Object> validateCustomFields(long categoryId, Map<String, ?> values, boolean allowMissingRequired) {
-		var result = service.validateCustomFields(categoryId, values);
+		return validateCustomFields(service.detail(categoryId), values, allowMissingRequired);
+	}
+
+	/** As above, against a category already read with {@link #detail}, which saves reading it again. */
+	public Map<String, Object> validateCustomFields(CategoryDetail category, Map<String, ?> values, boolean allowMissingRequired) {
+		var result = service.validateCustomFields(category.fields(), values);
 		var errors = new TreeMap<>(result.errors());
 		if (allowMissingRequired) {
 			errors.values().removeIf("REQUIRED"::equals);

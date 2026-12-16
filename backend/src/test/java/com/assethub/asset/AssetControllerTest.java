@@ -51,6 +51,7 @@ class AssetControllerTest {
 			.andExpect(jsonPath("$.tag").value(c.prefix + "-00001"))
 			.andExpect(jsonPath("$.status").value("AVAILABLE"))
 			.andExpect(jsonPath("$.purchaseCost").value(15000000.50))
+			.andExpect(jsonPath("$.purchaseCurrency").value("IDR"))
 			.andExpect(jsonPath("$.depreciationMethod").value("STRAIGHT_LINE"))
 			.andExpect(jsonPath("$.usefulLifeMonths").value(48));
 		create("it-asset-manager", asset(c.id, "")).andExpect(jsonPath("$.tag").value(c.prefix + "-00002"));
@@ -121,11 +122,12 @@ class AssetControllerTest {
 	void costIsHiddenAndKeptWithoutCostPermission() throws Exception {
 		storeKeeper();
 		var c = category("IT", "{}");
-		var tag = tag(create("admin", asset(c.id, "\"purchaseCost\":1000")));
+		var tag = tag(create("admin", asset(c.id, "\"purchaseCost\":1000,\"purchaseCurrency\":\"USD\"")));
 		mvc.perform(get("/api/v1/assets/" + tag).with(user("store-keeper")))
 			.andExpect(jsonPath("$.purchaseCost").value(Matchers.nullValue()));
-		update("store-keeper", tag, 0, asset(c.id, "\"purchaseCost\":1")).andExpect(status().isOk());
+		update("store-keeper", tag, 0, asset(c.id, "\"purchaseCost\":1,\"purchaseCurrency\":\"IDR\"")).andExpect(status().isOk());
 		assertThat(dsl.fetchValue(ASSET.PURCHASE_COST, ASSET.TAG.eq(tag))).isEqualByComparingTo("1000");
+		assertThat(dsl.fetchValue(ASSET.PURCHASE_CURRENCY, ASSET.TAG.eq(tag))).isEqualTo("USD");
 	}
 
 	@Test

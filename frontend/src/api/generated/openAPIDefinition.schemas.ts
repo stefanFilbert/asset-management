@@ -374,6 +374,14 @@ export const AssetRequestCondition = {
   BROKEN: 'BROKEN',
 } as const;
 
+export type AssetRequestPurchaseCurrency = typeof AssetRequestPurchaseCurrency[keyof typeof AssetRequestPurchaseCurrency];
+
+
+export const AssetRequestPurchaseCurrency = {
+  IDR: 'IDR',
+  USD: 'USD',
+} as const;
+
 export type AssetRequestDepreciationMethod = typeof AssetRequestDepreciationMethod[keyof typeof AssetRequestDepreciationMethod];
 
 
@@ -417,6 +425,7 @@ export interface AssetRequest {
   departmentId?: number;
   /** @minimum 0 */
   purchaseCost?: number;
+  purchaseCurrency?: AssetRequestPurchaseCurrency;
   purchaseDate?: string;
   /**
      * @minLength 0
@@ -469,6 +478,14 @@ export const AssetViewCondition = {
   BROKEN: 'BROKEN',
 } as const;
 
+export type AssetViewPurchaseCurrency = typeof AssetViewPurchaseCurrency[keyof typeof AssetViewPurchaseCurrency];
+
+
+export const AssetViewPurchaseCurrency = {
+  IDR: 'IDR',
+  USD: 'USD',
+} as const;
+
 export type AssetViewDepreciationMethod = typeof AssetViewDepreciationMethod[keyof typeof AssetViewDepreciationMethod];
 
 
@@ -500,6 +517,7 @@ export interface AssetView {
   holderId?: number;
   holderName?: string;
   purchaseCost?: number;
+  purchaseCurrency?: AssetViewPurchaseCurrency;
   purchaseDate?: string;
   vendor?: string;
   poNumber?: string;
@@ -539,6 +557,52 @@ export interface LabelRequest {
      * @items.minLength 1
      */
   tags: string[];
+}
+
+export type ImportBatchViewMode = typeof ImportBatchViewMode[keyof typeof ImportBatchViewMode];
+
+
+export const ImportBatchViewMode = {
+  ALL_OR_NOTHING: 'ALL_OR_NOTHING',
+  VALID_ROWS: 'VALID_ROWS',
+} as const;
+
+export type ImportBatchViewStatus = typeof ImportBatchViewStatus[keyof typeof ImportBatchViewStatus];
+
+
+export const ImportBatchViewStatus = {
+  CHECKED: 'CHECKED',
+  IMPORTED: 'IMPORTED',
+  PARTIAL: 'PARTIAL',
+  REJECTED: 'REJECTED',
+} as const;
+
+export interface ImportBatchView {
+  id?: number;
+  fileName?: string;
+  categoryId?: number;
+  categoryName?: string;
+  mode?: ImportBatchViewMode;
+  dryRun?: boolean;
+  status?: ImportBatchViewStatus;
+  totalRows?: number;
+  validRows?: number;
+  errorCount?: number;
+  createdAt?: string;
+  createdBy?: string;
+}
+
+export interface ImportRowError {
+  row?: number;
+  column?: string;
+  code?: string;
+  detail?: string;
+}
+
+export interface ImportResult {
+  batch?: ImportBatchView;
+  errors?: ImportRowError[];
+  tags?: string[];
 }
 
 export type CreateCategoryGroup = typeof CreateCategoryGroup[keyof typeof CreateCategoryGroup];
@@ -638,6 +702,13 @@ export interface MeResponse {
   permissions?: MeResponsePermissions;
 }
 
+export interface PageResponseImportBatchView {
+  items?: ImportBatchView[];
+  page?: number;
+  size?: number;
+  total?: number;
+}
+
 export interface PageResponseEmployeeView {
   items?: EmployeeView[];
   page?: number;
@@ -699,6 +770,34 @@ export type ListLocationsParams = {
   includeInactive?: boolean;
 };
 
+export type ListImportsParams = {
+  /** @minimum 0 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: number;
+};
+
+export type ImportAssetsParams = {
+  categoryId: number;
+  mode?: ImportAssetsMode;
+  dryRun?: boolean;
+};
+
+export type ImportAssetsMode = typeof ImportAssetsMode[keyof typeof ImportAssetsMode];
+
+
+export const ImportAssetsMode = {
+  ALL_OR_NOTHING: 'ALL_OR_NOTHING',
+  VALID_ROWS: 'VALID_ROWS',
+} as const;
+
+export type ImportAssetsBody = {
+  file: Blob | File;
+};
+
 export type SearchEmployeesParams = {
   q?: string;
   /** @minimum 0 */
@@ -755,6 +854,10 @@ export const ListAssetsStatusItem = {
   RETIRED: 'RETIRED',
   DISPOSED: 'DISPOSED',
 } as const;
+
+export type DownloadImportTemplateParams = {
+  categoryId: number;
+};
 
 export type SearchAuditLogParams = {
   actor?: string;
