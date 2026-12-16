@@ -325,7 +325,8 @@
     "saveAndAnother": "Save and add another",
     "saveAndPrint": "Save and print label",
     "saved": "{{tag}} saved.",
-    "months": "{{n}} mo"
+    "months": "{{n}} mo",
+    "currency": "Currency"
   },
   "customFieldErrors": {
     "REQUIRED": "Required.",

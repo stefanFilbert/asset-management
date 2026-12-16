@@ -325,7 +325,8 @@
     "saveAndAnother": "Simpan & tambah lagi",
     "saveAndPrint": "Simpan & cetak label",
     "saved": "{{tag}} tersimpan.",
-    "months": "{{n}} bln"
+    "months": "{{n}} bln",
+    "currency": "Mata uang"
   },
   "customFieldErrors": {
     "REQUIRED": "Wajib diisi.",

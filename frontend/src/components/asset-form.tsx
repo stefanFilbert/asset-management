@@ -22,6 +22,7 @@ type Values = Record<string, string>
 const STEPS = ['type', 'details', 'purchase', 'place'] as const
 const CONDITIONS = ['GOOD', 'FAIR', 'POOR', 'BROKEN'] as const
 const METHODS = ['STRAIGHT_LINE', 'DECLINING_BALANCE', 'NONE'] as const
+const CURRENCIES = ['IDR', 'USD'] as const
 type After = 'view' | 'another' | 'print'
 
 const inScope = (scopes: string[], group?: string) => scopes.includes('ALL') || (!!group && scopes.includes(group))
@@ -38,6 +39,7 @@ function initialValues(asset?: AssetView): Values {
     hostname: asset?.hostname ?? '',
     condition: asset?.condition ?? 'GOOD',
     purchaseCost: asset?.purchaseCost?.toString() ?? '',
+    purchaseCurrency: asset?.purchaseCurrency ?? 'IDR',
     purchaseDate: asset?.purchaseDate ?? '',
     vendor: asset?.vendor ?? '',
     poNumber: asset?.poNumber ?? '',
@@ -69,6 +71,7 @@ function toRequest(v: Values, fields: CustomField[], draft: boolean): AssetReque
     hostname: v.group === 'IT' ? text('hostname') : undefined,
     condition: v.condition as AssetRequest['condition'],
     purchaseCost: number('purchaseCost'),
+    purchaseCurrency: v.purchaseCurrency as AssetRequest['purchaseCurrency'],
     purchaseDate: text('purchaseDate'),
     vendor: text('vendor'),
     poNumber: text('poNumber'),
@@ -222,7 +225,15 @@ export function AssetForm({ asset }: { asset?: AssetView }) {
           <>
             <Text label={t('assetForm.purchaseDate')} name="purchaseDate" type="date" values={values} set={set} />
             {inScope(costScopes, values.group) && (
-              <Text label={t('assets.cost')} name="purchaseCost" type="number" min={0} step="0.01" values={values} set={set} />
+              <>
+                <Text label={t('assets.cost')} name="purchaseCost" type="number" min={0} step="0.01" values={values} set={set} />
+                <label className="flex flex-col gap-1 text-sm">
+                  {t('assetForm.currency')}
+                  <select value={values.purchaseCurrency} onChange={(e) => set({ purchaseCurrency: e.target.value })} className="rounded border px-2 py-1.5">
+                    {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </label>
+              </>
             )}
             <Text label={t('assetForm.vendor')} name="vendor" values={values} set={set} maxLength={160} />
             <Text label={t('assetForm.poNumber')} name="poNumber" values={values} set={set} maxLength={64} />
