@@ -18,6 +18,7 @@ import com.assethub.asset.AssetCounts;
 import com.assethub.asset.AssetInput;
 import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
+import com.assethub.asset.Currency;
 import com.assethub.category.AssetGroup;
 import com.assethub.category.DepreciationMethod;
 import com.assethub.shared.jooq.tables.records.AssetRecord;
@@ -109,6 +110,7 @@ class AssetRepository {
 		r.setLocationId(in.locationId());
 		r.setDepartmentId(in.departmentId());
 		r.setPurchaseCost(in.purchaseCost());
+		r.setPurchaseCurrency(in.purchaseCurrency().name());
 		r.setPurchaseDate(in.purchaseDate());
 		r.setVendor(in.vendor());
 		r.setPoNumber(in.poNumber());
@@ -167,7 +169,8 @@ class AssetRepository {
 				r.get(ASSET.CATEGORY_ID), r.get(CATEGORY_NAME), r.get(ASSET.BRAND), r.get(ASSET.MODEL), r.get(ASSET.SERIAL),
 				r.get(ASSET.HOSTNAME), AssetStatus.valueOf(r.get(ASSET.STATUS)), AssetCondition.valueOf(r.get(ASSET.CONDITION)),
 				r.get(ASSET.LOCATION_ID), r.get(LOCATION_NAME), r.get(ASSET.DEPARTMENT_ID), r.get(DEPARTMENT_NAME),
-				r.get(ASSET.HOLDER_EMPLOYEE_ID), r.get(HOLDER_NAME), r.get(ASSET.PURCHASE_COST), r.get(ASSET.PURCHASE_DATE),
+				r.get(ASSET.HOLDER_EMPLOYEE_ID), r.get(HOLDER_NAME), r.get(ASSET.PURCHASE_COST),
+				Currency.valueOf(r.get(ASSET.PURCHASE_CURRENCY)), r.get(ASSET.PURCHASE_DATE),
 				r.get(ASSET.VENDOR), r.get(ASSET.PO_NUMBER), r.get(ASSET.WARRANTY_END),
 				method == null ? null : DepreciationMethod.valueOf(method), r.get(ASSET.USEFUL_LIFE_MONTHS), customFields,
 				List.of(), r.get(ASSET.VERSION), r.get(ASSET.CREATED_AT), r.get(ASSET.UPDATED_AT));

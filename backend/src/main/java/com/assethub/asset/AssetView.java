@@ -33,6 +33,7 @@ public record AssetView(
 		Long holderId,
 		String holderName,
 		BigDecimal purchaseCost,
+		Currency purchaseCurrency,
 		LocalDate purchaseDate,
 		String vendor,
 		String poNumber,

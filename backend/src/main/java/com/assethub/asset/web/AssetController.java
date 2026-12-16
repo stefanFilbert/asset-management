@@ -12,6 +12,7 @@ import com.assethub.asset.AssetHistoryEntry;
 import com.assethub.asset.AssetInput;
 import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
+import com.assethub.asset.Currency;
 import com.assethub.asset.internal.AssetFilter;
 import com.assethub.asset.internal.AssetService;
 import com.assethub.category.AssetGroup;
@@ -152,6 +153,7 @@ class AssetController {
 			Long locationId,
 			Long departmentId,
 			@PositiveOrZero @Digits(integer = 16, fraction = 2) BigDecimal purchaseCost,
+			Currency purchaseCurrency,
 			LocalDate purchaseDate,
 			@Size(max = 160) String vendor,
 			@Size(max = 64) String poNumber,
@@ -163,7 +165,7 @@ class AssetController {
 
 		AssetInput toInput() {
 			return new AssetInput(categoryId, name.strip(), text(brand), text(model), text(serial), text(hostname), condition,
-					locationId, departmentId, purchaseCost, purchaseDate, text(vendor), text(poNumber), warrantyEnd,
+					locationId, departmentId, purchaseCost, purchaseCurrency == null ? Currency.IDR : purchaseCurrency, purchaseDate, text(vendor), text(poNumber), warrantyEnd,
 					depreciationMethod, usefulLifeMonths, customFields == null ? Map.of() : customFields);
 		}
 
