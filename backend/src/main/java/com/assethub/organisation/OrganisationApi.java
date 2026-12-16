@@ -26,6 +26,10 @@ public class OrganisationApi {
 		return employees.linked(user.subject(), user.email(), user.emailVerified());
 	}
 
+	public Optional<EmployeeView> employee(long employeeId) {
+		return employees.find(employeeId);
+	}
+
 	public boolean isActiveDepartment(long departmentId) {
 		return employees.isActiveDepartment(departmentId);
 	}

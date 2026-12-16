@@ -64,6 +64,10 @@ public class EmployeeService {
 		return id.flatMap(repository::find);
 	}
 
+	public Optional<EmployeeView> find(long id) {
+		return repository.find(id);
+	}
+
 	public boolean isActiveDepartment(long id) {
 		return departments.isActive(id);
 	}
