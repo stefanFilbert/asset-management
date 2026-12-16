@@ -3,6 +3,7 @@ export * from './audit-log/audit-log';
 export * from './categories/categories';
 export * from './departments/departments';
 export * from './employees/employees';
+export * from './imports/imports';
 export * from './labels/labels';
 export * from './locations/locations';
 export * from './me/me';
