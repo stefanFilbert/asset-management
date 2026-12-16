@@ -374,6 +374,14 @@ export const AssetRequestCondition = {
   BROKEN: 'BROKEN',
 } as const;
 
+export type AssetRequestPurchaseCurrency = typeof AssetRequestPurchaseCurrency[keyof typeof AssetRequestPurchaseCurrency];
+
+
+export const AssetRequestPurchaseCurrency = {
+  IDR: 'IDR',
+  USD: 'USD',
+} as const;
+
 export type AssetRequestDepreciationMethod = typeof AssetRequestDepreciationMethod[keyof typeof AssetRequestDepreciationMethod];
 
 
@@ -417,6 +425,7 @@ export interface AssetRequest {
   departmentId?: number;
   /** @minimum 0 */
   purchaseCost?: number;
+  purchaseCurrency?: AssetRequestPurchaseCurrency;
   purchaseDate?: string;
   /**
      * @minLength 0
@@ -469,6 +478,14 @@ export const AssetViewCondition = {
   BROKEN: 'BROKEN',
 } as const;
 
+export type AssetViewPurchaseCurrency = typeof AssetViewPurchaseCurrency[keyof typeof AssetViewPurchaseCurrency];
+
+
+export const AssetViewPurchaseCurrency = {
+  IDR: 'IDR',
+  USD: 'USD',
+} as const;
+
 export type AssetViewDepreciationMethod = typeof AssetViewDepreciationMethod[keyof typeof AssetViewDepreciationMethod];
 
 
@@ -500,6 +517,7 @@ export interface AssetView {
   holderId?: number;
   holderName?: string;
   purchaseCost?: number;
+  purchaseCurrency?: AssetViewPurchaseCurrency;
   purchaseDate?: string;
   vendor?: string;
   poNumber?: string;
