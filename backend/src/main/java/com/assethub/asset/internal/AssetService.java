@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 
 import com.assethub.asset.AssetCounts;
 import com.assethub.asset.AssetHistoryEntry;
+import com.assethub.asset.AssetInput;
 import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
 import com.assethub.auditlog.AuditAction;

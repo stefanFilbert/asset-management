@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 
 import com.assethub.asset.AssetCondition;
 import com.assethub.asset.AssetCounts;
+import com.assethub.asset.AssetInput;
 import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
 import com.assethub.category.AssetGroup;
