@@ -22,9 +22,10 @@ export default defineConfig({
         display: 'standalone',
         theme_color: '#0f172a',
         background_color: '#ffffff',
-        // Replace with 192 and 512 px PNG icons from the company logo.
-        icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
+      // Icons (64/192/512, maskable, apple-touch) and their head links are built from public/favicon.svg, which
+      // installing on Android and iOS needs (FR-ESS-05). Replace that file with the company logo.
+      pwaAssets: { image: 'public/favicon.svg' },
       workbox: {
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/auth\//],
