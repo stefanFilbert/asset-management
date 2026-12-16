@@ -144,7 +144,10 @@
     "ASSET_DISPOSED": "Aset yang sudah dilepas tidak bisa diubah.",
     "INVALID_CATEGORY": "Pilih kategori aktif dari grup yang sama.",
     "INVALID_LOCATION": "Pilih lokasi yang aktif.",
-    "INVALID_TRANSITION": "Perubahan status ini tidak diizinkan."
+    "INVALID_TRANSITION": "Perubahan status ini tidak diizinkan.",
+    "UNREADABLE_FILE": "File bukan file .xlsx, .xls atau .csv yang dapat dibaca.",
+    "EMPTY_FILE": "File tidak berisi baris untuk diimpor.",
+    "TOO_MANY_ROWS": "Paling banyak 5.000 baris per file. Bagi file-nya."
   },
   "common": {
     "save": "Simpan",
@@ -360,5 +363,74 @@
     },
     "by": "oleh {{name}}",
     "noHistory": "Belum ada riwayat."
+  },
+  "imports": {
+    "intro": "Tambahkan banyak aset sekaligus, atau pindahkan spreadsheet lama saat go-live. Unduh template untuk sebuah kategori, isi, periksa file, lalu impor.",
+    "form": "File impor",
+    "categoryHint": "Baris juga boleh memakai subkategorinya.",
+    "template": "Unduh template (.xlsx)",
+    "file": "File",
+    "fileHint": ".xlsx, .xls atau .csv, paling banyak 5.000 baris.",
+    "mode": "Jika ada baris yang salah",
+    "modes": {
+      "ALL_OR_NOTHING": "Jangan impor apa pun",
+      "VALID_ROWS": "Impor baris yang benar, lewati yang lain"
+    },
+    "check": "Periksa file",
+    "run": "Impor",
+    "working": "Sedang diproses… file besar butuh sekitar satu menit.",
+    "report": "Hasil untuk {{file}}",
+    "summary": {
+      "CHECKED": "Hanya diperiksa, tidak ada yang disimpan: {{valid}} dari {{total}} baris benar.",
+      "IMPORTED": "{{valid}} aset diimpor.",
+      "PARTIAL": "{{valid}} dari {{total}} baris diimpor; baris di bawah dilewati.",
+      "REJECTED": "Tidak ada yang diimpor. Perbaiki baris di bawah lalu unggah file lagi."
+    },
+    "tags": "Tag {{first}} sampai {{last}}",
+    "labelsPart": "Label {{from}}–{{to}}",
+    "errorsCaption": "Masalah, per baris sesuai nomor di spreadsheet (header adalah baris 1)",
+    "row": "Baris",
+    "column": "Kolom",
+    "problem": "Masalah",
+    "moreErrors": "Menampilkan {{shown}} pertama dari {{total}} masalah.",
+    "history": "Impor sebelumnya",
+    "noHistory": "Belum ada impor.",
+    "when": "Waktu",
+    "rows": "Baris benar",
+    "by": "Oleh",
+    "show": "Lihat",
+    "showOne": "Lihat hasil untuk {{file}}",
+    "validOfTotal": "{{valid}} dari {{total}}",
+    "status": {
+      "CHECKED": "Diperiksa",
+      "IMPORTED": "Diimpor",
+      "PARTIAL": "Sebagian diimpor",
+      "REJECTED": "Ditolak"
+    },
+    "errors": {
+      "REQUIRED": "Wajib diisi.",
+      "TOO_LONG": "Terlalu panjang.",
+      "NOT_NUMBER": "Harus berupa angka.",
+      "NOT_AMOUNT": "Harus berupa jumlah minimal 0, paling banyak 2 desimal.",
+      "NOT_MONTHS": "Harus bulan bulat dari 1 sampai 600.",
+      "NOT_DATE": "Harus berupa tanggal: sel tanggal, YYYY-MM-DD atau DD/MM/YYYY.",
+      "NOT_AN_OPTION": "Bukan salah satu nilai yang diizinkan (lihat sheet Help).",
+      "NOT_BOOLEAN": "Harus ya atau tidak.",
+      "NOT_TEXT": "Harus berupa teks.",
+      "UNKNOWN": "Tidak ditemukan, atau tidak aktif. Gunakan nilai dari sheet Lists.",
+      "AMBIGUOUS": "Cocok dengan lebih dari satu; gunakan kode atau jalur lengkap.",
+      "UNKNOWN_FIELD": "Kategori baris ini tidak punya kolom tersebut.",
+      "UNKNOWN_COLUMN": "Kolom tidak dikenal. Gunakan header dari template.",
+      "DUPLICATE_COLUMN": "Kolom ini muncul lebih dari sekali.",
+      "MISSING_COLUMN": "Kolom ini tidak ada.",
+      "DUPLICATE_SERIAL": "Nomor seri ini sudah dipakai dalam kategori, mungkin di baris sebelumnya.",
+      "DUPLICATE": "Data dengan nilai ini sudah ada.",
+      "INVALID_CATEGORY": "Kategori harus aktif dan termasuk grup Anda.",
+      "INVALID_LOCATION": "Lokasi harus aktif.",
+      "INVALID_DEPARTMENT": "Departemen harus aktif.",
+      "INVALID_DEPRECIATION": "Isi masa manfaat (bulan) dengan metode penyusutan selain NONE, atau kosongkan keduanya.",
+      "OUT_OF_SCOPE": "Anda tidak dapat menambah aset grup ini.",
+      "INVALID_VALUE": "Ada nilai di baris ini yang ditolak."
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { apiBlob, saveBlob } from './client'
 import { getExportAssetsUrl } from './generated/assets/assets'
+import { getDownloadImportTemplateUrl } from './generated/imports/imports'
 import { getPrintLabelsUrl } from './generated/labels/labels'
 import type { ExportAssetsParams } from './generated/openAPIDefinition.schemas'
 
@@ -16,4 +17,9 @@ export async function downloadLabels(tags: string[]) {
 /** The filtered register as CSV (FR-AST-08). */
 export async function downloadAssetsCsv(params: ExportAssetsParams) {
   saveBlob(await apiBlob(getExportAssetsUrl(params)), 'assets.csv')
+}
+
+/** The .xlsx import template for a category and its sub-categories (FR-ADD-10). */
+export async function downloadImportTemplate(categoryId: number, categoryCode: string) {
+  saveBlob(await apiBlob(getDownloadImportTemplateUrl({ categoryId })), `import-${categoryCode}.xlsx`)
 }
