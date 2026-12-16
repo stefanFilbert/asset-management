@@ -65,7 +65,7 @@ final class BastPdf {
 				rows.add(new String[] {"Nama / Name", b.assetName()});
 				rows.add(new String[] {"Merek, model / Brand, model", join(b.brand(), b.model())});
 				rows.add(new String[] {"Nomor seri / Serial number", b.serial()});
-				rows.add(new String[] {"Kondisi / Condition", b.condition()});
+				rows.add(new String[] {"Kondisi / Condition", condition(b.condition())});
 				rows.add(new String[] {"Kelengkapan / Accessories", b.accessories()});
 				rows.add(new String[] {"Lokasi / Location", b.location()});
 				if (b.dueBack() != null) rows.add(new String[] {"Dikembalikan paling lambat / Due back", DATE.format(b.dueBack())});
@@ -132,7 +132,17 @@ final class BastPdf {
 		}
 	}
 
-	private static String join(String a, String b) {
+	private static String condition(String code) {
+		return switch (code) {
+			case "GOOD" -> "Baik / Good";
+			case "FAIR" -> "Cukup / Fair";
+			case "POOR" -> "Kurang / Poor";
+			case "BROKEN" -> "Rusak / Broken";
+			default -> code;
+		};
+	}
+
+		private static String join(String a, String b) {
 		if (a == null || a.isBlank()) return b;
 		if (b == null || b.isBlank()) return a;
 		return a + " " + b;
