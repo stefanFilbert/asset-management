@@ -35,6 +35,7 @@ services:
       LABEL_COMPANY_LINE: ${LABEL_COMPANY_LINE:-AssetHub}
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT}
+      MAIL_FROM: ${MAIL_FROM}
     depends_on:
       postgres: { condition: service_healthy }
 
