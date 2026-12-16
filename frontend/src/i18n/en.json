@@ -36,9 +36,7 @@
     "locations": "Locations",
     "auditLog": "Audit log",
     "sign": "Sign BAST",
-    "mHome": "Home",
     "mAssets": "My assets",
-    "mAssetDetail": "Asset {{tag}}",
     "mScan": "Scan QR",
     "mOpnameScan": "Opname scan",
     "mProfile": "Profile",
@@ -510,6 +508,29 @@
     "remind": "Send reminder",
     "reminded": "Reminder emailed to {{name}}.",
     "downloadBast": "Download BAST"
+  },
+  "self": {
+    "hello": "Hello, {{name}}",
+    "waitingTitle_one": "{{count}} BAST waiting for your signature",
+    "waitingTitle_other": "{{count}} BASTs waiting for your signature",
+    "reviewAndSign": "Review and sign",
+    "viewBast": "View BAST",
+    "holding_one": "You hold {{count}} asset",
+    "holding_other": "You hold {{count}} assets",
+    "overdueCount_one": "{{count}} loan is overdue",
+    "overdueCount_other": "{{count}} loans are overdue",
+    "none": "You hold no assets.",
+    "since": "Since {{date}}",
+    "heldSince": "Held by you since {{date}}",
+    "dueBack": "Due back {{date}}",
+    "overdue": "Overdue since {{date}}",
+    "category": "Category",
+    "holder": "Holder",
+    "bast": {
+      "WAITING": "Waiting for your signature",
+      "SIGNED": "Signed",
+      "RECORDED": "Recorded by staff"
+    }
   },
   "sign": {
     "number": "Number",
