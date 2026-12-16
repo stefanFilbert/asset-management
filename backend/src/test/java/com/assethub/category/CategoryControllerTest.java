@@ -57,6 +57,14 @@ class CategoryControllerTest {
 	}
 
 	@Test
+	void bastSignatureIsRequiredUnlessACategoryTurnsItOff() throws Exception {
+		long tools = id(create("admin", "COMPANY", "TLS", "Tools", null, "AST-TLS", "{}", null));
+		long pens = id(create("admin", "COMPANY", "PEN", "Pens", tools, "AST-PEN", "{}", false));
+		mvc.perform(get("/api/v1/categories/" + tools).with(as("admin"))).andExpect(jsonPath("$.effectiveBastRequired").value(true));
+		mvc.perform(get("/api/v1/categories/" + pens).with(as("admin"))).andExpect(jsonPath("$.effectiveBastRequired").value(false));
+	}
+
+	@Test
 	void financeEditsOnlyDepreciation() throws Exception {
 		long id = id(create("admin", "COMPANY", "VEH", "Vehicles", null, "AST-VEH", "{}", null));
 
