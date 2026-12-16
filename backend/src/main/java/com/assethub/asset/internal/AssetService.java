@@ -202,15 +202,16 @@ public class AssetService {
 	}
 
 	/**
-	 * Status set by hand (FR-AST-09). Moving into or out of "in use" belongs to check-out and check-in, except
-	 * sending a held asset to maintenance. Publishing a draft checks the required custom fields.
+	 * Status set by hand (FR-AST-09). Moving into or out of "in use" belongs to check-out and check-in (which can
+	 * send the asset to maintenance), so an open assignment always means "in use". Publishing a draft checks the
+	 * required custom fields.
 	 */
 	@Transactional
 	public AssetView changeStatus(String tag, AssetStatus target, String reason) {
 		var before = find(tag);
 		requireEdit(before.group());
 		var from = before.status();
-		boolean manual = target != AssetStatus.IN_USE && (from != AssetStatus.IN_USE || target == AssetStatus.MAINTENANCE);
+		boolean manual = target != AssetStatus.IN_USE && from != AssetStatus.IN_USE;
 		if (!from.canMoveTo(target) || !manual) {
 			throw Problems.of(HttpStatus.CONFLICT, "INVALID_TRANSITION", "An asset cannot go from " + from + " to " + target + " here.");
 		}
