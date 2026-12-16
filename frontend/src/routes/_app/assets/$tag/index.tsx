@@ -15,7 +15,7 @@ import { changes } from '@/lib/changes'
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
 import { pathOf } from '@/lib/tree'
 
-/** P03 Asset detail (FR-AST-06, 07). Check-in, transfer and report issue arrive with their modules. */
+/** P03 Asset detail (FR-AST-06, 07). Transfer and report issue arrive with their modules. */
 export const Route = createFileRoute('/_app/assets/$tag/')({
   component: AssetDetailPage,
 })
@@ -24,7 +24,7 @@ export const Route = createFileRoute('/_app/assets/$tag/')({
 const MANUAL_MOVES: Record<string, StatusRequestStatus[]> = {
   DRAFT: ['AVAILABLE'],
   AVAILABLE: ['MAINTENANCE', 'RETIRED'],
-  IN_USE: ['MAINTENANCE'],
+  IN_USE: [], // check-in moves it out of use
   MAINTENANCE: ['AVAILABLE', 'RETIRED'],
   RETIRED: ['AVAILABLE', 'DISPOSED'],
   DISPOSED: [],
@@ -36,6 +36,7 @@ function AssetDetailPage() {
   const { tag } = Route.useParams()
   const can = useCan()
   const editScopes = useScopes('ASSET_EDIT')
+  const checkOutScopes = useScopes('ASSET_CHECKOUT')
   const { data: asset, isPending, isError, error } = useGetAsset(tag)
   const { data: locations = [] } = useListLocations({ includeInactive: true })
   const [labelError, setLabelError] = useState<unknown>(null)
@@ -44,6 +45,7 @@ function AssetDetailPage() {
   if (isError) return <p className="p-6 text-red-700">{errorMessage(error)}</p>
 
   const canEdit = editScopes.includes('ALL') || editScopes.includes(asset.group ?? '')
+  const canCheckOut = checkOutScopes.includes('ALL') || checkOutScopes.includes(asset.group ?? '')
   const value = (v?: ReactNode) => v ?? <span className="text-slate-400">—</span>
 
   return (
@@ -61,6 +63,9 @@ function AssetDetailPage() {
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
             {canEdit && asset.status !== 'DISPOSED' && (
               <Link to="/assets/$tag/edit" params={{ tag }} className="rounded bg-slate-900 px-3 py-1.5 text-white">{t('common.edit')}</Link>
+            )}
+            {canCheckOut && asset.status === 'AVAILABLE' && (
+              <Link to="/assets/$tag/check-out" params={{ tag }} className="rounded bg-slate-900 px-3 py-1.5 text-white">{t('assetDetail.checkOut')}</Link>
             )}
             {can('LABEL_PRINT') && (
               <button type="button" onClick={() => downloadLabels([tag]).catch(setLabelError)} className="rounded border px-3 py-1.5">

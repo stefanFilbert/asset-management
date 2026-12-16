@@ -147,7 +147,20 @@
     "INVALID_TRANSITION": "Perubahan status ini tidak diizinkan.",
     "UNREADABLE_FILE": "File bukan file .xlsx, .xls atau .csv yang dapat dibaca.",
     "EMPTY_FILE": "File tidak berisi baris untuk diimpor.",
-    "TOO_MANY_ROWS": "Paling banyak 5.000 baris per file. Bagi file-nya."
+    "TOO_MANY_ROWS": "Paling banyak 5.000 baris per file. Bagi file-nya.",
+    "NOT_AVAILABLE": "Hanya aset berstatus tersedia yang bisa diserahkan.",
+    "RECEIVER_REQUIRED": "Pilih karyawan, lokasi, atau keduanya.",
+    "INVALID_DUE_BACK": "Peminjaman perlu tanggal kembali mulai hari ini.",
+    "ALREADY_CHECKED_IN": "Aset ini sudah dikembalikan.",
+    "NOT_WAITING": "BAST ini tidak sedang menunggu tanda tangan.",
+    "NOT_OVERDUE": "Pengingat hanya untuk peminjaman yang terlambat.",
+    "NO_EMAIL": "Pemegang aset tidak punya alamat email.",
+    "NOT_RECEIVER": "BAST ini untuk orang lain. Masuk dengan akun Anda sendiri.",
+    "LINK_EXPIRED": "Tautan ini sudah kedaluwarsa. Minta tautan baru ke tim aset.",
+    "SIGNATURE_REQUIRED": "Gambar tanda tangan Anda atau ketik nama Anda.",
+    "INVALID_SIGNATURE": "Tanda tangan tidak terbaca. Hapus lalu gambar ulang.",
+    "TOO_MANY_REQUESTS": "Terlalu banyak permintaan. Tunggu satu menit lalu coba lagi.",
+    "INACTIVE_EMPLOYEE": "Karyawan harus ada dan aktif."
   },
   "common": {
     "save": "Simpan",
@@ -291,7 +304,8 @@
       "FAIR": "Cukup",
       "POOR": "Kurang",
       "BROKEN": "Rusak"
-    }
+    },
+    "bast": "BAST"
   },
   "assetForm": {
     "steps": {
@@ -361,10 +375,14 @@
     "actions": {
       "CREATE": "Dibuat",
       "UPDATE": "Diubah",
-      "STATUS_CHANGE": "Status diubah"
+      "STATUS_CHANGE": "Status diubah",
+      "CHECK_OUT": "Diserahkan",
+      "CHECK_IN": "Dikembalikan",
+      "SIGN": "BAST ditandatangani"
     },
     "by": "oleh {{name}}",
-    "noHistory": "Belum ada riwayat."
+    "noHistory": "Belum ada riwayat.",
+    "checkOut": "Serahkan"
   },
   "imports": {
     "intro": "Tambahkan banyak aset sekaligus, atau pindahkan spreadsheet lama saat go-live. Unduh template untuk sebuah kategori, isi, periksa file, lalu impor.",
@@ -434,5 +452,29 @@
       "OUT_OF_SCOPE": "Anda tidak dapat menambah aset grup ini.",
       "INVALID_VALUE": "Ada nilai di baris ini yang ditolak."
     }
+  },
+  "checkOut": {
+    "receiverHint": "Isi karyawan, lokasi, atau keduanya. Karyawan menandatangani BAST lewat tautan email.",
+    "employee": "Karyawan",
+    "location": "Lokasi",
+    "keepLocation": "Tetap di lokasi sekarang",
+    "type": "Jenis",
+    "types": {
+      "PERMANENT": "Tetap",
+      "LOAN": "Pinjam"
+    },
+    "dueBack": "Tanggal kembali",
+    "condition": "Kondisi",
+    "accessories": "Kelengkapan",
+    "accessoriesExample": "mis. charger, tas, mouse",
+    "notes": "Catatan",
+    "submit": "Serahkan dan buat BAST",
+    "done": "BAST {{number}} dibuat",
+    "linkSent": "Tautan tanda tangan sudah dikirim ke email {{name}}. Aset kini berstatus dipakai.",
+    "recorded": "BAST dicatat atas nama Anda. Aset kini berstatus dipakai.",
+    "notAvailable": "Aset ini berstatus {{status}}. Hanya aset tersedia yang bisa diserahkan."
+  },
+  "assignments": {
+    "downloadBast": "Unduh BAST"
   }
 }

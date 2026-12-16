@@ -147,7 +147,20 @@
     "INVALID_TRANSITION": "This status change is not allowed.",
     "UNREADABLE_FILE": "The file is not a readable .xlsx, .xls or .csv file.",
     "EMPTY_FILE": "The file has no rows to import.",
-    "TOO_MANY_ROWS": "At most 5,000 rows per file. Split the file."
+    "TOO_MANY_ROWS": "At most 5,000 rows per file. Split the file.",
+    "NOT_AVAILABLE": "Only an available asset can be checked out.",
+    "RECEIVER_REQUIRED": "Choose an employee, a location, or both.",
+    "INVALID_DUE_BACK": "A loan needs a return date from today on.",
+    "ALREADY_CHECKED_IN": "This asset has already been checked in.",
+    "NOT_WAITING": "This BAST is not waiting for a signature.",
+    "NOT_OVERDUE": "Only an overdue loan can be reminded.",
+    "NO_EMAIL": "The holder has no email address.",
+    "NOT_RECEIVER": "This BAST is for someone else. Sign in with your own account.",
+    "LINK_EXPIRED": "This link has expired. Ask the asset team for a new one.",
+    "SIGNATURE_REQUIRED": "Draw your signature or type your name.",
+    "INVALID_SIGNATURE": "The signature could not be read. Clear it and draw again.",
+    "TOO_MANY_REQUESTS": "Too many requests. Wait a minute and try again.",
+    "INACTIVE_EMPLOYEE": "The employee must exist and be active."
   },
   "common": {
     "save": "Save",
@@ -291,7 +304,8 @@
       "FAIR": "Fair",
       "POOR": "Poor",
       "BROKEN": "Broken"
-    }
+    },
+    "bast": "BAST"
   },
   "assetForm": {
     "steps": {
@@ -361,10 +375,14 @@
     "actions": {
       "CREATE": "Created",
       "UPDATE": "Changed",
-      "STATUS_CHANGE": "Status changed"
+      "STATUS_CHANGE": "Status changed",
+      "CHECK_OUT": "Checked out",
+      "CHECK_IN": "Checked in",
+      "SIGN": "BAST signed"
     },
     "by": "by {{name}}",
-    "noHistory": "No history yet."
+    "noHistory": "No history yet.",
+    "checkOut": "Check out"
   },
   "imports": {
     "intro": "Add many assets at once, or move existing spreadsheets in at go-live. Download the template for a category, fill it in, check the file, then import.",
@@ -434,5 +452,29 @@
       "OUT_OF_SCOPE": "You cannot add assets of this group.",
       "INVALID_VALUE": "A value in this row was rejected."
     }
+  },
+  "checkOut": {
+    "receiverHint": "Give an employee, a location, or both. An employee signs the BAST by email link.",
+    "employee": "Employee",
+    "location": "Location",
+    "keepLocation": "Keep current location",
+    "type": "Type",
+    "types": {
+      "PERMANENT": "Permanent",
+      "LOAN": "Loan"
+    },
+    "dueBack": "Due back",
+    "condition": "Condition",
+    "accessories": "Accessories",
+    "accessoriesExample": "e.g. charger, bag, mouse",
+    "notes": "Notes",
+    "submit": "Check out and create BAST",
+    "done": "BAST {{number}} created",
+    "linkSent": "A signing link has been emailed to {{name}}. The asset is in use from now on.",
+    "recorded": "The BAST is recorded in your name. The asset is in use from now on.",
+    "notAvailable": "This asset is {{status}}. Only an available asset can be checked out."
+  },
+  "assignments": {
+    "downloadBast": "Download BAST"
   }
 }

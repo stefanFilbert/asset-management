@@ -531,6 +531,56 @@ export interface AssetView {
   updatedAt?: string;
 }
 
+export interface SignRequest {
+  /**
+     * @minLength 0
+     * @maxLength 300000
+     */
+  signature?: string;
+  /**
+     * @minLength 0
+     * @maxLength 120
+     */
+  typedName?: string;
+}
+
+export type BastGroup = typeof BastGroup[keyof typeof BastGroup];
+
+
+export const BastGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export interface Bast {
+  group?: BastGroup;
+  assetId?: number;
+  assetTag?: string;
+  assetName?: string;
+  brand?: string;
+  model?: string;
+  serial?: string;
+  condition?: string;
+  accessories?: string;
+  notes?: string;
+  giverName?: string;
+  receiverName?: string;
+  location?: string;
+  dueBack?: string;
+}
+
+export interface SigningView {
+  id?: number;
+  number?: string;
+  status?: string;
+  content?: Bast;
+  createdAt?: string;
+  expiresAt?: string;
+  expired?: boolean;
+  signedAt?: string;
+  sha256?: string;
+}
+
 export type CreateLocationKind = typeof CreateLocationKind[keyof typeof CreateLocationKind];
 
 
@@ -616,6 +666,146 @@ export const CreateCategoryGroup = {
 export interface CreateCategory {
   group: CreateCategoryGroup;
   fields: CategoryFields;
+}
+
+export type CheckOutRequestType = typeof CheckOutRequestType[keyof typeof CheckOutRequestType];
+
+
+export const CheckOutRequestType = {
+  PERMANENT: 'PERMANENT',
+  LOAN: 'LOAN',
+} as const;
+
+export type CheckOutRequestCondition = typeof CheckOutRequestCondition[keyof typeof CheckOutRequestCondition];
+
+
+export const CheckOutRequestCondition = {
+  GOOD: 'GOOD',
+  FAIR: 'FAIR',
+  POOR: 'POOR',
+  BROKEN: 'BROKEN',
+} as const;
+
+export interface CheckOutRequest {
+  /** @minLength 1 */
+  assetTag: string;
+  employeeId?: number;
+  locationId?: number;
+  type: CheckOutRequestType;
+  dueBack?: string;
+  condition: CheckOutRequestCondition;
+  /**
+     * @minLength 0
+     * @maxLength 500
+     */
+  accessories?: string;
+  /**
+     * @minLength 0
+     * @maxLength 1000
+     */
+  notes?: string;
+}
+
+export type AssignmentViewGroup = typeof AssignmentViewGroup[keyof typeof AssignmentViewGroup];
+
+
+export const AssignmentViewGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export type AssignmentViewType = typeof AssignmentViewType[keyof typeof AssignmentViewType];
+
+
+export const AssignmentViewType = {
+  PERMANENT: 'PERMANENT',
+  LOAN: 'LOAN',
+} as const;
+
+export type AssignmentViewConditionOut = typeof AssignmentViewConditionOut[keyof typeof AssignmentViewConditionOut];
+
+
+export const AssignmentViewConditionOut = {
+  GOOD: 'GOOD',
+  FAIR: 'FAIR',
+  POOR: 'POOR',
+  BROKEN: 'BROKEN',
+} as const;
+
+export type AssignmentViewConditionIn = typeof AssignmentViewConditionIn[keyof typeof AssignmentViewConditionIn];
+
+
+export const AssignmentViewConditionIn = {
+  GOOD: 'GOOD',
+  FAIR: 'FAIR',
+  POOR: 'POOR',
+  BROKEN: 'BROKEN',
+} as const;
+
+export interface AssignmentView {
+  id?: number;
+  assetTag?: string;
+  assetName?: string;
+  group?: AssignmentViewGroup;
+  employeeId?: number;
+  employeeName?: string;
+  locationId?: number;
+  locationName?: string;
+  type?: AssignmentViewType;
+  dueBack?: string;
+  conditionOut?: AssignmentViewConditionOut;
+  accessoriesOut?: string;
+  notesOut?: string;
+  checkedOutAt?: string;
+  checkedOutBy?: string;
+  outDocumentId?: number;
+  outNumber?: string;
+  outStatus?: string;
+  conditionIn?: AssignmentViewConditionIn;
+  accessoriesIn?: string;
+  notesIn?: string;
+  checkedInAt?: string;
+  checkedInBy?: string;
+  inDocumentId?: number;
+  inNumber?: string;
+}
+
+export type CheckInRequestTarget = typeof CheckInRequestTarget[keyof typeof CheckInRequestTarget];
+
+
+export const CheckInRequestTarget = {
+  DRAFT: 'DRAFT',
+  AVAILABLE: 'AVAILABLE',
+  IN_USE: 'IN_USE',
+  MAINTENANCE: 'MAINTENANCE',
+  RETIRED: 'RETIRED',
+  DISPOSED: 'DISPOSED',
+} as const;
+
+export type CheckInRequestCondition = typeof CheckInRequestCondition[keyof typeof CheckInRequestCondition];
+
+
+export const CheckInRequestCondition = {
+  GOOD: 'GOOD',
+  FAIR: 'FAIR',
+  POOR: 'POOR',
+  BROKEN: 'BROKEN',
+} as const;
+
+export interface CheckInRequest {
+  target: CheckInRequestTarget;
+  locationId?: number;
+  condition: CheckInRequestCondition;
+  /**
+     * @minLength 0
+     * @maxLength 500
+     */
+  accessories?: string;
+  /**
+     * @minLength 0
+     * @maxLength 1000
+     */
+  notes?: string;
 }
 
 export type StatusRequestStatus = typeof StatusRequestStatus[keyof typeof StatusRequestStatus];
@@ -738,6 +928,13 @@ export interface PageResponseAuditLogEntry {
   total?: number;
 }
 
+export interface PageResponseAssignmentView {
+  items?: AssignmentView[];
+  page?: number;
+  size?: number;
+  total?: number;
+}
+
 export interface PageResponseAssetView {
   items?: AssetView[];
   page?: number;
@@ -816,6 +1013,30 @@ export type ListDepartmentsParams = {
 export type ListCategoriesParams = {
   includeInactive?: boolean;
 };
+
+export type ListAssignmentsParams = {
+  tab?: ListAssignmentsTab;
+  q?: string;
+  assetTag?: string;
+  /** @minimum 0 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: number;
+};
+
+export type ListAssignmentsTab = typeof ListAssignmentsTab[keyof typeof ListAssignmentsTab];
+
+
+export const ListAssignmentsTab = {
+  ACTIVE: 'ACTIVE',
+  DUE_SOON: 'DUE_SOON',
+  OVERDUE: 'OVERDUE',
+  WAITING_SIGNATURE: 'WAITING_SIGNATURE',
+  HISTORY: 'HISTORY',
+} as const;
 
 export type ListAssetsParams = {
   q?: string;

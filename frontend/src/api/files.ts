@@ -1,5 +1,6 @@
 import { apiBlob, saveBlob } from './client'
 import { getExportAssetsUrl } from './generated/assets/assets'
+import { getGetHandoverPdfUrl } from './generated/handovers/handovers'
 import { getDownloadImportTemplateUrl } from './generated/imports/imports'
 import { getPrintLabelsUrl } from './generated/labels/labels'
 import type { ExportAssetsParams } from './generated/openAPIDefinition.schemas'
@@ -23,3 +24,9 @@ export async function downloadAssetsCsv(params: ExportAssetsParams) {
 export async function downloadImportTemplate(categoryId: number, categoryCode: string) {
   saveBlob(await apiBlob(getDownloadImportTemplateUrl({ categoryId })), `import-${categoryCode}.xlsx`)
 }
+
+/** A BAST as PDF: signed as stored, or the unsigned document while it waits (FR-CHK-03). */
+export async function downloadBast(documentId: number, number: string) {
+  saveBlob(await apiBlob(getGetHandoverPdfUrl(documentId)), `${number.replaceAll('/', '-')}.pdf`)
+}
+
