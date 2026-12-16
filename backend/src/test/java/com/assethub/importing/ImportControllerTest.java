@@ -87,7 +87,7 @@ class ImportControllerTest {
 		var csv = """
 				name,serial,condition,location,purchase_cost,purchase_date,custom.ram_gb
 				Laptop A,SN-1,good,,15.000.000,31/12/2025,16
-				,SN-2,SHINY,Nowhere,abc,2025-13-01,8
+				,SN-2,SHINY,Nowhere,abc,2025-13-01,
 				Laptop C,SN-3,,,,,
 				Laptop D,sn-1,,,,,8
 				""";
@@ -98,7 +98,7 @@ class ImportControllerTest {
 			.andExpect(jsonPath("$.batch.validRows").value(1))
 			.andExpect(jsonPath("$.tags").isEmpty())
 			.andExpect(jsonPath("$.errors[?(@.row == 3)].column", Matchers.containsInAnyOrder("name", "condition", "location",
-					"purchase_cost", "purchase_date")))
+					"purchase_cost", "purchase_date", "custom.ram_gb")))
 			.andExpect(jsonPath("$.errors[?(@.row == 4)].column").value("custom.ram_gb"))
 			.andExpect(jsonPath("$.errors[?(@.row == 4)].code").value("REQUIRED"))
 			.andExpect(jsonPath("$.errors[?(@.row == 5)].code").value("DUPLICATE_SERIAL"));

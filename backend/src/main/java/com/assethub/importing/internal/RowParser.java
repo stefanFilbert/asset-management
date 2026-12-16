@@ -8,6 +8,7 @@ import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -196,15 +197,18 @@ final class RowParser {
 		}
 
 		/**
-		 * Non-blank {@code custom.<key>} cells, converted to what the category's field type expects. Required fields and
-		 * lengths are left to the category's validator, which runs when the asset is saved.
+		 * Non-blank {@code custom.<key>} cells, converted to what the category's field type expects. Missing required
+		 * fields are reported here too, so a row with other errors shows them all at once; lengths are left to the
+		 * category's validator, which runs when the asset is saved.
 		 */
 		Map<String, Object> customFields(Map<String, CustomField> fields) {
 			var values = new LinkedHashMap<String, Object>();
+			var given = new HashSet<String>();
 			columns.keySet().stream().filter(k -> k.startsWith(Column.CUSTOM)).forEach(column -> {
 				var value = cell(column);
 				if (Sheet.text(value).isEmpty()) return;
 				var key = column.substring(Column.CUSTOM.length());
+				given.add(key);
 				var field = fields.get(key);
 				if (field == null) {
 					error(column, "UNKNOWN_FIELD", "This row's category has no field " + key + ".");
@@ -232,6 +236,9 @@ final class RowParser {
 				}
 				values.put(key, converted);
 			});
+			fields.values().stream()
+				.filter(f -> f.required() && !given.contains(f.key()))
+				.forEach(f -> error(Column.CUSTOM + f.key(), "REQUIRED", f.label() + " is required."));
 			return values;
 		}
 	}
