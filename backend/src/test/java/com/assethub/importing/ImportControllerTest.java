@@ -150,7 +150,7 @@ class ImportControllerTest {
 		var dept = department();
 		var book = new XSSFWorkbook();
 		var sheet = book.createSheet("Assets");
-		var header = List.of("category", "name", "serial", "location", "department", "purchase_cost", "purchase_date",
+		var header = List.of("category", "name", "serial", "location", "department", "purchase_cost", "purchase_currency", "purchase_date",
 				"depreciation_method", "useful_life_months", "custom.bought_used");
 		var row = sheet.createRow(0);
 		for (int i = 0; i < header.size(); i++) row.createCell(i).setCellValue(header.get(i));
@@ -161,14 +161,15 @@ class ImportControllerTest {
 		row.createCell(3).setCellValue(room.path.replace(" / ", " > ").toUpperCase());
 		row.createCell(4).setCellValue(dept);
 		row.createCell(5).setCellValue(25_000_000.5);
-		var date = row.createCell(6);
+		row.createCell(6).setCellValue("usd");
+		var date = row.createCell(7);
 		date.setCellValue(LocalDate.of(2024, 3, 15));
 		var style = book.createCellStyle();
 		style.setDataFormat(book.createDataFormat().getFormat("dd/mm/yyyy"));
 		date.setCellStyle(style);
-		row.createCell(7).setCellValue("straight line");
-		row.createCell(8).setCellValue(48.0);
-		row.createCell(9).setCellValue("ya");
+		row.createCell(8).setCellValue("straight line");
+		row.createCell(9).setCellValue(48.0);
+		row.createCell(10).setCellValue("ya");
 		var out = new ByteArrayOutputStream();
 		book.write(out);
 
@@ -180,6 +181,7 @@ class ImportControllerTest {
 		assertThat(a.getSerial()).isEqualTo("123456789012");
 		assertThat(a.getLocationId()).isEqualTo(room.id);
 		assertThat(a.getPurchaseCost()).isEqualByComparingTo(new BigDecimal("25000000.50"));
+		assertThat(a.getPurchaseCurrency()).isEqualTo("USD");
 		assertThat(a.getPurchaseDate()).isEqualTo(LocalDate.of(2024, 3, 15));
 		assertThat(a.getUsefulLifeMonths()).isEqualTo(48);
 		assertThat(a.getCustomFields().data()).contains("\"bought_used\": true");

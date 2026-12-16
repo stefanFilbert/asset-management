@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 
 import com.assethub.asset.AssetCondition;
 import com.assethub.asset.AssetInput;
+import com.assethub.asset.Currency;
 import com.assethub.category.CategoryDetail;
 import com.assethub.category.CustomField;
 import com.assethub.category.CustomFieldType;
@@ -99,7 +100,8 @@ final class RowParser {
 		}
 		var input = new AssetInput(categoryId == null ? 0 : categoryId, name, p.text(Column.BRAND), p.text(Column.MODEL),
 				p.text(Column.SERIAL), p.text(Column.HOSTNAME), p.choice(Column.CONDITION, AssetCondition.class, AssetCondition.GOOD),
-				p.locationId(), p.departmentId(), p.money(Column.PURCHASE_COST), p.date(Column.PURCHASE_DATE), p.text(Column.VENDOR),
+				p.locationId(), p.departmentId(), p.money(Column.PURCHASE_COST), p.choice(Column.PURCHASE_CURRENCY, Currency.class, Currency.IDR),
+				p.date(Column.PURCHASE_DATE), p.text(Column.VENDOR),
 				p.text(Column.PO_NUMBER), p.date(Column.WARRANTY_END),
 				p.choice(Column.DEPRECIATION_METHOD, DepreciationMethod.class, null), p.months(),
 				categoryId == null ? Map.of() : p.customFields(fieldsByCategory.get(categoryId)));
