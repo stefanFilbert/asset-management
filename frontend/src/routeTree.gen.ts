@@ -34,6 +34,7 @@ import { Route as AppSettingsLocationsRouteImport } from './routes/_app/settings
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
 import { Route as MAssetsIndexRouteImport } from './routes/m/assets/index'
 import { Route as MAssetsTagRouteImport } from './routes/m/assets/$tag'
+import { Route as MBastIdRouteImport } from './routes/m/bast/$id'
 import { Route as AppAssetsTagIndexRouteImport } from './routes/_app/assets/$tag/index'
 import { Route as AppAssetsTagCheckOutRouteImport } from './routes/_app/assets/$tag/check-out'
 import { Route as AppAssetsTagEditRouteImport } from './routes/_app/assets/$tag/edit'
@@ -164,6 +165,11 @@ const MAssetsTagRoute = MAssetsTagRouteImport.update({
   path: '/assets/$tag',
   getParentRoute: () => MRoute,
 } as any)
+const MBastIdRoute = MBastIdRouteImport.update({
+  id: '/bast/$id',
+  path: '/bast/$id',
+  getParentRoute: () => MRoute,
+} as any)
 const AppAssetsTagIndexRoute = AppAssetsTagIndexRouteImport.update({
   id: '/assets/$tag/',
   path: '/assets/$tag/',
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/settings/locations': typeof AppSettingsLocationsRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/m/assets/$tag': typeof MAssetsTagRoute
+  '/m/bast/$id': typeof MBastIdRoute
   '/assets/': typeof AppAssetsIndexRoute
   '/audits/': typeof AppAuditsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
@@ -240,6 +247,7 @@ export interface FileRoutesByTo {
   '/settings/locations': typeof AppSettingsLocationsRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/m/assets/$tag': typeof MAssetsTagRoute
+  '/m/bast/$id': typeof MBastIdRoute
   '/assets': typeof AppAssetsIndexRoute
   '/audits': typeof AppAuditsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
@@ -273,6 +281,7 @@ export interface FileRoutesById {
   '/_app/settings/locations': typeof AppSettingsLocationsRoute
   '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/m/assets/$tag': typeof MAssetsTagRoute
+  '/m/bast/$id': typeof MBastIdRoute
   '/_app/assets/': typeof AppAssetsIndexRoute
   '/_app/audits/': typeof AppAuditsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
@@ -306,6 +315,7 @@ export interface FileRouteTypes {
     | '/settings/locations'
     | '/settings/roles'
     | '/m/assets/$tag'
+    | '/m/bast/$id'
     | '/assets/'
     | '/audits/'
     | '/settings/'
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/settings/locations'
     | '/settings/roles'
     | '/m/assets/$tag'
+    | '/m/bast/$id'
     | '/assets'
     | '/audits'
     | '/settings'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/_app/settings/locations'
     | '/_app/settings/roles'
     | '/m/assets/$tag'
+    | '/m/bast/$id'
     | '/_app/assets/'
     | '/_app/audits/'
     | '/_app/settings/'
@@ -563,6 +575,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MAssetsTagRouteImport
       parentRoute: typeof MRoute
     }
+    '/m/bast/$id': {
+      id: '/m/bast/$id'
+      path: '/bast/$id'
+      fullPath: '/m/bast/$id'
+      preLoaderRoute: typeof MBastIdRouteImport
+      parentRoute: typeof MRoute
+    }
     '/_app/assets/$tag/': {
       id: '/_app/assets/$tag/'
       path: '/assets/$tag'
@@ -662,6 +681,7 @@ interface MRouteChildren {
   MScanRoute: typeof MScanRoute
   MIndexRoute: typeof MIndexRoute
   MAssetsTagRoute: typeof MAssetsTagRoute
+  MBastIdRoute: typeof MBastIdRoute
   MAssetsIndexRoute: typeof MAssetsIndexRoute
   MAuditsIdScanRoute: typeof MAuditsIdScanRoute
 }
@@ -671,6 +691,7 @@ const MRouteChildren: MRouteChildren = {
   MScanRoute: MScanRoute,
   MIndexRoute: MIndexRoute,
   MAssetsTagRoute: MAssetsTagRoute,
+  MBastIdRoute: MBastIdRoute,
   MAssetsIndexRoute: MAssetsIndexRoute,
   MAuditsIdScanRoute: MAuditsIdScanRoute,
 }
