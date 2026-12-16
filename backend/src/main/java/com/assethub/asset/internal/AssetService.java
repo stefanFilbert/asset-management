@@ -151,7 +151,7 @@ public class AssetService {
 		var category = category(in.categoryId());
 		var group = category.category().group();
 		requireEdit(group);
-		checkReferences(in, null);
+		checkReferences(in, null, category);
 		if (!access.canSeeCost(group)) {
 			in = in.withCost(null);
 		}
@@ -179,7 +179,7 @@ public class AssetService {
 		if (category.category().group() != before.group()) {
 			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_CATEGORY", "The category must stay in the " + before.group() + " group.");
 		}
-		checkReferences(in, before);
+		checkReferences(in, before, category);
 		if (!access.canSeeCost(before.group())) {
 			in = in.withCost(before.purchaseCost());
 		}
@@ -291,7 +291,7 @@ public class AssetService {
 
 	/** Validated and normalised by the category module; ENCRYPTED_TEXT values are encrypted here (NFR-SEC-05). */
 	private Map<String, Object> storedCustomFields(CategoryDetail category, Map<String, Object> values, boolean draft) {
-		var stored = new LinkedHashMap<>(categories.validateCustomFields(category.category().id(), values, draft));
+		var stored = new LinkedHashMap<>(categories.validateCustomFields(category, values, draft));
 		category.fields().stream()
 			.filter(f -> f.type() == CustomFieldType.ENCRYPTED_TEXT)
 			.map(CustomField::key)
@@ -321,7 +321,7 @@ public class AssetService {
 	}
 
 	/** Only changed references must be active, so an old inactive location does not block other edits. */
-	private void checkReferences(AssetInput in, AssetView before) {
+	private void checkReferences(AssetInput in, AssetView before, CategoryDetail category) {
 		boolean newLocation = before == null || !Objects.equals(in.locationId(), before.locationId());
 		if (newLocation && in.locationId() != null && !locations.isActive(in.locationId())) {
 			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_LOCATION", "The location must exist and be active.");
@@ -331,7 +331,7 @@ public class AssetService {
 			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_DEPARTMENT", "The department must exist and be active.");
 		}
 		boolean newCategory = before == null || in.categoryId() != before.categoryId();
-		if (newCategory && !category(in.categoryId()).category().active()) {
+		if (newCategory && !category.category().active()) {
 			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_CATEGORY", "The category must be active.");
 		}
 	}
