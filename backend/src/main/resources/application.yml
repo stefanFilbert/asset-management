@@ -63,7 +63,4 @@ assethub:
   public-url: ${ASSETHUB_URL:http://localhost:5173}
   mail:
     from: ${MAIL_FROM:AssetHub <assethub@localhost>}
-  label:
-    # shortcut: from the environment until general settings (FR-SET-02) hold the company name.
-    company-line: ${LABEL_COMPANY_LINE:AssetHub}
   encryption-key: ${ENCRYPTION_KEY:4vf6BMBhreHrWbytCyq5c+EVyU4gNOs3c7biCXfrC28=}
