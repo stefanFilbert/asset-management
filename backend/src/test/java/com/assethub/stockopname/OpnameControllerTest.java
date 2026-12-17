@@ -1,0 +1,139 @@
+package com.assethub.stockopname;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import com.assethub.support.TestcontainersConfiguration;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@AutoConfigureMockMvc
+class OpnameControllerTest {
+
+	private static final AtomicInteger SEQ = new AtomicInteger();
+
+	@MockitoBean JavaMailSender mail;
+
+	@Autowired MockMvc mvc;
+
+	@Test
+	void aDraftIsSetUpThenStartedWithTheExpectedSnapshot() throws Exception {
+		long site = location(null, "SITE");
+		long room = location(site, "FLOOR");
+		long other = location(null, "SITE");
+		long auditor = employee();
+		asset("IT", room);
+		asset("IT", room);
+		asset("COMPANY", room);
+
+		var body = "{\"name\":\"Q4 IT\",\"periodStart\":\"2026-12-01\",\"periodEnd\":\"2026-12-31\",\"group\":\"IT\",\"locations\":[%s]}";
+		save(post("/api/v1/opnames"), "it-asset-manager", body.formatted("{\"locationId\":%d},{\"locationId\":%d}".formatted(site, room)))
+			.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("OVERLAPPING_LOCATIONS"));
+		save(post("/api/v1/opnames"), "ga-asset-manager", body.formatted("{\"locationId\":%d}".formatted(site)))
+			.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("OUT_OF_SCOPE"));
+		save(post("/api/v1/opnames"), "it-asset-manager", body.formatted("").replace("\"group\":\"IT\"", "\"group\":null"))
+			.andExpect(status().isForbidden());
+
+		long id = id(save(post("/api/v1/opnames"), "it-asset-manager", body.formatted("{\"locationId\":%d}".formatted(site)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.status").value("DRAFT"))
+			.andExpect(jsonPath("$.locations[0].auditors").isEmpty()));
+		mvc.perform(post("/api/v1/opnames/" + id + "/start").with(user("it-asset-manager")))
+			.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NO_AUDITOR"));
+
+		save(put("/api/v1/opnames/" + id), "it-asset-manager",
+				body.formatted("{\"locationId\":%d,\"auditorIds\":[%d]},{\"locationId\":%d}".formatted(site, auditor, other)))
+			.andExpect(status().isOk()).andExpect(jsonPath("$.locations.length()").value(2));
+		save(put("/api/v1/opnames/" + id), "it-asset-manager",
+				body.formatted("{\"locationId\":%d,\"auditorIds\":[%d]}".formatted(site, auditor)))
+			.andExpect(status().isOk());
+
+		mvc.perform(post("/api/v1/opnames/" + id + "/start").with(user("it-asset-manager")))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+			.andExpect(jsonPath("$.locations[0].locationId").value(site))
+			.andExpect(jsonPath("$.locations[0].auditors[0].id").value(auditor))
+			.andExpect(jsonPath("$.locations[0].expected").value(2))   // the COMPANY asset is not in an IT opname
+			.andExpect(jsonPath("$.locations[0].verified").value(0));
+		save(put("/api/v1/opnames/" + id), "it-asset-manager", body.formatted(""))
+			.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NOT_DRAFT"));
+		mvc.perform(delete("/api/v1/opnames/" + id).with(user("it-asset-manager"))).andExpect(status().isConflict());
+
+		mvc.perform(get("/api/v1/opnames/" + id).with(user("ga-asset-manager"))).andExpect(status().isNotFound());
+		mvc.perform(get("/api/v1/opnames").param("q", "Q4 IT").param("status", "IN_PROGRESS").with(user("it-asset-manager")))
+			.andExpect(jsonPath("$.items[?(@.id == %d)].locationCount".formatted(id)).value(1));
+		mvc.perform(get("/api/v1/opnames").param("q", "Q4 IT").with(user("ga-asset-manager"))).andExpect(jsonPath("$.total").value(0));
+		mvc.perform(get("/api/v1/opnames").with(user("auditor"))).andExpect(status().isForbidden());
+	}
+
+	@Test
+	void aDraftCanBeDeleted() throws Exception {
+		long id = id(save(post("/api/v1/opnames"), "admin",
+				"{\"name\":\"All\",\"periodStart\":\"2026-12-01\",\"periodEnd\":\"2026-12-01\",\"locations\":[{\"locationId\":%d}]}"
+					.formatted(location(null, "SITE"))).andExpect(status().isCreated()));
+		save(put("/api/v1/opnames/" + id), "admin", "{\"name\":\"All\",\"periodStart\":\"2026-12-02\",\"periodEnd\":\"2026-12-01\",\"locations\":[]}")
+			.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_PERIOD"));
+		mvc.perform(delete("/api/v1/opnames/" + id).with(user("admin"))).andExpect(status().isNoContent());
+		mvc.perform(get("/api/v1/opnames/" + id).with(user("admin"))).andExpect(status().isNotFound());
+	}
+
+	private ResultActions save(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request, String role,
+			String body) throws Exception {
+		return mvc.perform(request.with(user(role)).contentType(MediaType.APPLICATION_JSON).content(body));
+	}
+
+	private void asset(String group, long locationId) throws Exception {
+		int n = SEQ.incrementAndGet();
+		long category = id(mvc.perform(post("/api/v1/categories").with(user("admin")).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"group\":\"%s\",\"fields\":{\"code\":\"O%d\",\"name\":\"Opname %d\",\"tagPrefix\":\"O%d\",\"depreciation\":{}}}"
+					.formatted(group, n, n, n))).andExpect(status().isCreated()));
+		mvc.perform(post("/api/v1/assets").with(user("admin")).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"categoryId\":%d,\"name\":\"Desk\",\"condition\":\"GOOD\",\"locationId\":%d}".formatted(category, locationId)))
+			.andExpect(status().isCreated());
+	}
+
+	private long employee() throws Exception {
+		int n = SEQ.incrementAndGet();
+		return id(mvc.perform(post("/api/v1/employees").with(user("admin")).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"name\":\"Auditor %d\",\"email\":\"opname-auditor-%d@example.com\",\"status\":\"ACTIVE\"}".formatted(n, n)))
+			.andExpect(status().isCreated()));
+	}
+
+	private long location(Long parentId, String kind) throws Exception {
+		var name = "Opname " + kind + " " + SEQ.incrementAndGet();
+		var body = parentId == null ? "{\"kind\":\"%s\",\"name\":\"%s\"}".formatted(kind, name)
+				: "{\"parentId\":%d,\"kind\":\"%s\",\"name\":\"%s\"}".formatted(parentId, kind, name);
+		return id(mvc.perform(post("/api/v1/locations").with(user("admin")).contentType(MediaType.APPLICATION_JSON).content(body))
+			.andExpect(status().isCreated()));
+	}
+
+	private static long id(ResultActions result) throws Exception {
+		return ((Number) JsonPath.read(result.andReturn().getResponse().getContentAsString(), "$.id")).longValue();
+	}
+
+	private static RequestPostProcessor user(String role) {
+		return jwt().jwt(j -> j.claim("preferred_username", role).claim("realm_access", Map.of("roles", List.of(role))));
+	}
+
+}

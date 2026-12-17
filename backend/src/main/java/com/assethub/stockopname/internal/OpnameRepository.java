@@ -1,0 +1,187 @@
+package com.assethub.stockopname.internal;
+
+import static com.assethub.shared.jooq.Tables.EMPLOYEE;
+import static com.assethub.shared.jooq.Tables.OPNAME;
+import static com.assethub.shared.jooq.Tables.OPNAME_AUDITOR;
+import static com.assethub.shared.jooq.Tables.OPNAME_LOCATION;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.assethub.category.AssetGroup;
+import com.assethub.shared.web.PageResponse;
+import org.jooq.Condition;
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.jooq.impl.DSL;
+import org.springframework.stereotype.Repository;
+
+@Repository
+class OpnameRepository {
+
+	/** The latest scan per asset (or per unregistered tag), by when it was scanned on the phone. */
+	private static final String LATEST = """
+			WITH latest AS (
+			    SELECT DISTINCT ON (coalesce(asset_id::text, 't:' || upper(tag))) *
+			    FROM opname_scan WHERE opname_id = {0}
+			    ORDER BY coalesce(asset_id::text, 't:' || upper(tag)), scanned_at DESC, id DESC
+			)
+			""";
+
+	private final DSLContext dsl;
+
+	OpnameRepository(DSLContext dsl) {
+		this.dsl = dsl;
+	}
+
+	record Header(long id, String name, LocalDate periodStart, LocalDate periodEnd, AssetGroup group, OpnameStatus status,
+			OffsetDateTime createdAt, String createdBy, OffsetDateTime startedAt, OffsetDateTime closedAt, String closedBy,
+			BigDecimal accuracy) {
+	}
+
+	record Counts(int expected, int verified, int mismatches) {
+	}
+
+	long insert(String name, LocalDate start, LocalDate end, AssetGroup group, String actor) {
+		return dsl.insertInto(OPNAME)
+			.set(OPNAME.NAME, name)
+			.set(OPNAME.PERIOD_START, start)
+			.set(OPNAME.PERIOD_END, end)
+			.set(OPNAME.ASSET_GROUP, group == null ? null : group.name())
+			.set(OPNAME.CREATED_BY, actor)
+			.returning(OPNAME.ID)
+			.fetchSingle(OPNAME.ID);
+	}
+
+	/** False when it is no longer a draft. */
+	boolean updateDraft(long id, String name, LocalDate start, LocalDate end, AssetGroup group) {
+		return dsl.update(OPNAME)
+			.set(OPNAME.NAME, name)
+			.set(OPNAME.PERIOD_START, start)
+			.set(OPNAME.PERIOD_END, end)
+			.set(OPNAME.ASSET_GROUP, group == null ? null : group.name())
+			.where(OPNAME.ID.eq(id).and(OPNAME.STATUS.eq(OpnameStatus.DRAFT.name())))
+			.execute() == 1;
+	}
+
+	/** Replaces the locations and their auditors, in the order given. */
+	void replaceLocations(long id, Map<Long, List<Long>> auditorsByLocation) {
+		dsl.deleteFrom(OPNAME_LOCATION).where(OPNAME_LOCATION.OPNAME_ID.eq(id)).execute();
+		for (var e : auditorsByLocation.entrySet()) {
+			dsl.insertInto(OPNAME_LOCATION).set(OPNAME_LOCATION.OPNAME_ID, id).set(OPNAME_LOCATION.LOCATION_ID, e.getKey()).execute();
+			for (long employee : e.getValue()) {
+				dsl.insertInto(OPNAME_AUDITOR)
+					.set(OPNAME_AUDITOR.OPNAME_ID, id)
+					.set(OPNAME_AUDITOR.LOCATION_ID, e.getKey())
+					.set(OPNAME_AUDITOR.EMPLOYEE_ID, employee)
+					.execute();
+			}
+		}
+	}
+
+	boolean deleteDraft(long id) {
+		return dsl.deleteFrom(OPNAME).where(OPNAME.ID.eq(id).and(OPNAME.STATUS.eq(OpnameStatus.DRAFT.name()))).execute() == 1;
+	}
+
+	/** False when it is no longer a draft. */
+	boolean markStarted(long id) {
+		return dsl.update(OPNAME)
+			.set(OPNAME.STATUS, OpnameStatus.IN_PROGRESS.name())
+			.set(OPNAME.STARTED_AT, OffsetDateTime.now())
+			.where(OPNAME.ID.eq(id).and(OPNAME.STATUS.eq(OpnameStatus.DRAFT.name())))
+			.execute() == 1;
+	}
+
+	/**
+	 * Copies the assets now at {@code locationIds} into the expected list of {@code scopeLocationId} (FR-AUD-02).
+	 * Drafts, retired and disposed assets are not expected anywhere.
+	 */
+	int snapshot(long id, long scopeLocationId, Collection<Long> locationIds, AssetGroup group) {
+		return dsl.execute("""
+				INSERT INTO opname_expected (opname_id, asset_id, scope_location_id, location_id, tag, name, serial, holder_name)
+				SELECT {0}, a.id, {1}, a.location_id, a.tag, a.name, a.serial, e.name
+				FROM asset a LEFT JOIN employee e ON e.id = a.holder_employee_id
+				WHERE a.location_id = ANY({2}) AND a.status IN ('AVAILABLE', 'IN_USE', 'MAINTENANCE')
+				  AND ({3}::varchar IS NULL OR a.asset_group = {3})
+				ON CONFLICT DO NOTHING
+				""", DSL.val(id), DSL.val(scopeLocationId), DSL.val(locationIds.toArray(Long[]::new)),
+				DSL.val(group == null ? null : group.name()));
+	}
+
+	Optional<Header> find(long id) {
+		return dsl.selectFrom(OPNAME).where(OPNAME.ID.eq(id)).fetchOptional(r -> new Header(r.getId(), r.getName(),
+				r.getPeriodStart(), r.getPeriodEnd(), r.getAssetGroup() == null ? null : AssetGroup.valueOf(r.getAssetGroup()),
+				OpnameStatus.valueOf(r.getStatus()), r.getCreatedAt(), r.getCreatedBy(), r.getStartedAt(), r.getClosedAt(),
+				r.getClosedBy(), r.getAccuracy()));
+	}
+
+	/** Location ids, each with its auditors by name. */
+	Map<Long, List<OpnameView.Auditor>> locations(long id) {
+		var result = new LinkedHashMap<Long, List<OpnameView.Auditor>>();
+		dsl.select(OPNAME_LOCATION.LOCATION_ID).from(OPNAME_LOCATION).where(OPNAME_LOCATION.OPNAME_ID.eq(id))
+			.orderBy(OPNAME_LOCATION.LOCATION_ID)
+			.forEach(r -> result.put(r.value1(), new ArrayList<>()));
+		dsl.select(OPNAME_AUDITOR.LOCATION_ID, EMPLOYEE.ID, EMPLOYEE.NAME)
+			.from(OPNAME_AUDITOR).join(EMPLOYEE).on(EMPLOYEE.ID.eq(OPNAME_AUDITOR.EMPLOYEE_ID))
+			.where(OPNAME_AUDITOR.OPNAME_ID.eq(id))
+			.orderBy(EMPLOYEE.NAME)
+			.forEach(r -> result.get(r.value1()).add(new OpnameView.Auditor(r.value2(), r.value3())));
+		return result;
+	}
+
+	/** Progress per opname location (FR-AUD-07). */
+	Map<Long, Counts> progress(long id) {
+		var result = new HashMap<Long, Counts>();
+		dsl.resultQuery(LATEST + """
+				SELECT l.location_id,
+				    (SELECT count(*) FROM opname_expected e
+				     WHERE e.opname_id = l.opname_id AND e.scope_location_id = l.location_id) AS expected,
+				    (SELECT count(*) FROM opname_expected e JOIN latest s ON s.asset_id = e.asset_id
+				     WHERE e.opname_id = l.opname_id AND e.scope_location_id = l.location_id AND s.result <> 'MISSING') AS verified,
+				    (SELECT count(*) FROM latest s
+				     WHERE s.scope_location_id = l.location_id AND s.result <> 'FOUND' AND s.resolved_at IS NULL) AS mismatches
+				FROM opname_location l WHERE l.opname_id = {0}
+				""", DSL.val(id))
+			.forEach(r -> result.put(r.get(0, Long.class),
+					new Counts(r.get(1, Integer.class), r.get(2, Integer.class), r.get(3, Integer.class))));
+		return result;
+	}
+
+	PageResponse<OpnameSummary> search(Condition where, int page, int size) {
+		var locationCount = DSL.selectCount().from(OPNAME_LOCATION).where(OPNAME_LOCATION.OPNAME_ID.eq(OPNAME.ID)).<Integer>asField();
+		long total = dsl.fetchCount(OPNAME, where);
+		var items = dsl.select(OPNAME.asterisk(), locationCount).from(OPNAME).where(where)
+			.orderBy(DSL.case_(OPNAME.STATUS).when("IN_PROGRESS", 0).when("DRAFT", 1).else_(2), OPNAME.PERIOD_START.desc(), OPNAME.ID.desc())
+			.limit(size).offset(page * size)
+			.fetch(r -> toSummary(r, r.get(locationCount)));
+		return new PageResponse<>(items, page, size, total);
+	}
+
+	static Condition groups(Collection<String> groups) {
+		return OPNAME.ASSET_GROUP.in(groups);
+	}
+
+	static Condition status(OpnameStatus status) {
+		return OPNAME.STATUS.eq(status.name());
+	}
+
+	static Condition text(String q) {
+		return OPNAME.NAME.containsIgnoreCase(q.strip());
+	}
+
+	private static OpnameSummary toSummary(Record r, Integer locations) {
+		var group = r.get(OPNAME.ASSET_GROUP);
+		return new OpnameSummary(r.get(OPNAME.ID), r.get(OPNAME.NAME), r.get(OPNAME.PERIOD_START), r.get(OPNAME.PERIOD_END),
+				group == null ? null : AssetGroup.valueOf(group), OpnameStatus.valueOf(r.get(OPNAME.STATUS)),
+				locations == null ? 0 : locations, r.get(OPNAME.CREATED_AT), r.get(OPNAME.CLOSED_AT), r.get(OPNAME.ACCURACY));
+	}
+
+}
