@@ -4,6 +4,32 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
+export interface SettingsRequest {
+  /**
+     * @minLength 0
+     * @maxLength 120
+     */
+  companyName: string;
+  /**
+     * @minLength 0
+     * @maxLength 40
+     */
+  tagFormat: string;
+  /**
+     * @minLength 1
+     * @pattern id|en
+     */
+  defaultLanguage: string;
+}
+
+export interface GeneralSettings {
+  companyName?: string;
+  tagFormat?: string;
+  defaultLanguage?: string;
+  hasLogo?: boolean;
+  updatedAt?: string;
+}
+
 export type GrantRequestPermission = typeof GrantRequestPermission[keyof typeof GrantRequestPermission];
 
 
@@ -22,6 +48,7 @@ export const GrantRequestPermission = {
   OPNAME_MANAGE: 'OPNAME_MANAGE',
   OPNAME_SCAN: 'OPNAME_SCAN',
   DEPRECIATION_VIEW: 'DEPRECIATION_VIEW',
+  DEPRECIATION_MANAGE: 'DEPRECIATION_MANAGE',
   AUDIT_LOG_VIEW: 'AUDIT_LOG_VIEW',
   PERMISSION_MANAGE: 'PERMISSION_MANAGE',
   SETTINGS_MANAGE: 'SETTINGS_MANAGE',
@@ -61,6 +88,7 @@ export const GrantPermission = {
   OPNAME_MANAGE: 'OPNAME_MANAGE',
   OPNAME_SCAN: 'OPNAME_SCAN',
   DEPRECIATION_VIEW: 'DEPRECIATION_VIEW',
+  DEPRECIATION_MANAGE: 'DEPRECIATION_MANAGE',
   AUDIT_LOG_VIEW: 'AUDIT_LOG_VIEW',
   PERMISSION_MANAGE: 'PERMISSION_MANAGE',
   SETTINGS_MANAGE: 'SETTINGS_MANAGE',
@@ -605,6 +633,7 @@ export interface AssetView {
   warrantyEnd?: string;
   depreciationMethod?: AssetViewDepreciationMethod;
   usefulLifeMonths?: number;
+  bookValue?: number;
   customFields?: AssetViewCustomFields;
   secretFields?: string[];
   version?: number;
@@ -812,6 +841,24 @@ export interface ImportResult {
   tags?: string[];
 }
 
+export interface Total {
+  currency?: string;
+  cost?: number;
+  amount?: number;
+  accumulated?: number;
+  bookValue?: number;
+}
+
+export interface PeriodView {
+  period?: string;
+  calculatedAt?: string;
+  calculatedBy?: string;
+  closedAt?: string;
+  closedBy?: string;
+  assets?: number;
+  totals?: Total[];
+}
+
 export type CreateCategoryGroup = typeof CreateCategoryGroup[keyof typeof CreateCategoryGroup];
 
 
@@ -1004,6 +1051,7 @@ export const PermissionMatrixPermissionsItem = {
   OPNAME_MANAGE: 'OPNAME_MANAGE',
   OPNAME_SCAN: 'OPNAME_SCAN',
   DEPRECIATION_VIEW: 'DEPRECIATION_VIEW',
+  DEPRECIATION_MANAGE: 'DEPRECIATION_MANAGE',
   AUDIT_LOG_VIEW: 'AUDIT_LOG_VIEW',
   PERMISSION_MANAGE: 'PERMISSION_MANAGE',
   SETTINGS_MANAGE: 'SETTINGS_MANAGE',
@@ -1205,6 +1253,67 @@ export interface PageResponseEmployeeView {
   total?: number;
 }
 
+export interface DepreciationOverview {
+  periods?: PeriodView[];
+  nextPeriod?: string;
+  lastEnded?: string;
+}
+
+export type EntryViewGroup = typeof EntryViewGroup[keyof typeof EntryViewGroup];
+
+
+export const EntryViewGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export interface EntryView {
+  tag?: string;
+  name?: string;
+  group?: EntryViewGroup;
+  categoryName?: string;
+  currency?: string;
+  cost?: number;
+  amount?: number;
+  accumulated?: number;
+  bookValue?: number;
+}
+
+export interface PageResponseEntryView {
+  items?: EntryView[];
+  page?: number;
+  size?: number;
+  total?: number;
+}
+
+export type AssetDepreciationViewMethod = typeof AssetDepreciationViewMethod[keyof typeof AssetDepreciationViewMethod];
+
+
+export const AssetDepreciationViewMethod = {
+  STRAIGHT_LINE: 'STRAIGHT_LINE',
+  DECLINING_BALANCE: 'DECLINING_BALANCE',
+  NONE: 'NONE',
+} as const;
+
+export interface Entry {
+  period?: string;
+  amount?: number;
+  accumulated?: number;
+  bookValue?: number;
+  closed?: boolean;
+}
+
+export interface AssetDepreciationView {
+  tag?: string;
+  method?: AssetDepreciationViewMethod;
+  usefulLifeMonths?: number;
+  currency?: string;
+  cost?: number;
+  at?: string;
+  bookValue?: number;
+  entries?: Entry[];
+}
+
 export interface JsonNode {}
 
 export interface AuditLogEntry {
@@ -1261,6 +1370,10 @@ export interface AssetCounts {
   it?: number;
   company?: number;
 }
+
+export type UploadLogoBody = {
+  file: Blob | File;
+};
 
 export type ListOpnamesParams = {
   status?: ListOpnamesStatus;
@@ -1410,6 +1523,30 @@ export type ListMismatchesParams = {
 
 export type DownloadImportTemplateParams = {
   categoryId: number;
+};
+
+export type ListDepreciationEntriesParams = {
+  group?: ListDepreciationEntriesGroup;
+  q?: string;
+  /** @minimum 0 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: number;
+};
+
+export type ListDepreciationEntriesGroup = typeof ListDepreciationEntriesGroup[keyof typeof ListDepreciationEntriesGroup];
+
+
+export const ListDepreciationEntriesGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export type GetAssetDepreciationParams = {
+  at?: string;
 };
 
 export type SearchAuditLogParams = {
