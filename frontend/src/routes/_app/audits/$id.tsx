@@ -24,6 +24,9 @@ import { StatusBadge } from '@/features/opname/status-badge'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { treeOrder } from '@/lib/tree'
 
+/** How often an audit in progress is reloaded. */
+const LIVE_MS = 30_000
+
 const RESOLUTIONS = Object.keys(ResolveRequestResolution) as (keyof typeof ResolveRequestResolution)[]
 
 /** P12 Audit detail (FR-AUD-01, 02, 07…09): edit and start a draft, follow progress, resolve mismatches, close. */
@@ -37,7 +40,10 @@ function AuditPage() {
   const queryClient = useQueryClient()
   const navigate = Route.useNavigate()
   const id = Number(Route.useParams().id)
-  const { data: o, isPending, isError, error } = useGetOpname(id)
+  // While auditors scan, progress keeps moving: always fresh on open, then every 30 s (FR-AUD-07).
+  const { data: o, isPending, isError, error } = useGetOpname(id, {
+    query: { staleTime: 0, refetchInterval: (q) => (q.state.data?.status === 'IN_PROGRESS' ? LIVE_MS : false) },
+  })
   const update = useUpdateOpname()
   const start = useStartOpname()
   const close = useCloseOpname()
@@ -179,7 +185,9 @@ function Mismatches({ o }: { o: OpnameView }) {
   const [page, setPage] = useState(0)
   const [size, setSize] = useState(25)
   const [resolving, setResolving] = useState<number>()
-  const { data, isError, error } = useListMismatches(o.id!, { locationId, openOnly, page, size }, { query: { placeholderData: keepPreviousData } })
+  const { data, isError, error } = useListMismatches(o.id!, { locationId, openOnly, page, size }, {
+    query: { placeholderData: keepPreviousData, staleTime: 0, refetchInterval: o.status === 'IN_PROGRESS' ? LIVE_MS : false },
+  })
 
   return (
     <div className="mt-8">
