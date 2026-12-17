@@ -76,7 +76,7 @@ test('import: template, dry run with row errors, import of the valid rows, label
   // The imported asset is in the register with the values as typed
   await page.goto(`/assets/${prefix}-00001`)
   await expect(page.getByRole('heading', { name: 'Dell P2422H' })).toBeVisible()
-  await expect(page.getByText(/Rp\s?2\.750\.000/)).toBeVisible()
+  await expect(page.getByText(/Rp\s?2\.750\.000/).first()).toBeVisible() // cost; book value repeats it (no depreciation)
   await expect(page.getByText(`Depot ${run}`)).toBeVisible()
 })
 
