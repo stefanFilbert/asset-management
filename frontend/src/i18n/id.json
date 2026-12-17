@@ -168,7 +168,10 @@
     "NOT_IN_PROGRESS": "Audit ini tidak sedang berjalan.",
     "NOT_A_MISMATCH": "Pindaian ini sesuai; tidak ada yang perlu diselesaikan.",
     "ALREADY_RESOLVED": "Selisih ini sudah diselesaikan.",
-    "LOCATION_REQUIRED": "Pilih lokasi tujuan aset."
+    "LOCATION_REQUIRED": "Pilih lokasi tujuan aset.",
+    "INVALID_TAG_FORMAT": "Format tag tidak valid: {{detail}}",
+    "INVALID_LOGO": "Unggah gambar PNG atau JPEG.",
+    "LOGO_TOO_LARGE": "Logo maksimal 512 KB."
   },
   "common": {
     "save": "Simpan",
@@ -710,5 +713,26 @@
     "rejected_one": "{{count}} pindaian ditolak server:",
     "rejected_other": "{{count}} pindaian ditolak server:",
     "dismiss": "Tutup"
+  },
+  "generalSettings": {
+    "noAccess": "Anda tidak memiliki akses ke pengaturan umum.",
+    "updatedAt": "Terakhir diubah {{at}}",
+    "companyName": "Nama perusahaan",
+    "companyNameHelp": "Dicetak pada label aset, BAST, dan laporan audit.",
+    "tagFormat": "Format tag aset",
+    "tagFormatHelp": "{PREFIX} adalah prefiks tag kategori, {NNNNN} nomor urut (3 sampai 8 N), {YYYY} atau {YY} tahun. Karakter lain: A–Z, 0–9, '-', '.', '_'.",
+    "example": "Contoh:",
+    "tagFormatNote": "Hanya berlaku untuk aset baru. Tag dan label yang sudah dicetak tidak berubah.",
+    "defaultLanguage": "Bahasa bawaan",
+    "defaultLanguageHelp": "Dipakai sampai pengguna memilih bahasa di perangkatnya sendiri.",
+    "saved": "Pengaturan disimpan.",
+    "logo": "Logo",
+    "logoHelp": "PNG atau JPEG, maksimal 512 KB. Ditampilkan di aplikasi dan di bagian atas BAST serta laporan audit.",
+    "logoAlt": "Logo perusahaan",
+    "noLogo": "Belum ada logo.",
+    "uploadLogo": "Unggah logo",
+    "replaceLogo": "Ganti logo",
+    "removeLogo": "Hapus logo",
+    "removeLogoConfirm": "Hapus logo? BAST dan laporan baru hanya akan menampilkan nama perusahaan."
   }
 }

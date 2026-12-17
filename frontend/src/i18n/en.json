@@ -168,7 +168,10 @@
     "NOT_IN_PROGRESS": "This audit is not in progress.",
     "NOT_A_MISMATCH": "This scan matched; there is nothing to resolve.",
     "ALREADY_RESOLVED": "This mismatch has already been resolved.",
-    "LOCATION_REQUIRED": "Choose where to move the asset."
+    "LOCATION_REQUIRED": "Choose where to move the asset.",
+    "INVALID_TAG_FORMAT": "The tag format is not valid: {{detail}}",
+    "INVALID_LOGO": "Upload a PNG or JPEG image.",
+    "LOGO_TOO_LARGE": "The logo may be at most 512 KB."
   },
   "common": {
     "save": "Save",
@@ -713,5 +716,26 @@
     "rejected_one": "{{count}} scan was refused by the server:",
     "rejected_other": "{{count}} scans were refused by the server:",
     "dismiss": "Dismiss"
+  },
+  "generalSettings": {
+    "noAccess": "You do not have access to the general settings.",
+    "updatedAt": "Last changed {{at}}",
+    "companyName": "Company name",
+    "companyNameHelp": "Printed on asset labels, BAST and audit reports.",
+    "tagFormat": "Asset tag format",
+    "tagFormatHelp": "{PREFIX} is the category's tag prefix, {NNNNN} the number (3 to 8 N), {YYYY} or {YY} the year. Other characters: A–Z, 0–9, '-', '.', '_'.",
+    "example": "Example:",
+    "tagFormatNote": "Applies to new assets only. Existing tags and printed labels stay as they are.",
+    "defaultLanguage": "Default language",
+    "defaultLanguageHelp": "Used until a user picks a language on their own device.",
+    "saved": "Settings saved.",
+    "logo": "Logo",
+    "logoHelp": "PNG or JPEG, at most 512 KB. Shown in the app and at the top of BAST and audit reports.",
+    "logoAlt": "Company logo",
+    "noLogo": "No logo yet.",
+    "uploadLogo": "Upload logo",
+    "replaceLogo": "Replace logo",
+    "removeLogo": "Remove logo",
+    "removeLogoConfirm": "Remove the logo? New BAST documents and reports will show only the company name."
   }
 }

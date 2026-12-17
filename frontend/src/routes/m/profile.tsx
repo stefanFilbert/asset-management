@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { signOut } from '@/auth/oidc'
 import { useMe } from '@/auth/permissions'
+import { chooseLanguage } from '@/i18n'
 
 export const Route = createFileRoute('/m/profile')({
   component: ProfilePage,
@@ -46,7 +47,7 @@ function ProfilePage() {
                 name="language"
                 value={lang.code}
                 checked={i18n.language === lang.code}
-                onChange={() => void i18n.changeLanguage(lang.code)}
+                onChange={() => void chooseLanguage(lang.code)}
                 className="sr-only"
               />
               {lang.label}
