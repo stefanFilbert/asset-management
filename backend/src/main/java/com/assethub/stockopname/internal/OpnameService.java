@@ -119,7 +119,7 @@ public class OpnameService {
 
 	@Transactional(readOnly = true)
 	public PageResponse<OpnameSummary> search(OpnameStatus status, String q, int page, int size) {
-		Condition where = scope();
+		Condition where = manageScope();
 		if (status != null) where = where.and(OpnameRepository.status(status));
 		if (q != null && !q.isBlank()) where = where.and(OpnameRepository.text(q));
 		return repository.search(where, page, size);
@@ -203,7 +203,8 @@ public class OpnameService {
 		}
 	}
 
-	private Condition scope() {
+	/** Opnames the user may manage, by group. */
+	Condition manageScope() {
 		var scopes = access.currentUser().scopes(Permission.OPNAME_MANAGE);
 		if (scopes.contains(Scope.ALL)) return DSL.trueCondition();
 		var groups = new HashSet<String>();

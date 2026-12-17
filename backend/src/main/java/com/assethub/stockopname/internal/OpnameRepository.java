@@ -11,10 +11,12 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import com.assethub.category.AssetGroup;
 import com.assethub.shared.web.PageResponse;
@@ -135,6 +137,44 @@ class OpnameRepository {
 			.orderBy(EMPLOYEE.NAME)
 			.forEach(r -> result.get(r.value1()).add(new OpnameView.Auditor(r.value2(), r.value3())));
 		return result;
+	}
+
+	/** In-progress opnames: the locations each has where {@code employeeId} is an auditor. */
+	Map<Long, Set<Long>> auditedBy(long employeeId) {
+		var result = new LinkedHashMap<Long, Set<Long>>();
+		dsl.select(OPNAME_AUDITOR.OPNAME_ID, OPNAME_AUDITOR.LOCATION_ID)
+			.from(OPNAME_AUDITOR).join(OPNAME).on(OPNAME.ID.eq(OPNAME_AUDITOR.OPNAME_ID))
+			.where(OPNAME_AUDITOR.EMPLOYEE_ID.eq(employeeId).and(OPNAME.STATUS.eq(OpnameStatus.IN_PROGRESS.name())))
+			.orderBy(OPNAME_AUDITOR.OPNAME_ID.desc())
+			.forEach(r -> result.computeIfAbsent(r.value1(), k -> new HashSet<>()).add(r.value2()));
+		return result;
+	}
+
+	/** In-progress opnames matching {@code where}, newest first. */
+	List<Long> inProgress(Condition where) {
+		return dsl.select(OPNAME.ID).from(OPNAME).where(where.and(OPNAME.STATUS.eq(OpnameStatus.IN_PROGRESS.name())))
+			.orderBy(OPNAME.ID.desc()).fetch(OPNAME.ID);
+	}
+
+	boolean isAuditor(long id, long locationId, long employeeId) {
+		return dsl.fetchExists(OPNAME_AUDITOR, OPNAME_AUDITOR.OPNAME_ID.eq(id).and(OPNAME_AUDITOR.LOCATION_ID.eq(locationId))
+			.and(OPNAME_AUDITOR.EMPLOYEE_ID.eq(employeeId)));
+	}
+
+	/** The snapshot for one opname location, with the latest result for each asset. */
+	List<ExpectedAssetView> expected(long id, long scopeLocationId, Map<Long, String> paths) {
+		return dsl.resultQuery(LATEST + """
+				SELECT e.tag, e.name, e.serial, e.location_id, e.holder_name, s.result
+				FROM opname_expected e LEFT JOIN latest s ON s.asset_id = e.asset_id
+				WHERE e.opname_id = {0} AND e.scope_location_id = {1}
+				ORDER BY e.tag
+				""", DSL.val(id), DSL.val(scopeLocationId))
+			.fetch(r -> {
+				long location = r.get(3, Long.class);
+				var result = r.get(5, String.class);
+				return new ExpectedAssetView(r.get(0, String.class), r.get(1, String.class), r.get(2, String.class), location,
+						paths.get(location), r.get(4, String.class), result == null ? null : ScanResult.valueOf(result));
+			});
 	}
 
 	/** Progress per opname location (FR-AUD-07). */

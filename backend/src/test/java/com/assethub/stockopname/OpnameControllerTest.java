@@ -103,21 +103,72 @@ class OpnameControllerTest {
 		return mvc.perform(request.with(user(role)).contentType(MediaType.APPLICATION_JSON).content(body));
 	}
 
-	private void asset(String group, long locationId) throws Exception {
+	@Test
+	void auditorsSeeTheirLocationsAndTheExpectedAssets() throws Exception {
+		var email = "auditor-" + SEQ.incrementAndGet() + "@example.com";
+		long me = employee(email);
+		long someoneElse = employee();
+		long mine = location(null, "SITE");
+		long theirs = location(null, "SITE");
+		var tag = asset("IT", mine);
+		long id = started(me, mine);
+		save(put("/api/v1/opnames/" + id), "it-asset-manager", "{}").andExpect(status().isBadRequest());
+
+		mvc.perform(get("/api/v1/me/opnames").with(auditor(email)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[?(@.id == %d)].locations[0].locationId".formatted(id)).value((int) mine));
+		mvc.perform(get("/api/v1/opnames/%d/locations/%d/expected".formatted(id, mine)).with(auditor(email)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].tag").value(tag))
+			.andExpect(jsonPath("$[0].locationName").value(org.hamcrest.Matchers.startsWith("Opname SITE")))
+			.andExpect(jsonPath("$[0].lastResult").doesNotExist());
+
+		long other = started(someoneElse, theirs);
+		mvc.perform(get("/api/v1/opnames/%d/locations/%d/expected".formatted(other, theirs)).with(auditor(email)))
+			.andExpect(status().isNotFound());
+		mvc.perform(get("/api/v1/opnames/%d/locations/%d/expected".formatted(other, theirs)).with(user("it-asset-manager")))
+			.andExpect(status().isOk());
+		mvc.perform(get("/api/v1/me/opnames").with(auditor(email)))
+			.andExpect(jsonPath("$[?(@.id == %d)]".formatted(other)).isEmpty());
+		mvc.perform(get("/api/v1/me/opnames").with(user("employee"))).andExpect(status().isForbidden());
+	}
+
+	private String asset(String group, long locationId) throws Exception {
 		int n = SEQ.incrementAndGet();
 		long category = id(mvc.perform(post("/api/v1/categories").with(user("admin")).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"group\":\"%s\",\"fields\":{\"code\":\"O%d\",\"name\":\"Opname %d\",\"tagPrefix\":\"O%d\",\"depreciation\":{}}}"
 					.formatted(group, n, n, n))).andExpect(status().isCreated()));
-		mvc.perform(post("/api/v1/assets").with(user("admin")).contentType(MediaType.APPLICATION_JSON)
+		var json = mvc.perform(post("/api/v1/assets").with(user("admin")).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"categoryId\":%d,\"name\":\"Desk\",\"condition\":\"GOOD\",\"locationId\":%d}".formatted(category, locationId)))
-			.andExpect(status().isCreated());
+			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+		return JsonPath.read(json, "$.tag");
 	}
 
 	private long employee() throws Exception {
-		int n = SEQ.incrementAndGet();
+		return employee("opname-auditor-" + SEQ.incrementAndGet() + "@example.com");
+	}
+
+	private long employee(String email) throws Exception {
 		return id(mvc.perform(post("/api/v1/employees").with(user("admin")).contentType(MediaType.APPLICATION_JSON)
-				.content("{\"name\":\"Auditor %d\",\"email\":\"opname-auditor-%d@example.com\",\"status\":\"ACTIVE\"}".formatted(n, n)))
+				.content("{\"name\":\"Auditor %d\",\"email\":\"%s\",\"status\":\"ACTIVE\"}".formatted(SEQ.incrementAndGet(), email)))
 			.andExpect(status().isCreated()));
+	}
+
+	/** A signed-in auditor linked to their employee record by verified email. */
+	static RequestPostProcessor auditor(String email) {
+		return jwt().jwt(j -> j.subject("sub-" + email).claim("preferred_username", email).claim("email", email)
+			.claim("email_verified", true).claim("realm_access", Map.of("roles", List.of("auditor"))));
+	}
+
+	/** Starts an IT opname over {@code locations}, each audited by {@code auditor}. */
+	private long started(long auditor, long... locations) throws Exception {
+		var list = new StringBuilder();
+		for (long l : locations) list.append(list.isEmpty() ? "" : ",").append("{\"locationId\":%d,\"auditorIds\":[%d]}".formatted(l, auditor));
+		long id = id(save(post("/api/v1/opnames"), "it-asset-manager",
+				"{\"name\":\"Scan %d\",\"periodStart\":\"2026-12-01\",\"periodEnd\":\"2026-12-31\",\"group\":\"IT\",\"locations\":[%s]}"
+					.formatted(SEQ.incrementAndGet(), list)).andExpect(status().isCreated()));
+		mvc.perform(post("/api/v1/opnames/" + id + "/start").with(user("it-asset-manager"))).andExpect(status().isOk());
+		return id;
 	}
 
 	private long location(Long parentId, String kind) throws Exception {
