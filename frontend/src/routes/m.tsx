@@ -2,9 +2,13 @@ import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { requireUser } from '@/auth/oidc'
 
-/** Mobile shell for /m/*: one-handed use at 360 px, touch targets ≥ 44 px (FR-ESS-05, NFR-USA-03). */
+/**
+ * Mobile shell for /m/*: one-handed use at 360 px, touch targets ≥ 44 px (FR-ESS-05, NFR-USA-03). Without a
+ * connection it opens without signing in, so opname scans can still be queued (FR-AUD-04); they are sent after the
+ * auditor signs in again.
+ */
 export const Route = createFileRoute('/m')({
-  beforeLoad: ({ location }) => requireUser(location.href),
+  beforeLoad: ({ location }) => (navigator.onLine ? requireUser(location.href) : undefined),
   component: MobileShell,
 })
 
