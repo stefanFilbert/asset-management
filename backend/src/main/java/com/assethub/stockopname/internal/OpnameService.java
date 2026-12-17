@@ -23,6 +23,7 @@ import com.assethub.location.LocationApi;
 import com.assethub.location.LocationView;
 import com.assethub.organisation.EmployeeStatus;
 import com.assethub.organisation.OrganisationApi;
+import com.assethub.settings.SettingsApi;
 import com.assethub.shared.web.PageResponse;
 import com.assethub.shared.web.Problems;
 import org.jooq.Condition;
@@ -48,9 +49,12 @@ public class OpnameService {
 
 	private final AuditLog auditLog;
 
+	private final SettingsApi settings;
+
 	OpnameService(OpnameRepository repository, LocationApi locations, OrganisationApi organisation, AccessApi access,
-			AuditLog auditLog) {
+			AuditLog auditLog, SettingsApi settings) {
 		this.repository = repository;
+		this.settings = settings;
 		this.locations = locations;
 		this.organisation = organisation;
 		this.access = access;
@@ -125,7 +129,7 @@ public class OpnameService {
 		var accuracy = expected == 0 ? null : percent(found, expected);
 		var user = access.currentUser();
 		var now = OffsetDateTime.now();
-		var pdf = OpnameReportPdf.render(before, now, user.name() == null || user.name().isBlank() ? user.username() : user.name(),
+		var pdf = OpnameReportPdf.render(settings.letterhead(), before, now, user.name() == null || user.name().isBlank() ? user.username() : user.name(),
 				accuracy, repository.reportRows(id));
 		if (!repository.close(id, now, user.username(), accuracy, pdf)) {
 			throw Problems.of(HttpStatus.CONFLICT, "NOT_IN_PROGRESS", "Only an opname in progress can be closed.");

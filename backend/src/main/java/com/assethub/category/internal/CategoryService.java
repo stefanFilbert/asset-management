@@ -18,6 +18,7 @@ import com.assethub.category.CustomField;
 import com.assethub.category.CustomFieldType;
 import com.assethub.category.Depreciation;
 import com.assethub.category.DepreciationMethod;
+import com.assethub.settings.SettingsApi;
 import com.assethub.shared.Trees;
 import com.assethub.shared.web.Problems;
 import org.springframework.http.HttpStatus;
@@ -36,11 +37,15 @@ public class CategoryService {
 
 	private final AuditLog auditLog;
 
-	CategoryService(CategoryRepository repository, CategoryFieldRepository fields, AccessApi access, AuditLog auditLog) {
+	private final SettingsApi settings;
+
+	CategoryService(CategoryRepository repository, CategoryFieldRepository fields, AccessApi access, AuditLog auditLog,
+			SettingsApi settings) {
 		this.repository = repository;
 		this.fields = fields;
 		this.access = access;
 		this.auditLog = auditLog;
+		this.settings = settings;
 	}
 
 	public List<CategoryView> list(boolean includeInactive) {
@@ -119,7 +124,8 @@ public class CategoryService {
 
 	@Transactional(propagation = Propagation.MANDATORY)
 	public String nextTag(long id) {
-		return repository.takeNextTag(id).orElseThrow(() -> Problems.notFound("Category", id));
+		var number = repository.takeNextTag(id).orElseThrow(() -> Problems.notFound("Category", id));
+		return settings.formatTag(number.prefix(), number.seq());
 	}
 
 	/** For {@link com.assethub.category.CategoryApi}: checks values against the category's effective fields. */

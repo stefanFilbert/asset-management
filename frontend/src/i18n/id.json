@@ -4,7 +4,8 @@
     "assets": "Daftar aset",
     "assignments": "Penugasan",
     "audits": "Stock opname",
-    "settings": "Pengaturan"
+    "settings": "Pengaturan",
+    "depreciation": "Penyusutan"
   },
   "topbar": {
     "search": "Cari tag, nama, serial, pemegang…",
@@ -41,7 +42,8 @@
     "mOpnameScan": "Pindai stock opname",
     "mProfile": "Profil",
     "roles": "Peran & izin",
-    "employees": "Karyawan"
+    "employees": "Karyawan",
+    "depreciation": "Penyusutan"
   },
   "roles": {
     "admin": "Admin",
@@ -94,7 +96,8 @@
     "DEPRECIATION_VIEW": "Lihat penyusutan",
     "AUDIT_LOG_VIEW": "Lihat log audit",
     "PERMISSION_MANAGE": "Kelola peran & izin",
-    "SETTINGS_MANAGE": "Kelola pengaturan"
+    "SETTINGS_MANAGE": "Kelola pengaturan",
+    "DEPRECIATION_MANAGE": "Hitung dan tutup bulan penyusutan"
   },
   "scopes": {
     "ALL": "Semua",
@@ -159,7 +162,7 @@
     "INVALID_SIGNATURE": "Tanda tangan tidak terbaca. Hapus lalu gambar ulang.",
     "TOO_MANY_REQUESTS": "Terlalu banyak permintaan. Tunggu satu menit lalu coba lagi.",
     "INACTIVE_EMPLOYEE": "Karyawan harus ada dan aktif.",
-    "INVALID_PERIOD": "Periode tidak boleh berakhir sebelum dimulai.",
+    "INVALID_PERIOD": "Tulis bulan sebagai yyyy-MM.",
     "DUPLICATE_LOCATION": "Ada lokasi yang dicantumkan dua kali.",
     "OVERLAPPING_LOCATIONS": "Lokasi tidak boleh dicantumkan bersama lokasi yang memuatnya.",
     "NOT_DRAFT": "Hanya draf audit yang bisa diubah.",
@@ -168,7 +171,15 @@
     "NOT_IN_PROGRESS": "Audit ini tidak sedang berjalan.",
     "NOT_A_MISMATCH": "Pindaian ini sesuai; tidak ada yang perlu diselesaikan.",
     "ALREADY_RESOLVED": "Selisih ini sudah diselesaikan.",
-    "LOCATION_REQUIRED": "Pilih lokasi tujuan aset."
+    "LOCATION_REQUIRED": "Pilih lokasi tujuan aset.",
+    "INVALID_TAG_FORMAT": "Format tag tidak valid: {{detail}}",
+    "INVALID_LOGO": "Unggah gambar PNG atau JPEG.",
+    "LOGO_TOO_LARGE": "Logo maksimal 512 KB.",
+    "MONTH_NOT_ENDED": "Bulan ini belum berakhir.",
+    "PERIOD_CLOSED": "Bulan ini sudah ditutup dan tidak dapat diubah.",
+    "PREVIOUS_PERIOD_OPEN": "Tutup bulan yang masih terbuka terlebih dahulu.",
+    "PERIOD_OUT_OF_ORDER": "Bulan dihitung berurutan: {{detail}}",
+    "COSTS_HIDDEN": "Anda tidak dapat melihat biaya dan nilai buku aset ini."
   },
   "common": {
     "save": "Simpan",
@@ -313,7 +324,8 @@
       "POOR": "Kurang",
       "BROKEN": "Rusak"
     },
-    "bast": "BAST"
+    "bast": "BAST",
+    "bookValue": "Nilai buku"
   },
   "assetForm": {
     "steps": {
@@ -392,7 +404,11 @@
     "noHistory": "Belum ada riwayat.",
     "checkOut": "Serahkan",
     "checkIn": "Terima kembali",
-    "assignments": "Riwayat serah terima"
+    "assignments": "Riwayat serah terima",
+    "notCalculated": "Belum dihitung",
+    "bookValueOn": "Nilai buku pada",
+    "allMonths": "Tampilkan semua {{count}} bulan",
+    "fewerMonths": "Tampilkan 12 bulan terakhir"
   },
   "imports": {
     "intro": "Tambahkan banyak aset sekaligus, atau pindahkan spreadsheet lama saat go-live. Unduh template untuk sebuah kategori, isi, periksa file, lalu impor.",
@@ -710,5 +726,57 @@
     "rejected_one": "{{count}} pindaian ditolak server:",
     "rejected_other": "{{count}} pindaian ditolak server:",
     "dismiss": "Tutup"
+  },
+  "generalSettings": {
+    "noAccess": "Anda tidak memiliki akses ke pengaturan umum.",
+    "updatedAt": "Terakhir diubah {{at}}",
+    "companyName": "Nama perusahaan",
+    "companyNameHelp": "Dicetak pada label aset, BAST, dan laporan audit.",
+    "tagFormat": "Format tag aset",
+    "tagFormatHelp": "{PREFIX} adalah prefiks tag kategori, {NNNNN} nomor urut (3 sampai 8 N), {YYYY} atau {YY} tahun. Karakter lain: A–Z, 0–9, '-', '.', '_'.",
+    "example": "Contoh:",
+    "tagFormatNote": "Hanya berlaku untuk aset baru. Tag dan label yang sudah dicetak tidak berubah.",
+    "defaultLanguage": "Bahasa bawaan",
+    "defaultLanguageHelp": "Dipakai sampai pengguna memilih bahasa di perangkatnya sendiri.",
+    "saved": "Pengaturan disimpan.",
+    "logo": "Logo",
+    "logoHelp": "PNG atau JPEG, maksimal 512 KB. Ditampilkan di aplikasi dan di bagian atas BAST serta laporan audit.",
+    "logoAlt": "Logo perusahaan",
+    "noLogo": "Belum ada logo.",
+    "uploadLogo": "Unggah logo",
+    "replaceLogo": "Ganti logo",
+    "removeLogo": "Hapus logo",
+    "removeLogoConfirm": "Hapus logo? BAST dan laporan baru hanya akan menampilkan nama perusahaan."
+  },
+  "depreciation": {
+    "title": "Penyusutan",
+    "intro": "Setiap bulan dihitung setelah berakhir, diperiksa, lalu ditutup. Bulan yang sudah ditutup tidak pernah berubah. Garis lurus dan saldo menurun mengikuti PMK 72/2023 dan dimulai pada bulan pembelian.",
+    "noPeriods": "Belum ada bulan yang dihitung.",
+    "month": "Bulan",
+    "status": "Status",
+    "statusOpen": "Terbuka",
+    "statusClosed": "Ditutup",
+    "assets": "Aset",
+    "amount": "Penyusutan",
+    "bookValue": "Nilai buku",
+    "calculated": "Dihitung",
+    "closed": "Ditutup",
+    "monthlyJob": "proses bulanan",
+    "firstHelp": "Pilih bulan pertama yang dihitung, biasanya bulan sebelum go-live. Penyusutan sebelumnya dihitung dari tanggal pembelian masing-masing aset.",
+    "firstMonth": "Bulan pertama",
+    "calculateMonth": "Hitung {{month}}",
+    "openHelp": "{{month}} masih terbuka. Periksa angkanya, hitung ulang setelah memperbaiki aset, lalu tutup bulan ini.",
+    "recalculate": "Hitung ulang {{month}}",
+    "close": "Tutup {{month}}",
+    "closeConfirm": "Tutup {{month}}? Angkanya tidak dapat diubah lagi setelah ini.",
+    "upToDate": "Sudah terkini: {{month}} sudah ditutup. Bulan berikutnya dapat dihitung setelah berakhir; proses bulanan menghitungnya pada tanggal 1.",
+    "working": "Menghitung…",
+    "entriesTitle": "Aset pada {{month}}",
+    "search": "Tag atau nama",
+    "group": "Kelompok",
+    "allGroups": "Semua kelompok",
+    "noEntries": "Tidak ada aset yang disusutkan pada bulan ini.",
+    "thisMonth": "Bulan ini",
+    "accumulated": "Akumulasi"
   }
 }

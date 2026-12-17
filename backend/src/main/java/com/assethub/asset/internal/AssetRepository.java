@@ -3,9 +3,11 @@ package com.assethub.asset.internal;
 import static com.assethub.shared.jooq.Tables.ASSET;
 import static com.assethub.shared.jooq.Tables.CATEGORY;
 import static com.assethub.shared.jooq.Tables.DEPARTMENT;
+import static com.assethub.shared.jooq.Tables.DEPRECIATION_ENTRY;
 import static com.assethub.shared.jooq.Tables.EMPLOYEE;
 import static com.assethub.shared.jooq.Tables.LOCATION;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -50,6 +52,13 @@ class AssetRepository {
 	private static final Field<String> DEPARTMENT_NAME = DEPARTMENT.NAME.as("department_name");
 
 	private static final Field<String> HOLDER_NAME = EMPLOYEE.NAME.as("holder_name");
+
+	/** Read-only from the depreciation module: the book value at the end of the latest calculated month. */
+	private static final Field<BigDecimal> BOOK_VALUE = DSL.field(DSL.select(DEPRECIATION_ENTRY.BOOK_VALUE)
+		.from(DEPRECIATION_ENTRY)
+		.where(DEPRECIATION_ENTRY.ASSET_ID.eq(ASSET.ID))
+		.orderBy(DEPRECIATION_ENTRY.PERIOD.desc())
+		.limit(1)).as("book_value");
 
 	private final DSLContext dsl;
 
@@ -160,7 +169,7 @@ class AssetRepository {
 	}
 
 	SelectOnConditionStep<Record> select() {
-		return dsl.select(ASSET.asterisk(), CATEGORY_NAME, LOCATION_NAME, DEPARTMENT_NAME, HOLDER_NAME).from(ASSET)
+		return dsl.select(ASSET.asterisk(), CATEGORY_NAME, LOCATION_NAME, DEPARTMENT_NAME, HOLDER_NAME, BOOK_VALUE).from(ASSET)
 			.join(CATEGORY).on(CATEGORY.ID.eq(ASSET.CATEGORY_ID))
 			.leftJoin(LOCATION).on(LOCATION.ID.eq(ASSET.LOCATION_ID))
 			.leftJoin(DEPARTMENT).on(DEPARTMENT.ID.eq(ASSET.DEPARTMENT_ID))
@@ -180,6 +189,10 @@ class AssetRepository {
 			.with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
 			.readValue(r.get(ASSET.CUSTOM_FIELDS).data());
 		var method = r.get(ASSET.DEPRECIATION_METHOD);
+		var bookValue = r.get(BOOK_VALUE);
+		if (bookValue == null && (method == null || method.equals(DepreciationMethod.NONE.name()))) {
+			bookValue = r.get(ASSET.PURCHASE_COST);
+		}
 		return new AssetView(r.get(ASSET.ID), r.get(ASSET.TAG), r.get(ASSET.NAME), AssetGroup.valueOf(r.get(ASSET.ASSET_GROUP)),
 				r.get(ASSET.CATEGORY_ID), r.get(CATEGORY_NAME), r.get(ASSET.BRAND), r.get(ASSET.MODEL), r.get(ASSET.SERIAL),
 				r.get(ASSET.HOSTNAME), AssetStatus.valueOf(r.get(ASSET.STATUS)), AssetCondition.valueOf(r.get(ASSET.CONDITION)),
@@ -187,7 +200,8 @@ class AssetRepository {
 				r.get(ASSET.HOLDER_EMPLOYEE_ID), r.get(HOLDER_NAME), r.get(ASSET.PURCHASE_COST),
 				Currency.valueOf(r.get(ASSET.PURCHASE_CURRENCY)), r.get(ASSET.PURCHASE_DATE),
 				r.get(ASSET.VENDOR), r.get(ASSET.PO_NUMBER), r.get(ASSET.WARRANTY_END),
-				method == null ? null : DepreciationMethod.valueOf(method), r.get(ASSET.USEFUL_LIFE_MONTHS), customFields,
+				method == null ? null : DepreciationMethod.valueOf(method), r.get(ASSET.USEFUL_LIFE_MONTHS), bookValue,
+				customFields,
 				List.of(), r.get(ASSET.VERSION), r.get(ASSET.CREATED_AT), r.get(ASSET.UPDATED_AT));
 	}
 

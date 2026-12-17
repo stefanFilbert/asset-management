@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { requireUser } from '@/auth/oidc'
+import { useGeneralSettings } from '@/features/settings/general'
 
 /**
  * Mobile shell for /m/*: one-handed use at 360 px, touch targets ≥ 44 px (FR-ESS-05, NFR-USA-03). Without a
@@ -21,6 +22,7 @@ const tabs = [
 
 function MobileShell() {
   const { t } = useTranslation()
+  useGeneralSettings() // the company's default language
   return (
     <div className="flex min-h-dvh flex-col bg-white text-slate-900">
       <main className="flex-1 pb-16">

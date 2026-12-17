@@ -105,13 +105,13 @@ public class AssetService {
 			throw new UncheckedIOException(e);
 		}
 		Csv.writeRow(out, List.of("Tag", "Name", "Group", "Category", "Status", "Condition", "Brand", "Model", "Serial",
-				"Hostname", "Location", "Department", "Holder", "Purchase date", "Purchase cost", "Currency", "Vendor", "PO number",
-				"Warranty end"));
+				"Hostname", "Location", "Department", "Holder", "Purchase date", "Purchase cost", "Currency", "Book value", "Vendor",
+				"PO number", "Warranty end"));
 		repository.forEach(where(filter), sortField(sort), EXPORT_LIMIT, raw -> {
 			var a = forReader(raw);
 			Csv.writeRow(out, Arrays.asList(a.tag(), a.name(), a.group(), a.categoryName(), a.status(), a.condition(), a.brand(),
 					a.model(), a.serial(), a.hostname(), a.locationName(), a.departmentName(), a.holderName(), a.purchaseDate(),
-					a.purchaseCost(), a.purchaseCurrency(), a.vendor(), a.poNumber(), a.warrantyEnd()));
+					a.purchaseCost(), a.purchaseCurrency(), a.bookValue(), a.vendor(), a.poNumber(), a.warrantyEnd()));
 		});
 	}
 
@@ -331,7 +331,7 @@ public class AssetService {
 		return new AssetView(v.id(), v.tag(), v.name(), v.group(), v.categoryId(), v.categoryName(), v.brand(), v.model(),
 				v.serial(), v.hostname(), v.status(), v.condition(), v.locationId(), v.locationName(), v.departmentId(),
 				v.departmentName(), v.holderId(), v.holderName(), null, v.purchaseCurrency(), v.purchaseDate(), v.vendor(), v.poNumber(),
-				v.warrantyEnd(), v.depreciationMethod(), v.usefulLifeMonths(), v.customFields(), v.secretFields(), v.version(),
+				v.warrantyEnd(), v.depreciationMethod(), v.usefulLifeMonths(), null, v.customFields(), v.secretFields(), v.version(),
 				v.createdAt(), v.updatedAt());
 	}
 
@@ -345,7 +345,7 @@ public class AssetService {
 		return new AssetView(a.id(), a.tag(), a.name(), a.group(), a.categoryId(), a.categoryName(), a.brand(), a.model(),
 				a.serial(), a.hostname(), a.status(), a.condition(), a.locationId(), a.locationName(), a.departmentId(),
 				a.departmentName(), a.holderId(), a.holderName(), a.purchaseCost(), a.purchaseCurrency(), a.purchaseDate(), a.vendor(), a.poNumber(),
-				a.warrantyEnd(), a.depreciationMethod(), a.usefulLifeMonths(), visible, secret.stream().toList(), a.version(),
+				a.warrantyEnd(), a.depreciationMethod(), a.usefulLifeMonths(), a.bookValue(), visible, secret.stream().toList(), a.version(),
 				a.createdAt(), a.updatedAt());
 	}
 

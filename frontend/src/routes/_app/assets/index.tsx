@@ -92,7 +92,7 @@ function AssetRegister() {
     action().catch(setFileError)
   }
   const [sortField, sortDir] = sort.split(',')
-  const columns = ['tag', 'name', 'category', 'status', 'location', 'holder', ...(showCost ? ['cost'] : []), 'warrantyEnd']
+  const columns = ['tag', 'name', 'category', 'status', 'location', 'holder', ...(showCost ? ['cost', 'bookValue'] : []), 'warrantyEnd']
 
   return (
     <section className="p-6">
@@ -199,6 +199,7 @@ function AssetRegister() {
                 <td className="px-3 py-2">{pathOf(locations, a.locationId) ?? a.locationName}</td>
                 <td className="px-3 py-2">{a.holderName}</td>
                 {showCost && <td className="px-3 py-2 text-right whitespace-nowrap">{a.purchaseCost != null && formatMoney(a.purchaseCost, a.purchaseCurrency)}</td>}
+                {showCost && <td className="px-3 py-2 text-right whitespace-nowrap">{a.bookValue != null && formatMoney(a.bookValue, a.purchaseCurrency)}</td>}
                 <td className="px-3 py-2 whitespace-nowrap">{a.warrantyEnd && formatDate(a.warrantyEnd)}</td>
               </tr>
             ))}

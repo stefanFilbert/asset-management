@@ -4,7 +4,8 @@
     "assets": "Asset register",
     "assignments": "Assignments",
     "audits": "Audits",
-    "settings": "Settings"
+    "settings": "Settings",
+    "depreciation": "Depreciation"
   },
   "topbar": {
     "search": "Search tag, name, serial, holder…",
@@ -41,7 +42,8 @@
     "mOpnameScan": "Opname scan",
     "mProfile": "Profile",
     "roles": "Roles & permissions",
-    "employees": "Employees"
+    "employees": "Employees",
+    "depreciation": "Depreciation"
   },
   "roles": {
     "admin": "Admin",
@@ -94,7 +96,8 @@
     "DEPRECIATION_VIEW": "View depreciation",
     "AUDIT_LOG_VIEW": "View audit log",
     "PERMISSION_MANAGE": "Manage roles & permissions",
-    "SETTINGS_MANAGE": "Manage settings"
+    "SETTINGS_MANAGE": "Manage settings",
+    "DEPRECIATION_MANAGE": "Calculate and close depreciation months"
   },
   "scopes": {
     "ALL": "All",
@@ -159,7 +162,7 @@
     "INVALID_SIGNATURE": "The signature could not be read. Clear it and draw again.",
     "TOO_MANY_REQUESTS": "Too many requests. Wait a minute and try again.",
     "INACTIVE_EMPLOYEE": "The employee must exist and be active.",
-    "INVALID_PERIOD": "The period cannot end before it starts.",
+    "INVALID_PERIOD": "Give the month as yyyy-MM.",
     "DUPLICATE_LOCATION": "A location is listed twice.",
     "OVERLAPPING_LOCATIONS": "A location cannot be listed together with a location that contains it.",
     "NOT_DRAFT": "Only a draft audit can be changed.",
@@ -168,7 +171,15 @@
     "NOT_IN_PROGRESS": "This audit is not in progress.",
     "NOT_A_MISMATCH": "This scan matched; there is nothing to resolve.",
     "ALREADY_RESOLVED": "This mismatch has already been resolved.",
-    "LOCATION_REQUIRED": "Choose where to move the asset."
+    "LOCATION_REQUIRED": "Choose where to move the asset.",
+    "INVALID_TAG_FORMAT": "The tag format is not valid: {{detail}}",
+    "INVALID_LOGO": "Upload a PNG or JPEG image.",
+    "LOGO_TOO_LARGE": "The logo may be at most 512 KB.",
+    "MONTH_NOT_ENDED": "This month has not ended yet.",
+    "PERIOD_CLOSED": "This month is closed and cannot change.",
+    "PREVIOUS_PERIOD_OPEN": "Close the open month first.",
+    "PERIOD_OUT_OF_ORDER": "Months are calculated in order: {{detail}}",
+    "COSTS_HIDDEN": "You may not see this asset's cost and book value."
   },
   "common": {
     "save": "Save",
@@ -313,7 +324,8 @@
       "POOR": "Poor",
       "BROKEN": "Broken"
     },
-    "bast": "BAST"
+    "bast": "BAST",
+    "bookValue": "Book value"
   },
   "assetForm": {
     "steps": {
@@ -392,7 +404,11 @@
     "noHistory": "No history yet.",
     "checkOut": "Check out",
     "checkIn": "Check in",
-    "assignments": "Assignments"
+    "assignments": "Assignments",
+    "notCalculated": "Not calculated yet",
+    "bookValueOn": "Book value on",
+    "allMonths": "Show all {{count}} months",
+    "fewerMonths": "Show the last 12 months"
   },
   "imports": {
     "intro": "Add many assets at once, or move existing spreadsheets in at go-live. Download the template for a category, fill it in, check the file, then import.",
@@ -713,5 +729,57 @@
     "rejected_one": "{{count}} scan was refused by the server:",
     "rejected_other": "{{count}} scans were refused by the server:",
     "dismiss": "Dismiss"
+  },
+  "generalSettings": {
+    "noAccess": "You do not have access to the general settings.",
+    "updatedAt": "Last changed {{at}}",
+    "companyName": "Company name",
+    "companyNameHelp": "Printed on asset labels, BAST and audit reports.",
+    "tagFormat": "Asset tag format",
+    "tagFormatHelp": "{PREFIX} is the category's tag prefix, {NNNNN} the number (3 to 8 N), {YYYY} or {YY} the year. Other characters: A–Z, 0–9, '-', '.', '_'.",
+    "example": "Example:",
+    "tagFormatNote": "Applies to new assets only. Existing tags and printed labels stay as they are.",
+    "defaultLanguage": "Default language",
+    "defaultLanguageHelp": "Used until a user picks a language on their own device.",
+    "saved": "Settings saved.",
+    "logo": "Logo",
+    "logoHelp": "PNG or JPEG, at most 512 KB. Shown in the app and at the top of BAST and audit reports.",
+    "logoAlt": "Company logo",
+    "noLogo": "No logo yet.",
+    "uploadLogo": "Upload logo",
+    "replaceLogo": "Replace logo",
+    "removeLogo": "Remove logo",
+    "removeLogoConfirm": "Remove the logo? New BAST documents and reports will show only the company name."
+  },
+  "depreciation": {
+    "title": "Depreciation",
+    "intro": "Each month is calculated after it ends, checked, then closed. A closed month never changes. Straight line and declining balance follow PMK 72/2023 and start in the month of purchase.",
+    "noPeriods": "No month has been calculated yet.",
+    "month": "Month",
+    "status": "Status",
+    "statusOpen": "Open",
+    "statusClosed": "Closed",
+    "assets": "Assets",
+    "amount": "Depreciation",
+    "bookValue": "Book value",
+    "calculated": "Calculated",
+    "closed": "Closed",
+    "monthlyJob": "monthly job",
+    "firstHelp": "Pick the first month to calculate, usually the month before go-live. Depreciation before it is caught up from each purchase date.",
+    "firstMonth": "First month",
+    "calculateMonth": "Calculate {{month}}",
+    "openHelp": "{{month}} is open. Check the figures, calculate again after correcting an asset, then close the month.",
+    "recalculate": "Calculate {{month}} again",
+    "close": "Close {{month}}",
+    "closeConfirm": "Close {{month}}? Its figures can never be changed afterwards.",
+    "upToDate": "Up to date: {{month}} is closed. The next month can be calculated after it ends; the monthly job does it on the 1st.",
+    "working": "Calculating…",
+    "entriesTitle": "Assets in {{month}}",
+    "search": "Tag or name",
+    "group": "Group",
+    "allGroups": "All groups",
+    "noEntries": "No assets depreciated in this month.",
+    "thisMonth": "This month",
+    "accumulated": "Accumulated"
   }
 }

@@ -29,8 +29,9 @@ public class CategoryApi {
 	}
 
 	/**
-	 * Reserves the next asset tag of the category (FR-ADD-02), for example {@code AST-LPT-00042}. Locks the category
-	 * row until the caller's transaction ends, so two saves never get the same number.
+	 * Reserves the next asset tag of the category (FR-ADD-02) in the tag format from the general settings, for
+	 * example {@code AST-LPT-00042}. Locks the category row until the caller's transaction ends, so two saves never
+	 * get the same number.
 	 */
 	public String nextTag(long categoryId) {
 		return service.nextTag(categoryId);

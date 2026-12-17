@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useNavigate } from '@tanstack/react-rout
 import { useTranslation } from 'react-i18next'
 import { requireUser, signOut } from '@/auth/oidc'
 import { type Permission, useCan, useMe } from '@/auth/permissions'
+import { useGeneralSettings, useLogo } from '@/features/settings/general'
 
 /** Desktop app shell: left navigation and top bar (SRS §7.1). */
 export const Route = createFileRoute('/_app')({
@@ -15,6 +16,7 @@ const nav: { to: string; key: string; anyOf: Permission[] }[] = [
   { to: '/assets', key: 'assets', anyOf: ['ASSET_VIEW'] },
   { to: '/assignments', key: 'assignments', anyOf: ['ASSET_CHECKOUT'] },
   { to: '/audits', key: 'audits', anyOf: ['OPNAME_MANAGE'] },
+  { to: '/depreciation', key: 'depreciation', anyOf: ['DEPRECIATION_VIEW'] },
   {
     to: '/settings',
     key: 'settings',
@@ -30,10 +32,15 @@ function DesktopShell() {
   const { data: me } = useMe()
   const can = useCan()
   const navigate = useNavigate()
+  const { data: settings } = useGeneralSettings()
+  const logo = useLogo(settings?.hasLogo, settings?.updatedAt)
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
       <aside className="w-60 shrink-0 bg-slate-900 p-4 text-slate-100">
-        <div className="mb-6 text-lg font-bold">AssetHub</div>
+        <div className="mb-6 flex items-center gap-2">
+          {logo && <img src={logo} alt="" className="h-8 max-w-16 rounded bg-white object-contain p-0.5" />}
+          <span className="text-lg font-bold">{settings?.companyName ?? 'AssetHub'}</span>
+        </div>
         <nav className="flex flex-col gap-1">
           {nav
             .filter((item) => item.anyOf.length === 0 || item.anyOf.some(can))

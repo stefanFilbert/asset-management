@@ -5,6 +5,7 @@ import java.util.List;
 import com.assethub.asset.AssetApi;
 import com.assethub.label.internal.LabelPdf;
 import com.assethub.label.internal.QrCodes;
+import com.assethub.settings.SettingsApi;
 import com.assethub.shared.web.Problems;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,13 +33,12 @@ class LabelController {
 
 	private final String publicUrl;
 
-	private final String companyLine;
+	private final SettingsApi settings;
 
-	LabelController(AssetApi assets, @Value("${assethub.public-url}") String publicUrl,
-			@Value("${assethub.label.company-line}") String companyLine) {
+	LabelController(AssetApi assets, @Value("${assethub.public-url}") String publicUrl, SettingsApi settings) {
 		this.assets = assets;
 		this.publicUrl = publicUrl.replaceAll("/+$", "");
-		this.companyLine = companyLine;
+		this.settings = settings;
 	}
 
 	/** One PDF with a 50 × 25 mm page per asset, in the order given. 404 lists tags that are unknown or out of scope. */
@@ -51,7 +51,8 @@ class LabelController {
 			var missing = tags.stream().filter(t -> found.stream().noneMatch(a -> a.tag().equals(t))).toList();
 			throw Problems.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "Assets not found: " + String.join(", ", missing));
 		}
-		return LabelPdf.render(found.stream().map(a -> new LabelPdf.Label(url(a.tag()), a.tag(), a.name())).toList(), companyLine);
+		return LabelPdf.render(found.stream().map(a -> new LabelPdf.Label(url(a.tag()), a.tag(), a.name())).toList(),
+				settings.general().companyName());
 	}
 
 	/** The asset's QR code as SVG, for the detail page (FR-AST-06). */
