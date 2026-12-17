@@ -4,6 +4,7 @@ import { getGetHandoverPdfUrl } from './generated/handovers/handovers'
 import { getDownloadImportTemplateUrl } from './generated/imports/imports'
 import { getPrintLabelsUrl } from './generated/labels/labels'
 import type { ExportAssetsParams } from './generated/openAPIDefinition.schemas'
+import { getGetOpnameReportUrl, getGetScanPhotoUrl } from './generated/opnames/opnames'
 import { getGetMyHandoverPdfUrl, getGetSigningPdfUrl } from './generated/signing/signing'
 
 /** Label PDF for a roll printer, one 50 × 25 mm page per asset (FR-QR-02). */
@@ -39,4 +40,14 @@ export async function downloadSigningPdf(token: string, number: string) {
 /** A BAST the signed-in employee receives, opened in the app instead of through the link (FR-ESS-02). */
 export async function downloadMyBast(id: number, number: string) {
   saveBlob(await apiBlob(getGetMyHandoverPdfUrl(id)), `${number.replaceAll('/', '-')}.pdf`)
+}
+
+/** The closing report of an audit (FR-AUD-09). */
+export async function downloadOpnameReport(id: number, name: string) {
+  saveBlob(await apiBlob(getGetOpnameReportUrl(id)), `opname-${name.replace(/[^\w-]+/g, '-')}.pdf`)
+}
+
+/** A photo taken with a mismatch, as an object URL; revoke it when done. */
+export async function scanPhotoUrl(id: number, scanId: number) {
+  return URL.createObjectURL(await apiBlob(getGetScanPhotoUrl(id, scanId)))
 }
