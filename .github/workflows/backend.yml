@@ -20,5 +20,5 @@ jobs:
           java-version: "21"
           cache: maven
       # jOOQ codegen and integration tests start PostgreSQL with Testcontainers (Docker is on the runner).
-      # Includes ModularityTests (module boundaries) and, later, RbacMatrixTest.
+      # Includes ModularityTests (module boundaries) and RbacMatrixTest (every endpoint against every role).
       - run: ./mvnw -B verify
