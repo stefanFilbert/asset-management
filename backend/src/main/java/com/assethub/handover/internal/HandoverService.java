@@ -27,6 +27,7 @@ import com.assethub.category.AssetGroup;
 import com.assethub.handover.Bast;
 import com.assethub.notification.NotificationApi;
 import com.assethub.organisation.OrganisationApi;
+import com.assethub.settings.SettingsApi;
 import com.assethub.shared.time.AppTime;
 import com.assethub.shared.web.Problems;
 import org.springframework.beans.factory.annotation.Value;
@@ -63,11 +64,15 @@ public class HandoverService {
 
 	private final AuditLog auditLog;
 
+	private final SettingsApi settings;
+
 	private final String publicUrl;
 
 	HandoverService(HandoverRepository repository, AccessApi access, OrganisationApi organisation,
-			NotificationApi notifications, AuditLog auditLog, @Value("${assethub.public-url}") String publicUrl) {
+			NotificationApi notifications, AuditLog auditLog, SettingsApi settings,
+			@Value("${assethub.public-url}") String publicUrl) {
 		this.repository = repository;
+		this.settings = settings;
 		this.access = access;
 		this.organisation = organisation;
 		this.notifications = notifications;
@@ -95,7 +100,7 @@ public class HandoverService {
 		var now = now();
 		var direction = checkOut ? "OUT" : "IN";
 		var signature = new BastPdf.Signature(null, null, name(user.name(), user.username()), user.email(), now, null);
-		var pdf = BastPdf.render(number, direction, now, bast, signature);
+		var pdf = BastPdf.render(settings.letterhead(), number, direction, now, bast, signature);
 		long id = repository.insertSigned(number, direction, bast, now, pdf, sha256(pdf), evidence(signature, "RECORDED", null), user.username());
 		auditLog.record(AuditAction.CREATE, "handover_document", String.valueOf(id), null, Map.of("number", number, "asset", bast.assetTag()));
 		return id;
@@ -171,7 +176,8 @@ public class HandoverService {
 		var user = access.currentUser();
 		var now = now();
 		var signature = new BastPdf.Signature(image, image == null ? typed : null, name(user.name(), user.username()), user.email(), now, ip);
-		var pdf = BastPdf.render(doc.number(), doc.direction(), doc.createdAt(), doc.content(), signature);
+		var pdf = BastPdf.render(settings.letterhead(), doc.number(), doc.direction(), doc.createdAt(), doc.content(),
+				signature);
 		var evidence = evidence(signature, image == null ? "TYPED" : "DRAWN", userAgent);
 		evidence.put("subject", user.subject());
 		evidence.put("channel", byLink ? "LINK" : "APP");
@@ -195,7 +201,8 @@ public class HandoverService {
 	}
 
 	private Pdf pdf(HandoverRepository.Doc doc) {
-		var bytes = doc.pdf() != null ? doc.pdf() : BastPdf.render(doc.number(), doc.direction(), doc.createdAt(), doc.content(), null);
+		var bytes = doc.pdf() != null ? doc.pdf() : BastPdf.render(settings.letterhead(), doc.number(),
+				doc.direction(), doc.createdAt(), doc.content(), null);
 		return new Pdf(doc.number().replace('/', '-') + ".pdf", bytes);
 	}
 

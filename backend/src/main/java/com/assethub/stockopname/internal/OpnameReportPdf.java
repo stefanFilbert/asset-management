@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import com.assethub.category.AssetGroup;
+import com.assethub.shared.pdf.Letterhead;
 import com.assethub.shared.pdf.PdfText;
 import com.assethub.shared.time.AppTime;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -57,11 +58,11 @@ final class OpnameReportPdf {
 	private OpnameReportPdf() {
 	}
 
-	static byte[] render(OpnameView o, OffsetDateTime closedAt, String closedBy, BigDecimal accuracy,
+	static byte[] render(Letterhead letterhead, OpnameView o, OffsetDateTime closedAt, String closedBy, BigDecimal accuracy,
 			List<OpnameRepository.ReportRow> rows) {
 		var pdf = new OpnameReportPdf();
 		try (pdf.doc; var bytes = new ByteArrayOutputStream()) {
-			pdf.write(o, closedAt, closedBy, accuracy, rows);
+			pdf.write(letterhead, o, closedAt, closedBy, accuracy, rows);
 			pdf.cs.close();
 			pdf.doc.save(bytes);
 			return bytes.toByteArray();
@@ -71,9 +72,10 @@ final class OpnameReportPdf {
 		}
 	}
 
-	private void write(OpnameView o, OffsetDateTime closedAt, String closedBy, BigDecimal accuracy,
+	private void write(Letterhead letterhead, OpnameView o, OffsetDateTime closedAt, String closedBy, BigDecimal accuracy,
 			List<OpnameRepository.ReportRow> rows) throws IOException {
 		newPage();
+		y = letterhead.draw(doc, cs, MARGIN, y, width);
 		PdfText.text(cs, BOLD, 14, MARGIN, y, "LAPORAN STOCK OPNAME");
 		y -= 16;
 		PdfText.text(cs, ITALIC, 10, MARGIN, y, "Stock opname report");

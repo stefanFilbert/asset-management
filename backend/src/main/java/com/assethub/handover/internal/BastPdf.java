@@ -13,6 +13,7 @@ import java.util.Locale;
 import javax.imageio.ImageIO;
 
 import com.assethub.handover.Bast;
+import com.assethub.shared.pdf.Letterhead;
 import com.assethub.shared.pdf.PdfText;
 import com.assethub.shared.time.AppTime;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -39,7 +40,7 @@ final class BastPdf {
 	private BastPdf() {
 	}
 
-	static byte[] render(String number, String direction, OffsetDateTime createdAt, Bast b, Signature signature) {
+	static byte[] render(Letterhead letterhead, String number, String direction, OffsetDateTime createdAt, Bast b, Signature signature) {
 		var bold = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
 		var regular = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
 		var italic = new PDType1Font(Standard14Fonts.FontName.HELVETICA_OBLIQUE);
@@ -49,7 +50,7 @@ final class BastPdf {
 			doc.addPage(page);
 			float width = PDRectangle.A4.getWidth() - 2 * MARGIN;
 			try (var cs = new PDPageContentStream(doc, page)) {
-				float y = PDRectangle.A4.getHeight() - MARGIN - 14;
+				float y = letterhead.draw(doc, cs, MARGIN, PDRectangle.A4.getHeight() - MARGIN - 14, width);
 				PdfText.text(cs, bold, 14, MARGIN, y, out ? "BERITA ACARA SERAH TERIMA ASET" : "BERITA ACARA PENGEMBALIAN ASET");
 				y -= 16;
 				PdfText.text(cs, italic, 10, MARGIN, y, out ? "Asset handover record" : "Asset return record");
