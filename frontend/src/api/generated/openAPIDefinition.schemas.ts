@@ -83,6 +83,87 @@ export interface Grant {
   scope?: GrantScope;
 }
 
+export interface LocationRequest {
+  locationId: number;
+  /**
+     * @minItems 0
+     * @maxItems 50
+     */
+  auditorIds?: number[];
+}
+
+export type OpnameRequestGroup = typeof OpnameRequestGroup[keyof typeof OpnameRequestGroup];
+
+
+export const OpnameRequestGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export interface OpnameRequest {
+  /**
+     * @minLength 0
+     * @maxLength 160
+     */
+  name: string;
+  periodStart: string;
+  periodEnd: string;
+  group?: OpnameRequestGroup;
+  /**
+     * @minItems 0
+     * @maxItems 200
+     */
+  locations: LocationRequest[];
+}
+
+export interface Auditor {
+  id?: number;
+  name?: string;
+}
+
+export interface LocationProgress {
+  locationId?: number;
+  locationName?: string;
+  auditors?: Auditor[];
+  expected?: number;
+  verified?: number;
+  found?: number;
+  mismatches?: number;
+}
+
+export type OpnameViewGroup = typeof OpnameViewGroup[keyof typeof OpnameViewGroup];
+
+
+export const OpnameViewGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export type OpnameViewStatus = typeof OpnameViewStatus[keyof typeof OpnameViewStatus];
+
+
+export const OpnameViewStatus = {
+  DRAFT: 'DRAFT',
+  IN_PROGRESS: 'IN_PROGRESS',
+  CLOSED: 'CLOSED',
+} as const;
+
+export interface OpnameView {
+  id?: number;
+  name?: string;
+  periodStart?: string;
+  periodEnd?: string;
+  group?: OpnameViewGroup;
+  status?: OpnameViewStatus;
+  createdAt?: string;
+  createdBy?: string;
+  startedAt?: string;
+  closedAt?: string;
+  closedBy?: string;
+  accuracy?: number;
+  locations?: LocationProgress[];
+}
+
 export interface UpdateLocation {
   /**
      * @minLength 0
@@ -581,6 +662,82 @@ export interface SigningView {
   sha256?: string;
 }
 
+export type ScanRequestResult = typeof ScanRequestResult[keyof typeof ScanRequestResult];
+
+
+export const ScanRequestResult = {
+  FOUND: 'FOUND',
+  MISSING: 'MISSING',
+  WRONG_LOCATION: 'WRONG_LOCATION',
+  DAMAGED: 'DAMAGED',
+  NOT_REGISTERED: 'NOT_REGISTERED',
+  SERIAL_DIFFERS: 'SERIAL_DIFFERS',
+} as const;
+
+export interface ScanRequest {
+  clientUuid: string;
+  locationId: number;
+  /**
+     * @minLength 0
+     * @maxLength 64
+     */
+  tag: string;
+  result: ScanRequestResult;
+  /**
+     * @minLength 0
+     * @maxLength 1000
+     */
+  note?: string;
+  /**
+     * @minLength 0
+     * @maxLength 1400000
+     */
+  photo?: string;
+  /** @pattern image/(jpeg|png|webp) */
+  photoType?: string;
+  scannedAt: string;
+}
+
+export interface ScanBatch {
+  /**
+     * @minItems 1
+     * @maxItems 50
+     */
+  scans: ScanRequest[];
+}
+
+export interface Rejected {
+  clientUuid?: string;
+  code?: string;
+  message?: string;
+}
+
+export interface Receipt {
+  accepted?: string[];
+  rejected?: Rejected[];
+}
+
+export type ResolveRequestResolution = typeof ResolveRequestResolution[keyof typeof ResolveRequestResolution];
+
+
+export const ResolveRequestResolution = {
+  CONTACT_HOLDER: 'CONTACT_HOLDER',
+  UPDATE_LOCATION: 'UPDATE_LOCATION',
+  OPEN_WORK_ORDER: 'OPEN_WORK_ORDER',
+  REGISTER_ASSET: 'REGISTER_ASSET',
+  REVIEW: 'REVIEW',
+} as const;
+
+export interface ResolveRequest {
+  resolution: ResolveRequestResolution;
+  locationId?: number;
+  /**
+     * @minLength 0
+     * @maxLength 1000
+     */
+  note?: string;
+}
+
 export type CreateLocationKind = typeof CreateLocationKind[keyof typeof CreateLocationKind];
 
 
@@ -870,6 +1027,114 @@ export interface PermissionMatrix {
   grants?: Grant[];
 }
 
+export type OpnameSummaryGroup = typeof OpnameSummaryGroup[keyof typeof OpnameSummaryGroup];
+
+
+export const OpnameSummaryGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export type OpnameSummaryStatus = typeof OpnameSummaryStatus[keyof typeof OpnameSummaryStatus];
+
+
+export const OpnameSummaryStatus = {
+  DRAFT: 'DRAFT',
+  IN_PROGRESS: 'IN_PROGRESS',
+  CLOSED: 'CLOSED',
+} as const;
+
+export interface OpnameSummary {
+  id?: number;
+  name?: string;
+  periodStart?: string;
+  periodEnd?: string;
+  group?: OpnameSummaryGroup;
+  status?: OpnameSummaryStatus;
+  locationCount?: number;
+  createdAt?: string;
+  closedAt?: string;
+  accuracy?: number;
+}
+
+export interface PageResponseOpnameSummary {
+  items?: OpnameSummary[];
+  page?: number;
+  size?: number;
+  total?: number;
+}
+
+export type MismatchViewResult = typeof MismatchViewResult[keyof typeof MismatchViewResult];
+
+
+export const MismatchViewResult = {
+  FOUND: 'FOUND',
+  MISSING: 'MISSING',
+  WRONG_LOCATION: 'WRONG_LOCATION',
+  DAMAGED: 'DAMAGED',
+  NOT_REGISTERED: 'NOT_REGISTERED',
+  SERIAL_DIFFERS: 'SERIAL_DIFFERS',
+} as const;
+
+export type MismatchViewResolution = typeof MismatchViewResolution[keyof typeof MismatchViewResolution];
+
+
+export const MismatchViewResolution = {
+  CONTACT_HOLDER: 'CONTACT_HOLDER',
+  UPDATE_LOCATION: 'UPDATE_LOCATION',
+  OPEN_WORK_ORDER: 'OPEN_WORK_ORDER',
+  REGISTER_ASSET: 'REGISTER_ASSET',
+  REVIEW: 'REVIEW',
+} as const;
+
+export interface MismatchView {
+  scanId?: number;
+  locationId?: number;
+  locationName?: string;
+  tag?: string;
+  assetName?: string;
+  result?: MismatchViewResult;
+  note?: string;
+  hasPhoto?: boolean;
+  scannedAt?: string;
+  scannedBy?: string;
+  expectedLocationName?: string;
+  holderName?: string;
+  resolution?: MismatchViewResolution;
+  resolutionNote?: string;
+  resolvedAt?: string;
+  resolvedBy?: string;
+}
+
+export interface PageResponseMismatchView {
+  items?: MismatchView[];
+  page?: number;
+  size?: number;
+  total?: number;
+}
+
+export type ExpectedAssetViewLastResult = typeof ExpectedAssetViewLastResult[keyof typeof ExpectedAssetViewLastResult];
+
+
+export const ExpectedAssetViewLastResult = {
+  FOUND: 'FOUND',
+  MISSING: 'MISSING',
+  WRONG_LOCATION: 'WRONG_LOCATION',
+  DAMAGED: 'DAMAGED',
+  NOT_REGISTERED: 'NOT_REGISTERED',
+  SERIAL_DIFFERS: 'SERIAL_DIFFERS',
+} as const;
+
+export interface ExpectedAssetView {
+  tag?: string;
+  name?: string;
+  serial?: string;
+  locationId?: number;
+  locationName?: string;
+  holderName?: string;
+  lastResult?: ExpectedAssetViewLastResult;
+}
+
 export type MeResponsePermissionsItem = typeof MeResponsePermissionsItem[keyof typeof MeResponsePermissionsItem];
 
 
@@ -890,6 +1155,23 @@ export interface MeResponse {
   email?: string;
   roles?: string[];
   permissions?: MeResponsePermissions;
+}
+
+export type MyOpnameViewGroup = typeof MyOpnameViewGroup[keyof typeof MyOpnameViewGroup];
+
+
+export const MyOpnameViewGroup = {
+  IT: 'IT',
+  COMPANY: 'COMPANY',
+} as const;
+
+export interface MyOpnameView {
+  id?: number;
+  name?: string;
+  periodStart?: string;
+  periodEnd?: string;
+  group?: MyOpnameViewGroup;
+  locations?: LocationProgress[];
 }
 
 export interface MyAssetView {
@@ -979,6 +1261,27 @@ export interface AssetCounts {
   it?: number;
   company?: number;
 }
+
+export type ListOpnamesParams = {
+  status?: ListOpnamesStatus;
+  q?: string;
+  /** @minimum 0 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: number;
+};
+
+export type ListOpnamesStatus = typeof ListOpnamesStatus[keyof typeof ListOpnamesStatus];
+
+
+export const ListOpnamesStatus = {
+  DRAFT: 'DRAFT',
+  IN_PROGRESS: 'IN_PROGRESS',
+  CLOSED: 'CLOSED',
+} as const;
 
 export type ListLocationsParams = {
   includeInactive?: boolean;
@@ -1092,6 +1395,18 @@ export const ListAssetsStatusItem = {
   RETIRED: 'RETIRED',
   DISPOSED: 'DISPOSED',
 } as const;
+
+export type ListMismatchesParams = {
+  locationId?: number;
+  openOnly?: boolean;
+  /** @minimum 0 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: number;
+};
 
 export type DownloadImportTemplateParams = {
   categoryId: number;
