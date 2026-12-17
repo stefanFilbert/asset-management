@@ -1,14 +1,18 @@
 package com.assethub.stockopname.web;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 
 import com.assethub.category.AssetGroup;
 import com.assethub.shared.web.PageResponse;
+import com.assethub.stockopname.internal.MismatchService;
+import com.assethub.stockopname.internal.MismatchView;
 import com.assethub.stockopname.internal.OpnameService;
 import com.assethub.stockopname.internal.OpnameStatus;
 import com.assethub.stockopname.internal.OpnameSummary;
 import com.assethub.stockopname.internal.OpnameView;
+import com.assethub.stockopname.internal.Resolution;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -16,7 +20,10 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +36,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Setting up and following stock opnames (FR-AUD-01, 02, 07). */
+/** Setting up and following stock opnames, and resolving what the auditors found (FR-AUD-01, 02, 07, 08). */
 @Tag(name = "opnames")
 @RestController
 @RequestMapping("/api/v1/opnames")
@@ -37,8 +44,11 @@ class OpnameController {
 
 	private final OpnameService service;
 
-	OpnameController(OpnameService service) {
+	private final MismatchService mismatches;
+
+	OpnameController(OpnameService service, MismatchService mismatches) {
 		this.service = service;
+		this.mismatches = mismatches;
 	}
 
 	/** {@code group} null: both groups. */
@@ -87,6 +97,34 @@ class OpnameController {
 	@PreAuthorize("@access.can('OPNAME_MANAGE')")
 	void deleteOpname(@PathVariable long id) {
 		service.delete(id);
+	}
+
+	@GetMapping("/{id}/mismatches")
+	@PreAuthorize("@access.can('OPNAME_MANAGE')")
+	PageResponse<MismatchView> listMismatches(@PathVariable long id, @RequestParam(required = false) Long locationId,
+			@RequestParam(defaultValue = "false") boolean openOnly, @RequestParam(defaultValue = "0") @Min(0) int page,
+			@RequestParam(defaultValue = "25") @Min(1) @Max(100) int size) {
+		return mismatches.search(id, locationId, openOnly, page, size);
+	}
+
+	/** {@code locationId}: where UPDATE_LOCATION moves the asset. */
+	record ResolveRequest(@NotNull Resolution resolution, Long locationId, @Size(max = 1000) String note) {
+	}
+
+	@PostMapping("/{id}/scans/{scanId}/resolve")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@PreAuthorize("@access.can('OPNAME_MANAGE')")
+	void resolveMismatch(@PathVariable long id, @PathVariable long scanId, @RequestBody @Valid ResolveRequest body) {
+		mismatches.resolve(id, scanId, body.resolution(), body.locationId(), body.note());
+	}
+
+	@GetMapping("/{id}/scans/{scanId}/photo")
+	@PreAuthorize("@access.can('OPNAME_MANAGE')")
+	ResponseEntity<byte[]> getScanPhoto(@PathVariable long id, @PathVariable long scanId) {
+		var photo = mismatches.photo(id, scanId);
+		return ResponseEntity.ok().contentType(MediaType.parseMediaType(photo.type()))
+			.cacheControl(CacheControl.maxAge(Duration.ofDays(1)).cachePrivate())
+			.body(photo.bytes());
 	}
 
 	/** Takes the expected-asset snapshot; auditors can scan from now on. */

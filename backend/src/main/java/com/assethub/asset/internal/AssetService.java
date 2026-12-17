@@ -252,6 +252,14 @@ public class AssetService {
 		return move(before, target, null, locationId, condition, AuditAction.CHECK_IN);
 	}
 
+	/** Moves an asset to another location, keeping its status and holder (stock opname, FR-AUD-08). */
+	@Transactional
+	public AssetView relocate(String tag, long locationId) {
+		var before = find(tag);
+		requireEdit(before.group());
+		return move(before, before.status(), before.holderId(), locationId, before.condition(), AuditAction.UPDATE);
+	}
+
 	/** {@code locationId} null keeps the asset where it is. */
 	private AssetView move(AssetView before, AssetStatus target, Long holderId, Long locationId, AssetCondition condition,
 			AuditAction action) {

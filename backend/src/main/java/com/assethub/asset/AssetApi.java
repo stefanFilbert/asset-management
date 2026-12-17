@@ -39,6 +39,12 @@ public class AssetApi {
 		return service.checkOut(tag, holderId, locationId, condition);
 	}
 
+	/** Moves the asset to an active location, keeping status and holder. Needs the edit scope (403 OUT_OF_SCOPE). */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public AssetView relocate(String tag, long locationId) {
+		return service.relocate(tag, locationId);
+	}
+
 	/** In use → available or maintenance, held by nobody (FR-CHK-06). A null location keeps the current one. */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public AssetView checkIn(String tag, AssetStatus target, Long locationId, AssetCondition condition) {

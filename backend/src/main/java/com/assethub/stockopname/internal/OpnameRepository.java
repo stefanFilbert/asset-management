@@ -27,6 +27,7 @@ import com.assethub.category.AssetGroup;
 import com.assethub.shared.web.PageResponse;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.Record2;
 import org.jooq.impl.DSL;
@@ -215,6 +216,64 @@ class OpnameRepository {
 	boolean isExpectedAt(long id, long assetId, long scopeLocationId) {
 		return dsl.fetchExists(OPNAME_EXPECTED, OPNAME_EXPECTED.OPNAME_ID.eq(id).and(OPNAME_EXPECTED.ASSET_ID.eq(assetId))
 			.and(OPNAME_EXPECTED.SCOPE_LOCATION_ID.eq(scopeLocationId)));
+	}
+
+	/** Latest scans that are not FOUND (FR-AUD-08), newest first. */
+	PageResponse<MismatchView> mismatches(long id, Long scopeLocationId, boolean openOnly, Map<Long, String> paths, int page,
+			int size) {
+		var where = """
+				FROM latest s
+				LEFT JOIN asset a ON a.id = s.asset_id
+				LEFT JOIN opname_expected e ON e.opname_id = s.opname_id AND e.asset_id = s.asset_id
+				WHERE s.result <> 'FOUND' AND ({1}::bigint IS NULL OR s.scope_location_id = {1})
+				  AND (NOT {2} OR s.resolved_at IS NULL)
+				""";
+		var params = new QueryPart[] { DSL.val(id), DSL.val(scopeLocationId, Long.class), DSL.val(openOnly) };
+		long total = dsl.resultQuery(LATEST + "SELECT count(*) " + where, params).fetchSingle(0, Long.class);
+		var items = dsl.resultQuery(LATEST + """
+				SELECT s.id, s.scope_location_id, s.tag, coalesce(a.name, e.name), s.result, s.note, s.photo IS NOT NULL,
+				       s.scanned_at, s.scanned_by, e.location_id, e.holder_name, s.resolution, s.resolution_note,
+				       s.resolved_at, s.resolved_by
+				""" + where + " ORDER BY s.scanned_at DESC, s.id DESC LIMIT " + size + " OFFSET " + ((long) page * size), params)
+			.fetch(r -> {
+				long location = r.get(1, Long.class);
+				Long expectedAt = r.get(9, Long.class);
+				var resolution = r.get(11, String.class);
+				return new MismatchView(r.get(0, Long.class), location, paths.get(location), r.get(2, String.class),
+						r.get(3, String.class), ScanResult.valueOf(r.get(4, String.class)), r.get(5, String.class),
+						Boolean.TRUE.equals(r.get(6, Boolean.class)), r.get(7, OffsetDateTime.class), r.get(8, String.class),
+						expectedAt == null ? null : paths.get(expectedAt), r.get(10, String.class),
+						resolution == null ? null : Resolution.valueOf(resolution), r.get(12, String.class),
+						r.get(13, OffsetDateTime.class), r.get(14, String.class));
+			});
+		return new PageResponse<>(items, page, size, total);
+	}
+
+	record ScanRow(long id, long opnameId, Long assetId, String tag, ScanResult result, OffsetDateTime resolvedAt) {
+	}
+
+	Optional<ScanRow> scan(long opnameId, long scanId) {
+		return dsl.select(OPNAME_SCAN.ID, OPNAME_SCAN.OPNAME_ID, OPNAME_SCAN.ASSET_ID, OPNAME_SCAN.TAG, OPNAME_SCAN.RESULT,
+				OPNAME_SCAN.RESOLVED_AT)
+			.from(OPNAME_SCAN).where(OPNAME_SCAN.ID.eq(scanId).and(OPNAME_SCAN.OPNAME_ID.eq(opnameId)))
+			.fetchOptional(r -> new ScanRow(r.value1(), r.value2(), r.value3(), r.value4(), ScanResult.valueOf(r.value5()), r.value6()));
+	}
+
+	/** False when it was resolved meanwhile. */
+	boolean resolve(long scanId, Resolution resolution, String note, String actor) {
+		return dsl.update(OPNAME_SCAN)
+			.set(OPNAME_SCAN.RESOLUTION, resolution.name())
+			.set(OPNAME_SCAN.RESOLUTION_NOTE, note)
+			.set(OPNAME_SCAN.RESOLVED_AT, OffsetDateTime.now())
+			.set(OPNAME_SCAN.RESOLVED_BY, actor)
+			.where(OPNAME_SCAN.ID.eq(scanId).and(OPNAME_SCAN.RESOLVED_AT.isNull()))
+			.execute() == 1;
+	}
+
+	Optional<ScanPhoto> photo(long opnameId, long scanId) {
+		return dsl.select(OPNAME_SCAN.PHOTO, OPNAME_SCAN.PHOTO_TYPE).from(OPNAME_SCAN)
+			.where(OPNAME_SCAN.ID.eq(scanId).and(OPNAME_SCAN.OPNAME_ID.eq(opnameId)).and(OPNAME_SCAN.PHOTO.isNotNull()))
+			.fetchOptional(r -> new ScanPhoto(r.value1(), r.value2()));
 	}
 
 	/** Progress per opname location (FR-AUD-07). */

@@ -183,6 +183,55 @@ class OpnameControllerTest {
 			.andExpect(status().isBadRequest());
 	}
 
+	@Test
+	void mismatchesAreListedAndResolved() throws Exception {
+		var email = "resolver-" + SEQ.incrementAndGet() + "@example.com";
+		long me = employee(email);
+		long room = location(null, "SITE");
+		var damaged = asset("IT", room);
+		var stray = asset("IT", location(null, "SITE"));
+		long id = started(me, room);
+		mvc.perform(post("/api/v1/opnames/" + id + "/scans").with(auditor(email)).contentType(MediaType.APPLICATION_JSON).content("""
+				{"scans":[
+				 {"clientUuid":"%s","locationId":%d,"tag":"%s","result":"DAMAGED","photo":"iVBORw0KGgo=","photoType":"image/png","scannedAt":"2026-12-10T09:00:00+07:00"},
+				 {"clientUuid":"%s","locationId":%d,"tag":"%s","result":"FOUND","scannedAt":"2026-12-10T09:01:00+07:00"}
+				]}""".formatted(UUID.randomUUID(), room, damaged, UUID.randomUUID(), room, stray)))
+			.andExpect(jsonPath("$.accepted.length()").value(2));
+
+		var list = mvc.perform(get("/api/v1/opnames/%d/mismatches".formatted(id)).with(user("it-asset-manager")))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.total").value(2))
+			.andExpect(jsonPath("$.items[0].tag").value(stray))
+			.andExpect(jsonPath("$.items[0].result").value("WRONG_LOCATION"))
+			.andExpect(jsonPath("$.items[0].expectedLocationName").doesNotExist())
+			.andExpect(jsonPath("$.items[1].hasPhoto").value(true))
+			.andReturn().getResponse().getContentAsString();
+		long strayScan = ((Number) JsonPath.read(list, "$.items[0].scanId")).longValue();
+		long damagedScan = ((Number) JsonPath.read(list, "$.items[1].scanId")).longValue();
+		mvc.perform(get("/api/v1/opnames/%d/scans/%d/photo".formatted(id, damagedScan)).with(user("it-asset-manager")))
+			.andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().contentType("image/png"));
+
+		resolve(id, strayScan, "{\"resolution\":\"UPDATE_LOCATION\"}").andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("LOCATION_REQUIRED"));
+		resolve(id, strayScan, "{\"resolution\":\"UPDATE_LOCATION\",\"locationId\":%d}".formatted(room)).andExpect(status().isNoContent());
+		mvc.perform(get("/api/v1/assets/" + stray).with(user("it-asset-manager"))).andExpect(jsonPath("$.locationId").value(room));
+		resolve(id, strayScan, "{\"resolution\":\"REVIEW\"}").andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("ALREADY_RESOLVED"));
+		resolve(id, damagedScan, "{\"resolution\":\"OPEN_WORK_ORDER\",\"note\":\"WO later\"}").andExpect(status().isNoContent());
+
+		mvc.perform(get("/api/v1/opnames/%d/mismatches".formatted(id)).param("openOnly", "true").with(user("it-asset-manager")))
+			.andExpect(jsonPath("$.total").value(0));
+		mvc.perform(get("/api/v1/opnames/%d/mismatches".formatted(id)).param("locationId", String.valueOf(room)).with(user("it-asset-manager")))
+			.andExpect(jsonPath("$.items[1].resolution").value("OPEN_WORK_ORDER"))
+			.andExpect(jsonPath("$.items[1].resolutionNote").value("WO later"));
+		mvc.perform(get("/api/v1/opnames/" + id).with(user("it-asset-manager"))).andExpect(jsonPath("$.locations[0].mismatches").value(0));
+		mvc.perform(get("/api/v1/opnames/%d/mismatches".formatted(id)).with(user("ga-asset-manager"))).andExpect(status().isNotFound());
+	}
+
+	private ResultActions resolve(long id, long scanId, String body) throws Exception {
+		return save(post("/api/v1/opnames/%d/scans/%d/resolve".formatted(id, scanId)), "it-asset-manager", body);
+	}
+
 	private String asset(String group, long locationId) throws Exception {
 		int n = SEQ.incrementAndGet();
 		long category = id(mvc.perform(post("/api/v1/categories").with(user("admin")).contentType(MediaType.APPLICATION_JSON)
