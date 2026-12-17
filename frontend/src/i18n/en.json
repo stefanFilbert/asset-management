@@ -158,7 +158,10 @@
     "SIGNATURE_REQUIRED": "Draw your signature or type your name.",
     "INVALID_SIGNATURE": "The signature could not be read. Clear it and draw again.",
     "TOO_MANY_REQUESTS": "Too many requests. Wait a minute and try again.",
-    "INACTIVE_EMPLOYEE": "The employee must exist and be active."
+    "INACTIVE_EMPLOYEE": "The employee must exist and be active.",
+    "INVALID_PERIOD": "The period cannot end before it starts.",
+    "DUPLICATE_LOCATION": "A location is listed twice.",
+    "OVERLAPPING_LOCATIONS": "A location cannot be listed together with a location that contains it."
   },
   "common": {
     "save": "Save",
@@ -562,5 +565,43 @@
     "signed": "Signed on {{at}}. Thank you.",
     "void": "This BAST is no longer valid: the asset was returned before it was signed.",
     "expired": "This link has expired. Ask the asset team for a new one."
+  },
+  "audits": {
+    "new": "New audit",
+    "saveDraft": "Save draft",
+    "search": "Search by name",
+    "empty": "No audits yet.",
+    "name": "Name",
+    "period": "Period",
+    "periodStart": "From",
+    "periodEnd": "To",
+    "group": "Assets",
+    "groups": {
+      "IT": "IT assets",
+      "COMPANY": "Company (GA) assets",
+      "BOTH": "IT and company assets"
+    },
+    "locations": "Locations",
+    "status": "Status",
+    "accuracy": "Accuracy",
+    "statuses": {
+      "DRAFT": "Draft",
+      "IN_PROGRESS": "In progress",
+      "CLOSED": "Closed"
+    },
+    "tabs": {
+      "ALL": "All",
+      "IN_PROGRESS": "In progress",
+      "DRAFT": "Drafts",
+      "CLOSED": "Closed"
+    },
+    "locationsInScope": "Locations and auditors",
+    "locationsHint": "A location includes its floors and rooms. Every location needs at least one auditor before the audit starts.",
+    "location": "Location",
+    "chooseLocation": "Choose a location",
+    "addLocation": "Add location",
+    "removeLocation": "Remove",
+    "addAuditor": "Add auditor",
+    "removeAuditor": "Remove {{name}}"
   }
 }

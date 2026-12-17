@@ -158,7 +158,10 @@
     "SIGNATURE_REQUIRED": "Gambar tanda tangan Anda atau ketik nama Anda.",
     "INVALID_SIGNATURE": "Tanda tangan tidak terbaca. Hapus lalu gambar ulang.",
     "TOO_MANY_REQUESTS": "Terlalu banyak permintaan. Tunggu satu menit lalu coba lagi.",
-    "INACTIVE_EMPLOYEE": "Karyawan harus ada dan aktif."
+    "INACTIVE_EMPLOYEE": "Karyawan harus ada dan aktif.",
+    "INVALID_PERIOD": "Periode tidak boleh berakhir sebelum dimulai.",
+    "DUPLICATE_LOCATION": "Ada lokasi yang dicantumkan dua kali.",
+    "OVERLAPPING_LOCATIONS": "Lokasi tidak boleh dicantumkan bersama lokasi yang memuatnya."
   },
   "common": {
     "save": "Simpan",
@@ -559,5 +562,43 @@
     "signed": "Ditandatangani pada {{at}}. Terima kasih.",
     "void": "BAST ini tidak berlaku lagi: aset sudah dikembalikan sebelum ditandatangani.",
     "expired": "Tautan ini sudah kedaluwarsa. Minta tautan baru ke tim aset."
+  },
+  "audits": {
+    "new": "Audit baru",
+    "saveDraft": "Simpan draf",
+    "search": "Cari nama",
+    "empty": "Belum ada audit.",
+    "name": "Nama",
+    "period": "Periode",
+    "periodStart": "Dari",
+    "periodEnd": "Sampai",
+    "group": "Aset",
+    "groups": {
+      "IT": "Aset IT",
+      "COMPANY": "Aset perusahaan (GA)",
+      "BOTH": "Aset IT dan perusahaan"
+    },
+    "locations": "Lokasi",
+    "status": "Status",
+    "accuracy": "Akurasi",
+    "statuses": {
+      "DRAFT": "Draf",
+      "IN_PROGRESS": "Berjalan",
+      "CLOSED": "Ditutup"
+    },
+    "tabs": {
+      "ALL": "Semua",
+      "IN_PROGRESS": "Berjalan",
+      "DRAFT": "Draf",
+      "CLOSED": "Ditutup"
+    },
+    "locationsInScope": "Lokasi dan auditor",
+    "locationsHint": "Lokasi mencakup lantai dan ruangannya. Setiap lokasi butuh minimal satu auditor sebelum audit dimulai.",
+    "location": "Lokasi",
+    "chooseLocation": "Pilih lokasi",
+    "addLocation": "Tambah lokasi",
+    "removeLocation": "Hapus",
+    "addAuditor": "Tambah auditor",
+    "removeAuditor": "Hapus {{name}}"
   }
 }
