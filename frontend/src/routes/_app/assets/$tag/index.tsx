@@ -5,14 +5,14 @@ import { useTranslation } from 'react-i18next'
 import { apiBlob } from '@/api/client'
 import { useErrorMessage } from '@/api/errors'
 import { downloadLabels } from '@/api/files'
-import { useChangeAssetStatus, useGetAsset, useGetAssetHistory, useGetCategory, useListLocations } from '@/api/generated'
+import { useChangeAssetStatus, useGetAsset, useGetAssetDepreciation, useGetAssetHistory, useGetCategory, useListLocations } from '@/api/generated'
 import { getGetQrCodeUrl } from '@/api/generated/labels/labels'
 import type { AssetView, StatusRequestStatus } from '@/api/generated/openAPIDefinition.schemas'
 import { useCan, useScopes } from '@/auth/permissions'
 import { Pager } from '@/components/pager'
 import { StatusBadge } from '@/components/status-badge'
 import { changes } from '@/lib/changes'
-import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
+import { formatDate, formatDateTime, formatMoney, formatMonth, todayIso } from '@/lib/format'
 import { pathOf } from '@/lib/tree'
 
 /** P03 Asset detail (FR-AST-06, 07). Transfer and report issue arrive with their modules. */
@@ -104,10 +104,7 @@ function AssetDetailPage() {
           [t('assetForm.poNumber'), value(asset.poNumber)],
           [t('assets.warrantyEnd'), value(asset.warrantyEnd && formatDate(asset.warrantyEnd))],
         ]} />
-        <Section title={t('assetDetail.depreciation')} rows={[
-          [t('assetForm.depreciationMethod'), value(asset.depreciationMethod && t(`categories.${asset.depreciationMethod}`))],
-          [t('assetForm.usefulLife'), value(asset.usefulLifeMonths)],
-        ]} />
+        <DepreciationSection asset={asset} />
         <CustomFields asset={asset} />
       </div>
 
@@ -123,6 +120,77 @@ function Section({ title, rows }: { title: string; rows: [string, ReactNode][] }
       <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-1 text-sm">
         {rows.map(([label, v]) => [<dt key={`${label}-t`} className="text-slate-500">{label}</dt>, <dd key={`${label}-d`}>{v}</dd>])}
       </dl>
+    </div>
+  )
+}
+
+/** Method, life and book value; with the cost permission also the stored months and the book value on a date (FR-DPR-03). */
+function DepreciationSection({ asset }: { asset: AssetView }) {
+  const { t } = useTranslation()
+  const errorMessage = useErrorMessage()
+  const costScopes = useScopes('ASSET_COST_VIEW')
+  const canSeeCost = costScopes.includes('ALL') || costScopes.includes(asset.group ?? '')
+  const [at, setAt] = useState(todayIso())
+  const [all, setAll] = useState(false)
+  const { data, error } = useGetAssetDepreciation(asset.tag!, { at }, { query: { enabled: canSeeCost && !!at } })
+  const money = (v?: number) => (v == null ? <span className="text-slate-400">—</span> : formatMoney(v, asset.purchaseCurrency))
+  const entries = data?.entries ?? []
+  const shown = all ? entries : entries.slice(0, 12)
+
+  return (
+    <div className="rounded border bg-white p-4">
+      <h2 className="mb-2 font-medium">{t('assetDetail.depreciation')}</h2>
+      <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-1 text-sm">
+        <dt className="text-slate-500">{t('assetForm.depreciationMethod')}</dt>
+        <dd>{asset.depreciationMethod ? t(`categories.${asset.depreciationMethod}`) : <span className="text-slate-400">—</span>}</dd>
+        <dt className="text-slate-500">{t('assetForm.usefulLife')}</dt>
+        <dd>{asset.usefulLifeMonths ?? <span className="text-slate-400">—</span>}</dd>
+        {canSeeCost && (
+          <>
+            <dt className="text-slate-500">{t('depreciation.bookValue')}</dt>
+            <dd>{asset.bookValue != null ? money(asset.bookValue) : <span className="text-slate-500">{t('assetDetail.notCalculated')}</span>}</dd>
+          </>
+        )}
+      </dl>
+      {canSeeCost && (
+        <div className="mt-3 border-t pt-3 text-sm">
+          <label className="flex flex-wrap items-center gap-2">
+            {t('assetDetail.bookValueOn')}
+            <input type="date" value={at} onChange={(e) => setAt(e.target.value)} className="rounded border px-2 py-1" />
+            <span className="font-medium" data-testid="book-value-on">
+              {data && (data.bookValue != null ? money(data.bookValue) : <span className="font-normal text-slate-500">{t('assetDetail.notCalculated')}</span>)}
+            </span>
+          </label>
+          {error != null && <p role="alert" className="mt-2 text-red-700">{errorMessage(error)}</p>}
+          {entries.length > 0 && (
+            <table className="mt-3 w-full border-collapse">
+              <thead>
+                <tr className="border-b text-left text-slate-600">
+                  <th className="py-1 pr-2 font-medium">{t('depreciation.month')}</th>
+                  <th className="py-1 pr-2 text-right font-medium">{t('depreciation.amount')}</th>
+                  <th className="py-1 pr-2 text-right font-medium">{t('depreciation.accumulated')}</th>
+                  <th className="py-1 text-right font-medium">{t('depreciation.bookValue')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((e) => (
+                  <tr key={e.period} className="border-b">
+                    <td className="py-1 pr-2">{formatMonth(e.period!)}{!e.closed && <span className="ml-1 text-xs text-amber-800">({t('depreciation.statusOpen')})</span>}</td>
+                    <td className="py-1 pr-2 text-right tabular-nums">{money(e.amount)}</td>
+                    <td className="py-1 pr-2 text-right tabular-nums">{money(e.accumulated)}</td>
+                    <td className="py-1 text-right tabular-nums">{money(e.bookValue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {entries.length > 12 && (
+            <button type="button" onClick={() => setAll(!all)} className="mt-2 underline">
+              {t(all ? 'assetDetail.fewerMonths' : 'assetDetail.allMonths', { count: entries.length })}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }
