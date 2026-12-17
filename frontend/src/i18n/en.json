@@ -540,7 +540,11 @@
       "WAITING": "Waiting for your signature",
       "SIGNED": "Signed",
       "RECORDED": "Recorded by staff"
-    }
+    },
+    "auditsTitle": "Audits to scan",
+    "auditLocations_one": "{{count}} location",
+    "auditLocations_other": "{{count}} locations",
+    "auditUntil": "until {{date}}"
   },
   "sign": {
     "number": "Number",

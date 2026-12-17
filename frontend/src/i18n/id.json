@@ -537,7 +537,11 @@
       "WAITING": "Menunggu tanda tangan Anda",
       "SIGNED": "Sudah ditandatangani",
       "RECORDED": "Dicatat oleh petugas"
-    }
+    },
+    "auditsTitle": "Audit untuk dipindai",
+    "auditLocations_one": "{{count}} lokasi",
+    "auditLocations_other": "{{count}} lokasi",
+    "auditUntil": "sampai {{date}}"
   },
   "sign": {
     "number": "Nomor",
