@@ -10,7 +10,8 @@ import com.assethub.category.AssetGroup;
 import com.assethub.category.DepreciationMethod;
 
 /**
- * An asset as the reader may see it: {@code purchaseCost} is null without the cost permission (FR-AST-04), and
+ * An asset as the reader may see it: {@code purchaseCost} and {@code bookValue} are null without the cost permission
+ * (FR-AST-04), and
  * encrypted custom fields are left out of {@code customFields} and only named in {@code secretFields}.
  */
 public record AssetView(
@@ -40,6 +41,7 @@ public record AssetView(
 		LocalDate warrantyEnd,
 		DepreciationMethod depreciationMethod,
 		Integer usefulLifeMonths,
+		BigDecimal bookValue, // latest calculated month; the cost when not depreciating; null when not calculated yet
 		Map<String, Object> customFields,
 		List<String> secretFields,
 		long version,
