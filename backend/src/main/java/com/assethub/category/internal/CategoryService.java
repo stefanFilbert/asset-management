@@ -72,7 +72,7 @@ public class CategoryService {
 			.sorted(java.util.Comparator.comparingInt((CustomField f) -> chain.indexOf(f.categoryId())))
 			.toList(); // ancestors first; each category's own order is kept (stable sort)
 		return new CategoryDetail(category, depreciation, depreciation.effectiveUsefulLifeMonths(),
-				Boolean.TRUE.equals(bastRequired), effectiveFields);
+				!Boolean.FALSE.equals(bastRequired), effectiveFields); // signature required unless a category turns it off
 	}
 
 	@Transactional

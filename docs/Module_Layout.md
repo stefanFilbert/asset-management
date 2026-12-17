@@ -252,6 +252,7 @@ Desktop routes use the app shell (left navigation and top bar). Mobile routes un
 | `/signin-callback` | Return from Keycloak sign-in, then back to the page asked for | `auth/` |
 | `/m` | P05 Mobile home | `self-service` |
 | `/m/assets`, `/m/assets/$tag` | P05 My assets | `self-service` |
+| `/m/bast/$id` | P05 Sign a pending BAST in the app (FR-ESS-02) | `handover` |
 | `/m/scan` | QR scan | `assets` |
 | `/m/audits/$id/scan` | P04 Opname scan (works offline) | `opname` |
 | `/m/profile` | Profile, language | `self-service` |

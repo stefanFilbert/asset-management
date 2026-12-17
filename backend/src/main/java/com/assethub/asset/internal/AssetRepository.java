@@ -98,6 +98,21 @@ class AssetRepository {
 			.execute() == 1;
 	}
 
+	/** Check-out and check-in; false when the status is no longer {@code from}. */
+	boolean moveHolder(long id, AssetStatus from, AssetStatus to, Long holderId, Long locationId, AssetCondition condition,
+			String actor) {
+		return dsl.update(ASSET)
+			.set(ASSET.STATUS, to.name())
+			.set(ASSET.HOLDER_EMPLOYEE_ID, holderId)
+			.set(ASSET.LOCATION_ID, locationId)
+			.set(ASSET.CONDITION, condition.name())
+			.set(ASSET.VERSION, ASSET.VERSION.plus(1))
+			.set(ASSET.UPDATED_AT, OffsetDateTime.now())
+			.set(ASSET.UPDATED_BY, actor)
+			.where(ASSET.ID.eq(id).and(ASSET.STATUS.eq(from.name())))
+			.execute() == 1;
+	}
+
 	private AssetRecord fields(AssetInput in, Map<String, Object> customFields, String actor) {
 		var r = dsl.newRecord(ASSET);
 		r.setName(in.name());

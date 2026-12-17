@@ -10,6 +10,9 @@ const money = {
 /** Rp 1.234.567 or US$1.234,50 (NFR-USA-04) */
 export const formatMoney = (amount: number, currency: keyof typeof money = 'IDR') => money[currency].format(amount).replace(/\s/g, ' ')
 
+/** Today in WIB as YYYY-MM-DD, to compare with API dates (SRS §2.4). */
+export const todayIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: ZONE })
+
 /** DD MMM YYYY in WIB, e.g. 14 Des 2026 (NFR-USA-04) */
 export const formatDate = (value: string | Date) => date.format(new Date(value))
 

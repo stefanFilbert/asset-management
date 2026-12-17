@@ -61,6 +61,8 @@ assethub:
   # the prod profile has no default, so the API refuses to start without ENCRYPTION_KEY. Losing the key loses the secrets.
   # Base of the URL in QR codes (FR-QR-01): https://<host>/a/<tag>
   public-url: ${ASSETHUB_URL:http://localhost:5173}
+  mail:
+    from: ${MAIL_FROM:AssetHub <assethub@localhost>}
   label:
     # shortcut: from the environment until general settings (FR-SET-02) hold the company name.
     company-line: ${LABEL_COMPANY_LINE:AssetHub}

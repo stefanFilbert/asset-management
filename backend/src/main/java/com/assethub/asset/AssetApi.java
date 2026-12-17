@@ -33,4 +33,22 @@ public class AssetApi {
 		return service.create(in, draft);
 	}
 
+	/** Available → in use, held by the employee and/or at the location (FR-CHK-01). 409 NOT_AVAILABLE otherwise. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public AssetView checkOut(String tag, Long holderId, Long locationId, AssetCondition condition) {
+		return service.checkOut(tag, holderId, locationId, condition);
+	}
+
+	/** Moves the asset to an active location, keeping status and holder. Needs the edit scope (403 OUT_OF_SCOPE). */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public AssetView relocate(String tag, long locationId) {
+		return service.relocate(tag, locationId);
+	}
+
+	/** In use → available or maintenance, held by nobody (FR-CHK-06). A null location keeps the current one. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public AssetView checkIn(String tag, AssetStatus target, Long locationId, AssetCondition condition) {
+		return service.checkIn(tag, target, locationId, condition);
+	}
+
 }
