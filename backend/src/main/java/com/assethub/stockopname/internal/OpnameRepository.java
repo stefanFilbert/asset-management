@@ -1,9 +1,12 @@
 package com.assethub.stockopname.internal;
 
+import static com.assethub.shared.jooq.Tables.ASSET;
 import static com.assethub.shared.jooq.Tables.EMPLOYEE;
 import static com.assethub.shared.jooq.Tables.OPNAME;
 import static com.assethub.shared.jooq.Tables.OPNAME_AUDITOR;
+import static com.assethub.shared.jooq.Tables.OPNAME_EXPECTED;
 import static com.assethub.shared.jooq.Tables.OPNAME_LOCATION;
+import static com.assethub.shared.jooq.Tables.OPNAME_SCAN;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -14,15 +17,18 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import com.assethub.category.AssetGroup;
 import com.assethub.shared.web.PageResponse;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Record;
+import org.jooq.Record2;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
@@ -175,6 +181,40 @@ class OpnameRepository {
 				return new ExpectedAssetView(r.get(0, String.class), r.get(1, String.class), r.get(2, String.class), location,
 						paths.get(location), r.get(4, String.class), result == null ? null : ScanResult.valueOf(result));
 			});
+	}
+
+	record NewScan(UUID clientUuid, long opnameId, long scopeLocationId, Long assetId, String tag, ScanResult result,
+			String note, byte[] photo, String photoType, OffsetDateTime scannedAt, String scannedBy) {
+	}
+
+	/** False when a scan with this client UUID was already received (FR-AUD-05). */
+	boolean insertScan(NewScan s) {
+		return dsl.insertInto(OPNAME_SCAN)
+			.set(OPNAME_SCAN.CLIENT_UUID, s.clientUuid())
+			.set(OPNAME_SCAN.OPNAME_ID, s.opnameId())
+			.set(OPNAME_SCAN.SCOPE_LOCATION_ID, s.scopeLocationId())
+			.set(OPNAME_SCAN.ASSET_ID, s.assetId())
+			.set(OPNAME_SCAN.TAG, s.tag())
+			.set(OPNAME_SCAN.RESULT, s.result().name())
+			.set(OPNAME_SCAN.NOTE, s.note())
+			.set(OPNAME_SCAN.PHOTO, s.photo())
+			.set(OPNAME_SCAN.PHOTO_TYPE, s.photoType())
+			.set(OPNAME_SCAN.SCANNED_AT, s.scannedAt())
+			.set(OPNAME_SCAN.SCANNED_BY, s.scannedBy())
+			.onConflict(OPNAME_SCAN.CLIENT_UUID).doNothing()
+			.execute() == 1;
+	}
+
+	/** The registered asset with this tag, case ignored: its id and tag as stored. */
+	Optional<Record2<Long, String>> asset(String tag) {
+		return dsl.select(ASSET.ID, ASSET.TAG).from(ASSET).where(ASSET.TAG.eq(tag))
+			.fetchOptional()
+			.or(() -> dsl.select(ASSET.ID, ASSET.TAG).from(ASSET).where(DSL.upper(ASSET.TAG).eq(tag.toUpperCase(Locale.ROOT))).fetchOptional());
+	}
+
+	boolean isExpectedAt(long id, long assetId, long scopeLocationId) {
+		return dsl.fetchExists(OPNAME_EXPECTED, OPNAME_EXPECTED.OPNAME_ID.eq(id).and(OPNAME_EXPECTED.ASSET_ID.eq(assetId))
+			.and(OPNAME_EXPECTED.SCOPE_LOCATION_ID.eq(scopeLocationId)));
 	}
 
 	/** Progress per opname location (FR-AUD-07). */

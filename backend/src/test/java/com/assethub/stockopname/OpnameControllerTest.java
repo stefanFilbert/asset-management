@@ -1,5 +1,6 @@
 package com.assethub.stockopname;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -9,11 +10,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.assethub.support.TestcontainersConfiguration;
 import com.jayway.jsonpath.JsonPath;
+import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,6 +40,8 @@ class OpnameControllerTest {
 	@MockitoBean JavaMailSender mail;
 
 	@Autowired MockMvc mvc;
+
+	@Autowired DSLContext dsl;
 
 	@Test
 	void aDraftIsSetUpThenStartedWithTheExpectedSnapshot() throws Exception {
@@ -131,6 +137,50 @@ class OpnameControllerTest {
 		mvc.perform(get("/api/v1/me/opnames").with(auditor(email)))
 			.andExpect(jsonPath("$[?(@.id == %d)]".formatted(other)).isEmpty());
 		mvc.perform(get("/api/v1/me/opnames").with(user("employee"))).andExpect(status().isForbidden());
+	}
+
+	@Test
+	void scansAreStoredOnceAndCountTowardsProgress() throws Exception {
+		var email = "scanner-" + SEQ.incrementAndGet() + "@example.com";
+		long me = employee(email);
+		long room = location(null, "SITE");
+		long elsewhere = location(null, "SITE");
+		var found = asset("IT", room);
+		var damaged = asset("IT", room);
+		asset("IT", room);   // never scanned
+		var stray = asset("IT", elsewhere);
+		long id = started(me, room);
+
+		var batch = """
+				{"scans":[
+				 {"clientUuid":"%s","locationId":%d,"tag":"%s","result":"FOUND","scannedAt":"2026-12-10T09:00:00+07:00"},
+				 {"clientUuid":"%s","locationId":%d,"tag":"%s","result":"DAMAGED","note":"Cracked","photo":"iVBORw0KGgo=","photoType":"image/png","scannedAt":"2026-12-10T09:01:00+07:00"},
+				 {"clientUuid":"%s","locationId":%d,"tag":"%s","result":"FOUND","scannedAt":"2026-12-10T09:02:00+07:00"},
+				 {"clientUuid":"%s","locationId":%d,"tag":"NOPE-%d","result":"FOUND","scannedAt":"2026-12-10T09:03:00+07:00"},
+				 {"clientUuid":"%s","locationId":%d,"tag":"%s","result":"FOUND","scannedAt":"2026-12-10T09:04:00+07:00"}
+				]}""".formatted(UUID.randomUUID(), room, found.toLowerCase(), UUID.randomUUID(), room, damaged,
+				UUID.randomUUID(), room, stray, UUID.randomUUID(), room, SEQ.incrementAndGet(),
+				UUID.randomUUID(), elsewhere, found);
+		for (int i = 0; i < 2; i++) {   // the phone resends when it missed the answer
+			mvc.perform(post("/api/v1/opnames/" + id + "/scans").with(auditor(email)).contentType(MediaType.APPLICATION_JSON).content(batch))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.accepted.length()").value(4))
+				.andExpect(jsonPath("$.rejected[0].code").value("NOT_FOUND"));
+		}
+		assertThat(dsl.fetchCount(DSL.table("opname_scan"), DSL.field("opname_id").eq(id))).isEqualTo(4);
+		assertThat(dsl.fetchValue("SELECT result FROM opname_scan WHERE opname_id = ? AND tag = ?", id, stray)).isEqualTo("WRONG_LOCATION");
+		assertThat(dsl.fetchValue("SELECT result FROM opname_scan WHERE opname_id = ? AND tag LIKE 'NOPE-%'", id)).isEqualTo("NOT_REGISTERED");
+		assertThat(dsl.fetchValue("SELECT tag FROM opname_scan WHERE opname_id = ? AND result = 'FOUND'", id)).isEqualTo(found);
+
+		mvc.perform(get("/api/v1/opnames/" + id).with(user("it-asset-manager")))
+			.andExpect(jsonPath("$.locations[0].expected").value(3))
+			.andExpect(jsonPath("$.locations[0].verified").value(2))
+			.andExpect(jsonPath("$.locations[0].mismatches").value(3));
+		mvc.perform(get("/api/v1/opnames/%d/locations/%d/expected".formatted(id, room)).with(auditor(email)))
+			.andExpect(jsonPath("$[?(@.tag == '%s')].lastResult".formatted(damaged)).value("DAMAGED"));
+		mvc.perform(post("/api/v1/opnames/" + id + "/scans").with(auditor(email)).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"scans\":[]}"))
+			.andExpect(status().isBadRequest());
 	}
 
 	private String asset(String group, long locationId) throws Exception {
