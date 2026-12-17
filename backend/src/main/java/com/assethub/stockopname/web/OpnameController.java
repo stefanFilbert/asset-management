@@ -21,6 +21,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -36,7 +38,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Setting up and following stock opnames, and resolving what the auditors found (FR-AUD-01, 02, 07, 08). */
+/** Setting up and following stock opnames, and resolving what the auditors found (FR-AUD-01, 02, 07…09). */
 @Tag(name = "opnames")
 @RestController
 @RequestMapping("/api/v1/opnames")
@@ -125,6 +127,21 @@ class OpnameController {
 		return ResponseEntity.ok().contentType(MediaType.parseMediaType(photo.type()))
 			.cacheControl(CacheControl.maxAge(Duration.ofDays(1)).cachePrivate())
 			.body(photo.bytes());
+	}
+
+	/** Fixes the accuracy and produces the PDF report (FR-AUD-09). */
+	@PostMapping("/{id}/close")
+	@PreAuthorize("@access.can('OPNAME_MANAGE')")
+	OpnameView closeOpname(@PathVariable long id) {
+		return service.close(id);
+	}
+
+	@GetMapping(value = "/{id}/report", produces = MediaType.APPLICATION_PDF_VALUE)
+	@PreAuthorize("@access.can('OPNAME_MANAGE')")
+	ResponseEntity<byte[]> getOpnameReport(@PathVariable long id) {
+		return ResponseEntity.ok()
+			.header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename("opname-" + id + ".pdf").build().toString())
+			.body(service.report(id));
 	}
 
 	/** Takes the expected-asset snapshot; auditors can scan from now on. */

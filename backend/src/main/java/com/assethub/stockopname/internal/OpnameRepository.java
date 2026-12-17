@@ -56,7 +56,7 @@ class OpnameRepository {
 			BigDecimal accuracy) {
 	}
 
-	record Counts(int expected, int verified, int mismatches) {
+	record Counts(int expected, int verified, int found, int mismatches) {
 	}
 
 	long insert(String name, LocalDate start, LocalDate end, AssetGroup group, String actor) {
@@ -276,6 +276,45 @@ class OpnameRepository {
 			.fetchOptional(r -> new ScanPhoto(r.value1(), r.value2()));
 	}
 
+	/** A line in the closing report: an expected asset not confirmed found, or a scan of something not expected there. */
+	record ReportRow(long locationId, String tag, String name, String result, Resolution resolution) {
+	}
+
+	/** Everything not plainly found, by location and tag. Expected assets never scanned have result NOT_SCANNED. */
+	List<ReportRow> reportRows(long id) {
+		return dsl.resultQuery(LATEST + """
+				, expected AS (SELECT * FROM opname_expected WHERE opname_id = {0})
+				SELECT coalesce(e.scope_location_id, s.scope_location_id), coalesce(e.tag, s.tag), coalesce(e.name, a.name),
+				       coalesce(s.result, 'NOT_SCANNED'), s.resolution
+				FROM expected e FULL JOIN latest s ON s.asset_id = e.asset_id
+				LEFT JOIN asset a ON a.id = s.asset_id
+				WHERE s.result IS NULL OR s.result <> 'FOUND'
+				ORDER BY 1, 2
+				""", DSL.val(id))
+			.fetch(r -> {
+				var resolution = r.get(4, String.class);
+				return new ReportRow(r.get(0, Long.class), r.get(1, String.class), r.get(2, String.class), r.get(3, String.class),
+						resolution == null ? null : Resolution.valueOf(resolution));
+			});
+	}
+
+	/** False when it is no longer in progress. */
+	boolean close(long id, OffsetDateTime at, String actor, BigDecimal accuracy, byte[] pdf) {
+		return dsl.update(OPNAME)
+			.set(OPNAME.STATUS, OpnameStatus.CLOSED.name())
+			.set(OPNAME.CLOSED_AT, at)
+			.set(OPNAME.CLOSED_BY, actor)
+			.set(OPNAME.ACCURACY, accuracy)
+			.set(OPNAME.REPORT_PDF, pdf)
+			.where(OPNAME.ID.eq(id).and(OPNAME.STATUS.eq(OpnameStatus.IN_PROGRESS.name())))
+			.execute() == 1;
+	}
+
+	Optional<byte[]> report(long id) {
+		return dsl.select(OPNAME.REPORT_PDF).from(OPNAME).where(OPNAME.ID.eq(id).and(OPNAME.REPORT_PDF.isNotNull()))
+			.fetchOptional(OPNAME.REPORT_PDF);
+	}
+
 	/** Progress per opname location (FR-AUD-07). */
 	Map<Long, Counts> progress(long id) {
 		var result = new HashMap<Long, Counts>();
@@ -285,12 +324,14 @@ class OpnameRepository {
 				     WHERE e.opname_id = l.opname_id AND e.scope_location_id = l.location_id) AS expected,
 				    (SELECT count(*) FROM opname_expected e JOIN latest s ON s.asset_id = e.asset_id
 				     WHERE e.opname_id = l.opname_id AND e.scope_location_id = l.location_id AND s.result <> 'MISSING') AS verified,
+				    (SELECT count(*) FROM opname_expected e JOIN latest s ON s.asset_id = e.asset_id
+				     WHERE e.opname_id = l.opname_id AND e.scope_location_id = l.location_id AND s.result = 'FOUND') AS found,
 				    (SELECT count(*) FROM latest s
 				     WHERE s.scope_location_id = l.location_id AND s.result <> 'FOUND' AND s.resolved_at IS NULL) AS mismatches
 				FROM opname_location l WHERE l.opname_id = {0}
 				""", DSL.val(id))
 			.forEach(r -> result.put(r.get(0, Long.class),
-					new Counts(r.get(1, Integer.class), r.get(2, Integer.class), r.get(3, Integer.class))));
+					new Counts(r.get(1, Integer.class), r.get(2, Integer.class), r.get(3, Integer.class), r.get(4, Integer.class))));
 		return result;
 	}
 

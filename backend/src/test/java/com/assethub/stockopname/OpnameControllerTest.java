@@ -228,6 +228,48 @@ class OpnameControllerTest {
 		mvc.perform(get("/api/v1/opnames/%d/mismatches".formatted(id)).with(user("ga-asset-manager"))).andExpect(status().isNotFound());
 	}
 
+	@Test
+	void closingFixesTheAccuracyAndKeepsTheReport() throws Exception {
+		var email = "closer-" + SEQ.incrementAndGet() + "@example.com";
+		long me = employee(email);
+		long room = location(null, "SITE");
+		var tags = new java.util.ArrayList<String>();
+		for (int i = 0; i < 4; i++) tags.add(asset("IT", room));
+		long id = started(me, room);
+		mvc.perform(get("/api/v1/opnames/%d/report".formatted(id)).with(user("it-asset-manager"))).andExpect(status().isNotFound());
+		var scans = new StringBuilder();
+		for (int i = 0; i < 3; i++) {
+			scans.append(i == 0 ? "" : ",").append("{\"clientUuid\":\"%s\",\"locationId\":%d,\"tag\":\"%s\",\"result\":\"%s\",\"scannedAt\":\"2026-12-10T09:00:00+07:00\"}"
+				.formatted(UUID.randomUUID(), room, tags.get(i), i == 2 ? "MISSING" : "FOUND"));
+		}
+		mvc.perform(post("/api/v1/opnames/" + id + "/scans").with(auditor(email)).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"scans\":[" + scans + "]}")).andExpect(jsonPath("$.accepted.length()").value(3));
+
+		mvc.perform(post("/api/v1/opnames/%d/close".formatted(id)).with(user("it-asset-manager")))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("CLOSED"))
+			.andExpect(jsonPath("$.accuracy").value(50.0))
+			.andExpect(jsonPath("$.closedBy").value("it-asset-manager"))
+			.andExpect(jsonPath("$.locations[0].found").value(2));
+		mvc.perform(post("/api/v1/opnames/%d/close".formatted(id)).with(user("it-asset-manager")))
+			.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NOT_IN_PROGRESS"));
+		var pdf = mvc.perform(get("/api/v1/opnames/%d/report".formatted(id)).with(user("it-asset-manager")))
+			.andExpect(status().isOk())
+			.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_PDF))
+			.andReturn().getResponse().getContentAsByteArray();
+		try (var doc = org.apache.pdfbox.Loader.loadPDF(pdf)) {
+			var text = new org.apache.pdfbox.text.PDFTextStripper().getText(doc);
+			assertThat(text).contains("LAPORAN STOCK OPNAME", "50.00 %", tags.get(2), tags.get(3), "Not scanned", "Missing")
+				.doesNotContain(tags.get(0));
+		}
+		mvc.perform(post("/api/v1/opnames/" + id + "/scans").with(auditor(email)).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"scans\":[{\"clientUuid\":\"%s\",\"locationId\":%d,\"tag\":\"%s\",\"result\":\"FOUND\",\"scannedAt\":\"2026-12-10T09:00:00+07:00\"}]}"
+					.formatted(UUID.randomUUID(), room, tags.get(3))))
+			.andExpect(jsonPath("$.rejected[0].code").value("NOT_IN_PROGRESS"));
+		mvc.perform(get("/api/v1/opnames").param("status", "CLOSED").param("q", "Scan").with(user("it-asset-manager")))
+			.andExpect(jsonPath("$.items[?(@.id == %d)].accuracy".formatted(id)).value(50.0));
+	}
+
 	private ResultActions resolve(long id, long scanId, String body) throws Exception {
 		return save(post("/api/v1/opnames/%d/scans/%d/resolve".formatted(id, scanId)), "it-asset-manager", body);
 	}

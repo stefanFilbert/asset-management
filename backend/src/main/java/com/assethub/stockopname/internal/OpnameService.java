@@ -1,6 +1,9 @@
 package com.assethub.stockopname.internal;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -110,6 +113,35 @@ public class OpnameService {
 		return after;
 	}
 
+	/** Fixes the accuracy and stores the PDF report (FR-AUD-09). Scans still on phones are refused from now on. */
+	@Transactional
+	public OpnameView close(long id) {
+		var before = detail(id);
+		if (before.status() != OpnameStatus.IN_PROGRESS) {
+			throw Problems.of(HttpStatus.CONFLICT, "NOT_IN_PROGRESS", "Only an opname in progress can be closed.");
+		}
+		int expected = before.locations().stream().mapToInt(OpnameView.LocationProgress::expected).sum();
+		int found = before.locations().stream().mapToInt(OpnameView.LocationProgress::found).sum();
+		var accuracy = expected == 0 ? null : percent(found, expected);
+		var user = access.currentUser();
+		var now = OffsetDateTime.now();
+		var pdf = OpnameReportPdf.render(before, now, user.name() == null || user.name().isBlank() ? user.username() : user.name(),
+				accuracy, repository.reportRows(id));
+		if (!repository.close(id, now, user.username(), accuracy, pdf)) {
+			throw Problems.of(HttpStatus.CONFLICT, "NOT_IN_PROGRESS", "Only an opname in progress can be closed.");
+		}
+		var after = view(id);
+		auditLog.record(AuditAction.STATUS_CHANGE, "opname", String.valueOf(id), before, after);
+		return after;
+	}
+
+	/** The closing report; 404 until the opname is closed. */
+	@Transactional(readOnly = true)
+	public byte[] report(long id) {
+		detail(id);
+		return repository.report(id).orElseThrow(() -> Problems.notFound("Opname report", id));
+	}
+
 	@Transactional(readOnly = true)
 	public OpnameView detail(long id) {
 		var view = view(id);
@@ -131,12 +163,17 @@ public class OpnameService {
 		var progress = repository.progress(id);
 		var list = new ArrayList<OpnameView.LocationProgress>();
 		repository.locations(id).forEach((locationId, auditors) -> {
-			var c = progress.getOrDefault(locationId, new OpnameRepository.Counts(0, 0, 0));
-			list.add(new OpnameView.LocationProgress(locationId, paths.get(locationId), auditors, c.expected(), c.verified(), c.mismatches()));
+			var c = progress.getOrDefault(locationId, new OpnameRepository.Counts(0, 0, 0, 0));
+			list.add(new OpnameView.LocationProgress(locationId, paths.get(locationId), auditors, c.expected(), c.verified(), c.found(), c.mismatches()));
 		});
 		list.sort(Comparator.comparing(OpnameView.LocationProgress::locationName, Comparator.nullsLast(Comparator.naturalOrder())));
 		return new OpnameView(h.id(), h.name(), h.periodStart(), h.periodEnd(), h.group(), h.status(), h.createdAt(), h.createdBy(),
 				h.startedAt(), h.closedAt(), h.closedBy(), h.accuracy(), list);
+	}
+
+	/** {@code part} of {@code whole} in %, two decimals. */
+	static BigDecimal percent(int part, int whole) {
+		return BigDecimal.valueOf(part * 100L).divide(BigDecimal.valueOf(whole), 2, RoundingMode.HALF_UP);
 	}
 
 	boolean canManage(AssetGroup group) {
