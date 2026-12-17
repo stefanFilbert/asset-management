@@ -16,6 +16,7 @@ const nav: { to: string; key: string; anyOf: Permission[] }[] = [
   { to: '/assets', key: 'assets', anyOf: ['ASSET_VIEW'] },
   { to: '/assignments', key: 'assignments', anyOf: ['ASSET_CHECKOUT'] },
   { to: '/audits', key: 'audits', anyOf: ['OPNAME_MANAGE'] },
+  { to: '/depreciation', key: 'depreciation', anyOf: ['DEPRECIATION_VIEW'] },
   {
     to: '/settings',
     key: 'settings',

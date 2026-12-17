@@ -14,6 +14,7 @@ import { Route as MRouteImport } from './routes/m'
 import { Route as SigninCallbackRouteImport } from './routes/signin-callback'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAssignmentsRouteImport } from './routes/_app/assignments'
+import { Route as AppDepreciationRouteImport } from './routes/_app/depreciation'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as ATagRouteImport } from './routes/a.$tag'
 import { Route as MIndexRouteImport } from './routes/m/index'
@@ -63,6 +64,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAssignmentsRoute = AppAssignmentsRouteImport.update({
   id: '/assignments',
   path: '/assignments',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDepreciationRoute = AppDepreciationRouteImport.update({
+  id: '/depreciation',
+  path: '/depreciation',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/m': typeof MRouteWithChildren
   '/signin-callback': typeof SigninCallbackRoute
   '/assignments': typeof AppAssignmentsRoute
+  '/depreciation': typeof AppDepreciationRoute
   '/settings': typeof AppSettingsRouteWithChildren
   '/a/$tag': typeof ATagRoute
   '/m/profile': typeof MProfileRoute
@@ -231,6 +238,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/signin-callback': typeof SigninCallbackRoute
   '/assignments': typeof AppAssignmentsRoute
+  '/depreciation': typeof AppDepreciationRoute
   '/a/$tag': typeof ATagRoute
   '/m/profile': typeof MProfileRoute
   '/m/scan': typeof MScanRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/m': typeof MRouteWithChildren
   '/signin-callback': typeof SigninCallbackRoute
   '/_app/assignments': typeof AppAssignmentsRoute
+  '/_app/depreciation': typeof AppDepreciationRoute
   '/_app/settings': typeof AppSettingsRouteWithChildren
   '/a/$tag': typeof ATagRoute
   '/m/profile': typeof MProfileRoute
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/m'
     | '/signin-callback'
     | '/assignments'
+    | '/depreciation'
     | '/settings'
     | '/a/$tag'
     | '/m/profile'
@@ -329,6 +339,7 @@ export interface FileRouteTypes {
   to:
     | '/signin-callback'
     | '/assignments'
+    | '/depreciation'
     | '/a/$tag'
     | '/m/profile'
     | '/m/scan'
@@ -361,6 +372,7 @@ export interface FileRouteTypes {
     | '/m'
     | '/signin-callback'
     | '/_app/assignments'
+    | '/_app/depreciation'
     | '/_app/settings'
     | '/a/$tag'
     | '/m/profile'
@@ -433,6 +445,13 @@ declare module '@tanstack/react-router' {
       path: '/assignments'
       fullPath: '/assignments'
       preLoaderRoute: typeof AppAssignmentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/depreciation': {
+      id: '/_app/depreciation'
+      path: '/depreciation'
+      fullPath: '/depreciation'
+      preLoaderRoute: typeof AppDepreciationRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -648,6 +667,7 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAssignmentsRoute: typeof AppAssignmentsRoute
+  AppDepreciationRoute: typeof AppDepreciationRoute
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppAssetsImportRoute: typeof AppAssetsImportRoute
@@ -662,6 +682,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAssignmentsRoute: AppAssignmentsRoute,
+  AppDepreciationRoute: AppDepreciationRoute,
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppAssetsImportRoute: AppAssetsImportRoute,

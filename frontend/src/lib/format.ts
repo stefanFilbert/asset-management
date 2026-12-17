@@ -26,3 +26,8 @@ export const formatDateTime = (value: string | Date) => dateTime.format(new Date
 /** Start of a calendar day in WIB as ISO, for API date filters. {@code endOfDay} gives the next day's start (exclusive). */
 export const wibDayStart = (day: string, endOfDay = false) =>
   new Date(new Date(`${day}T00:00:00+07:00`).getTime() + (endOfDay ? 86_400_000 : 0)).toISOString()
+
+const month = new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+/** A month from yyyy-MM, e.g. Nov 2026 */
+export const formatMonth = (period: string) => month.format(new Date(`${period}-01T00:00:00Z`))
