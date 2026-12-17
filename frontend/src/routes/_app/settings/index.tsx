@@ -30,8 +30,7 @@ function GeneralSettingsPage() {
       {settings.updatedAt && (
         <p className="mb-4 text-sm text-slate-500">{t('generalSettings.updatedAt', { at: formatDateTime(settings.updatedAt) })}</p>
       )}
-      {/* key: a fresh draft after every save */}
-      <SettingsForm key={settings.updatedAt} settings={settings} />
+      <SettingsForm settings={settings} />
       <LogoForm settings={settings} />
     </section>
   )
