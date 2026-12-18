@@ -142,6 +142,29 @@ class ImportControllerTest {
 	}
 
 	@Test
+	void importsMoreRowsThanOneInsertHoldsAndRejectsSerialsAlreadyStored() throws Exception {
+		var c = category("COMPANY", null);
+		run(c.id, "ALL_OR_NOTHING", false, "first.csv", "name,serial\nChair,TAKEN-1\n".getBytes(StandardCharsets.UTF_8), "ga-asset-manager")
+			.andExpect(jsonPath("$.batch.status").value("IMPORTED"));
+
+		var csv = new StringBuilder("name,serial\n");
+		for (int i = 1; i <= 1100; i++) csv.append("Chair ").append(i).append(",S-").append(i).append('\n');
+		csv.append("Chair again,taken-1\n");
+		run(c.id, "VALID_ROWS", false, "chairs.csv", csv.toString().getBytes(StandardCharsets.UTF_8), "ga-asset-manager")
+			.andExpect(jsonPath("$.batch.status").value("PARTIAL"))
+			.andExpect(jsonPath("$.batch.validRows").value(1100))
+			.andExpect(jsonPath("$.errors[0].row").value(1102))
+			.andExpect(jsonPath("$.errors[0].code").value("DUPLICATE_SERIAL"))
+			.andExpect(jsonPath("$.tags[0]").value(c.prefix + "-00002"))
+			.andExpect(jsonPath("$.tags[1099]").value(c.prefix + "-01101"));
+
+		assertThat(dsl.fetchValue("SELECT name FROM asset WHERE tag = ?", c.prefix + "-01101")).isEqualTo("Chair 1100");
+		assertThat(dsl.fetchCount(ASSET, ASSET.CATEGORY_ID.eq(c.id))).isEqualTo(1101);
+		assertThat(dsl.fetchCount(AUDIT_LOG, AUDIT_LOG.ENTITY.eq("asset").and(AUDIT_LOG.ACTION.eq("CREATE"))
+			.and(AUDIT_LOG.AFTER.cast(String.class).contains("\"" + c.prefix + "-")))).isEqualTo(1101);
+	}
+
+	@Test
 	void readsTypedExcelCellsSubCategoriesAndLookups() throws Exception {
 		var c = category("IT", null);
 		var sub = category("IT", c.id);

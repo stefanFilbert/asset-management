@@ -2,6 +2,8 @@ package com.assethub.auditlog;
 
 import static com.assethub.shared.jooq.Tables.AUDIT_LOG;
 
+import java.util.List;
+
 import com.assethub.auditlog.internal.AuditLogQuery;
 import com.assethub.shared.web.PageResponse;
 import org.jooq.DSLContext;
@@ -42,6 +44,16 @@ public class AuditLog {
 	 */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void record(AuditAction action, String entity, String entityId, Object before, Object after) {
+		recordAll(action, entity, List.of(new Change(entityId, before, after)));
+	}
+
+	/** One change of {@link #recordAll}. */
+	public record Change(String entityId, Object before, Object after) {
+	}
+
+	/** Like {@link #record}, for many entities of one kind at once, in a few statements (imports). */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void recordAll(AuditAction action, String entity, List<Change> changes) {
 		String subject = null;
 		String name = null;
 		if (SecurityContextHolder.getContext().getAuthentication() != null
@@ -52,17 +64,17 @@ public class AuditLog {
 		String ip = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes r
 				? r.getRequest().getRemoteAddr() : null; // client IP: server.forward-headers-strategy applies X-Forwarded-For from Caddy
 
-		dsl.insertInto(AUDIT_LOG)
-			.set(AUDIT_LOG.ACTOR_SUBJECT, subject)
-			.set(AUDIT_LOG.ACTOR_NAME, name)
-			.set(AUDIT_LOG.ACTION, action.name())
-			.set(AUDIT_LOG.ENTITY, entity)
-			.set(AUDIT_LOG.ENTITY_ID, entityId)
-			.set(AUDIT_LOG.BEFORE, toJson(before))
-			.set(AUDIT_LOG.AFTER, toJson(after))
-			.set(AUDIT_LOG.IP, ip)
-			.execute();
+		for (int from = 0; from < changes.size(); from += CHUNK) {
+			var insert = dsl.insertInto(AUDIT_LOG, AUDIT_LOG.ACTOR_SUBJECT, AUDIT_LOG.ACTOR_NAME, AUDIT_LOG.ACTION, AUDIT_LOG.ENTITY,
+					AUDIT_LOG.ENTITY_ID, AUDIT_LOG.BEFORE, AUDIT_LOG.AFTER, AUDIT_LOG.IP);
+			for (var c : changes.subList(from, Math.min(from + CHUNK, changes.size()))) {
+				insert = insert.values(subject, name, action.name(), entity, c.entityId(), toJson(c.before()), toJson(c.after()), ip);
+			}
+			insert.execute();
+		}
 	}
+
+	private static final int CHUNK = 500;
 
 	private JSONB toJson(Object value) {
 		return value == null ? null : JSONB.valueOf(json.writeValueAsString(value));

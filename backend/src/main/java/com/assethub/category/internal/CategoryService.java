@@ -124,8 +124,13 @@ public class CategoryService {
 
 	@Transactional(propagation = Propagation.MANDATORY)
 	public String nextTag(long id) {
-		var number = repository.takeNextTag(id).orElseThrow(() -> Problems.notFound("Category", id));
-		return settings.formatTag(number.prefix(), number.seq());
+		return nextTags(id, 1).getFirst();
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public List<String> nextTags(long id, int count) {
+		var first = repository.takeNextTags(id, count).orElseThrow(() -> Problems.notFound("Category", id));
+		return settings.formatTags(first.prefix(), first.seq(), count);
 	}
 
 	/** For {@link com.assethub.category.CategoryApi}: checks values against the category's effective fields. */

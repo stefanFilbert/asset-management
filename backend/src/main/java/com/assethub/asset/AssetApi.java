@@ -33,6 +33,16 @@ public class AssetApi {
 		return service.create(in, draft);
 	}
 
+	/**
+	 * {@link #create} for many assets at once (imports), with the same checks but a few statements per 500 rows.
+	 * Returns one outcome per input, in order: the new tag, or the same exception {@code create} would have thrown.
+	 * Must run in the caller's transaction; the caller decides whether failed rows roll the rest back.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public List<CreateOutcome> createAll(List<AssetInput> inputs) {
+		return service.createAll(inputs);
+	}
+
 	/** Available → in use, held by the employee and/or at the location (FR-CHK-01). 409 NOT_AVAILABLE otherwise. */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public AssetView checkOut(String tag, Long holderId, Long locationId, AssetCondition condition) {

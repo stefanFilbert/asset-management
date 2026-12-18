@@ -10,9 +10,12 @@ import static com.assethub.shared.jooq.Tables.LOCATION;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import com.assethub.asset.AssetCondition;
@@ -27,6 +30,7 @@ import com.assethub.shared.jooq.tables.records.AssetRecord;
 import com.assethub.shared.web.PageResponse;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.InsertSetMoreStep;
 import org.jooq.Field;
 import org.jooq.JSONB;
 import org.jooq.Record;
@@ -84,6 +88,37 @@ class AssetRepository {
 		r.setStatus(status.name());
 		r.setCreatedBy(actor);
 		return dsl.insertInto(ASSET).set(r).returning(ASSET.ID).fetchSingle(ASSET.ID);
+	}
+
+	/** A new asset for {@link #insertAll}. */
+	record NewAsset(String tag, AssetGroup group, AssetStatus status, AssetInput in, Map<String, Object> customFields) {
+	}
+
+	/** Inserts the assets in one statement and returns tag → id. Fails as a whole when any row breaks a constraint. */
+	Map<String, Long> insertAll(List<NewAsset> assets, String actor) {
+		InsertSetMoreStep<AssetRecord> insert = null;
+		for (var a : assets) {
+			var r = fields(a.in(), a.customFields(), actor);
+			r.setTag(a.tag());
+			r.setAssetGroup(a.group().name());
+			r.setStatus(a.status().name());
+			r.setCreatedBy(actor);
+			insert = insert == null ? dsl.insertInto(ASSET).set(r) : insert.newRecord().set(r);
+		}
+		return insert == null ? Map.of() : insert.returning(ASSET.ID, ASSET.TAG).fetchMap(ASSET.TAG, ASSET.ID);
+	}
+
+	/** Which of these serials (lower case) each category already uses, as the unique index compares them. */
+	Map<Long, Set<String>> serialsInUse(Collection<Long> categoryIds, Collection<String> lowerSerials) {
+		var lower = DSL.lower(ASSET.SERIAL);
+		var used = new HashMap<Long, Set<String>>();
+		var serials = List.copyOf(lowerSerials);
+		for (int from = 0; from < serials.size(); from += 1000) {
+			dsl.select(ASSET.CATEGORY_ID, lower).from(ASSET)
+				.where(ASSET.CATEGORY_ID.in(categoryIds)).and(lower.in(serials.subList(from, Math.min(from + 1000, serials.size()))))
+				.forEach(r -> used.computeIfAbsent(r.value1(), k -> new HashSet<>()).add(r.value2()));
+		}
+		return used;
 	}
 
 	/** False when someone else saved first (the version moved on). */
