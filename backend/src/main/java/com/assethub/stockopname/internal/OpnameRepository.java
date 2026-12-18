@@ -189,7 +189,8 @@ class OpnameRepository {
 	}
 
 	/** False when a scan with this client UUID was already received (FR-AUD-05). */
-	boolean insertScan(NewScan s) {
+	/** The new scan's id, or empty when a scan with this client UUID was received before. */
+	Optional<Long> insertScan(NewScan s) {
 		return dsl.insertInto(OPNAME_SCAN)
 			.set(OPNAME_SCAN.CLIENT_UUID, s.clientUuid())
 			.set(OPNAME_SCAN.OPNAME_ID, s.opnameId())
@@ -203,7 +204,8 @@ class OpnameRepository {
 			.set(OPNAME_SCAN.SCANNED_AT, s.scannedAt())
 			.set(OPNAME_SCAN.SCANNED_BY, s.scannedBy())
 			.onConflict(OPNAME_SCAN.CLIENT_UUID).doNothing()
-			.execute() == 1;
+			.returning(OPNAME_SCAN.ID)
+			.fetchOptional(OPNAME_SCAN.ID);
 	}
 
 	/** The registered asset with this tag, case ignored: its id and tag as stored. */
