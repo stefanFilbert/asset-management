@@ -398,7 +398,8 @@
       "STATUS_CHANGE": "Status diubah",
       "CHECK_OUT": "Diserahkan",
       "CHECK_IN": "Dikembalikan",
-      "SIGN": "BAST ditandatangani"
+      "SIGN": "BAST ditandatangani",
+      "PRINT": "Label QR dicetak"
     },
     "by": "oleh {{name}}",
     "noHistory": "Belum ada riwayat.",

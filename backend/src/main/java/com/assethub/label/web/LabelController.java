@@ -3,9 +3,8 @@ package com.assethub.label.web;
 import java.util.List;
 
 import com.assethub.asset.AssetApi;
-import com.assethub.label.internal.LabelPdf;
+import com.assethub.label.internal.LabelService;
 import com.assethub.label.internal.QrCodes;
-import com.assethub.settings.SettingsApi;
 import com.assethub.shared.web.Problems;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -13,7 +12,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,26 +31,19 @@ class LabelController {
 
 	private final String publicUrl;
 
-	private final SettingsApi settings;
+	private final LabelService labels;
 
-	LabelController(AssetApi assets, @Value("${assethub.public-url}") String publicUrl, SettingsApi settings) {
+	LabelController(AssetApi assets, @Value("${assethub.public-url}") String publicUrl, LabelService labels) {
 		this.assets = assets;
 		this.publicUrl = publicUrl.replaceAll("/+$", "");
-		this.settings = settings;
+		this.labels = labels;
 	}
 
 	/** One PDF with a 50 × 25 mm page per asset, in the order given. 404 lists tags that are unknown or out of scope. */
 	@PostMapping(produces = MediaType.APPLICATION_PDF_VALUE)
 	@PreAuthorize("@access.can('LABEL_PRINT')")
 	byte[] printLabels(@RequestBody @Valid LabelRequest body) {
-		var tags = body.tags().stream().map(String::strip).distinct().toList();
-		var found = assets.findVisible(tags);
-		if (found.size() < tags.size()) {
-			var missing = tags.stream().filter(t -> found.stream().noneMatch(a -> a.tag().equals(t))).toList();
-			throw Problems.of(HttpStatus.NOT_FOUND, "NOT_FOUND", "Assets not found: " + String.join(", ", missing));
-		}
-		return LabelPdf.render(found.stream().map(a -> new LabelPdf.Label(url(a.tag()), a.tag(), a.name())).toList(),
-				settings.general().companyName());
+		return labels.print(body.tags().stream().map(String::strip).distinct().toList(), this::url);
 	}
 
 	/** The asset's QR code as SVG, for the detail page (FR-AST-06). */

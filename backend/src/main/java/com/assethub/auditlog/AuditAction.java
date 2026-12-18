@@ -9,6 +9,7 @@ public enum AuditAction {
 	CHECK_OUT,
 	CHECK_IN,
 	SIGN, // a BAST signed (FR-CHK-05)
+	PRINT, // a QR label printed (FR-QR-02)
 	APPROVAL_DECISION,
 	PERMISSION_CHANGE,
 	SECRET_VIEW

@@ -44,6 +44,8 @@ class LabelControllerTest {
 		try (var doc = Loader.loadPDF(pdf)) {
 			assertThat(doc.getNumberOfPages()).isOne();
 		}
+		mvc.perform(get("/api/v1/assets/" + it + "/history").with(user("it-asset-manager")))
+			.andExpect(jsonPath("$.items[0].action").value("PRINT"));
 		mvc.perform(post("/api/v1/labels").with(user("it-asset-manager")).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"tags\":[\"%s\",\"%s\"]}".formatted(it, company)))
 			.andExpect(status().isNotFound())

@@ -398,7 +398,8 @@
       "STATUS_CHANGE": "Status changed",
       "CHECK_OUT": "Checked out",
       "CHECK_IN": "Checked in",
-      "SIGN": "BAST signed"
+      "SIGN": "BAST signed",
+      "PRINT": "QR label printed"
     },
     "by": "by {{name}}",
     "noHistory": "No history yet.",
