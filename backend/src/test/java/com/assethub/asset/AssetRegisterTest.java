@@ -77,6 +77,13 @@ class AssetRegisterTest {
 		list("admin", "q=sn-" + run).andExpect(jsonPath("$.items[0].name").value("Alpha " + run));
 		list("admin", "q=HOST-" + run).andExpect(jsonPath("$.items[0].name").value("Bravo " + run));
 		list("admin", "q=G" + run + "-0000").andExpect(jsonPath("$.total").value(1));
+
+		// and the holder's name
+		long holder = ((Number) dsl.fetchValue("INSERT INTO employee (name, email) VALUES (?, ?) RETURNING id",
+				"Holder Wijaya " + run, run + "@example.com")).longValue();
+		dsl.execute("UPDATE asset SET holder_employee_id = ? WHERE name = ?", holder, "Bravo " + run);
+		list("admin", "q=wijaya " + run).andExpect(jsonPath("$.total").value(1))
+			.andExpect(jsonPath("$.items[0].holderName").value("Holder Wijaya " + run));
 	}
 
 	@Test

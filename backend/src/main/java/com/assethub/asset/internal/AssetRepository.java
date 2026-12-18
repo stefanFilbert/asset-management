@@ -36,7 +36,6 @@ import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.SelectOnConditionStep;
 import org.jooq.SortField;
-import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.DeserializationFeature;
@@ -182,14 +181,19 @@ class AssetRepository {
 		return r;
 	}
 
+	/** {@code where} may use asset columns only: it is applied to the asset table without the joins. */
 	PageResponse<AssetView> search(Condition where, SortField<?> sort, int page, int size) {
-		long total = dsl.fetchCount(dsl.selectOne().from(joined()).where(where));
-		var items = select().where(where).orderBy(sort, ASSET.ID).limit(size).offset((long) page * size).fetch(this::toView);
+		long total = dsl.fetchCount(ASSET, where);
+		// The page's ids first, from the asset table alone: joins and book values are then worked out for those rows
+		// only, not for every row the offset skips (NFR-PER-01).
+		var ids = DSL.select(ASSET.ID).from(ASSET).where(where).orderBy(sort, ASSET.ID).limit(size).offset((long) page * size);
+		var items = select().where(ASSET.ID.in(ids)).orderBy(sort, ASSET.ID).fetch(this::toView);
 		return new PageResponse<>(items, page, size, total);
 	}
 
+	/** {@code where} may use asset columns only, as for {@link #search}. */
 	AssetCounts counts(Condition where) {
-		var byGroup = dsl.select(ASSET.ASSET_GROUP, DSL.count()).from(joined()).where(where).groupBy(ASSET.ASSET_GROUP)
+		var byGroup = dsl.select(ASSET.ASSET_GROUP, DSL.count()).from(ASSET).where(where).groupBy(ASSET.ASSET_GROUP)
 			.fetchMap(ASSET.ASSET_GROUP, DSL.count());
 		long it = byGroup.getOrDefault(AssetGroup.IT.name(), 0);
 		long company = byGroup.getOrDefault(AssetGroup.COMPANY.name(), 0);
@@ -206,13 +210,6 @@ class AssetRepository {
 	SelectOnConditionStep<Record> select() {
 		return dsl.select(ASSET.asterisk(), CATEGORY_NAME, LOCATION_NAME, DEPARTMENT_NAME, HOLDER_NAME, BOOK_VALUE).from(ASSET)
 			.join(CATEGORY).on(CATEGORY.ID.eq(ASSET.CATEGORY_ID))
-			.leftJoin(LOCATION).on(LOCATION.ID.eq(ASSET.LOCATION_ID))
-			.leftJoin(DEPARTMENT).on(DEPARTMENT.ID.eq(ASSET.DEPARTMENT_ID))
-			.leftJoin(EMPLOYEE).on(EMPLOYEE.ID.eq(ASSET.HOLDER_EMPLOYEE_ID));
-	}
-
-	private static Table<?> joined() {
-		return ASSET.join(CATEGORY).on(CATEGORY.ID.eq(ASSET.CATEGORY_ID))
 			.leftJoin(LOCATION).on(LOCATION.ID.eq(ASSET.LOCATION_ID))
 			.leftJoin(DEPARTMENT).on(DEPARTMENT.ID.eq(ASSET.DEPARTMENT_ID))
 			.leftJoin(EMPLOYEE).on(EMPLOYEE.ID.eq(ASSET.HOLDER_EMPLOYEE_ID));

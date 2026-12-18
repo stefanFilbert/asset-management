@@ -41,6 +41,7 @@ import com.assethub.location.LocationApi;
 import com.assethub.organisation.OrganisationApi;
 import com.assethub.shared.crypto.Encryptor;
 import com.assethub.shared.spreadsheet.Csv;
+import com.assethub.shared.sql.Like;
 import com.assethub.shared.web.PageResponse;
 import com.assethub.shared.web.Problems;
 import org.jooq.Condition;
@@ -137,8 +138,11 @@ public class AssetService {
 		c.add(access.visible());
 		if (f.q() != null && !f.q().isBlank()) {
 			var q = f.q().strip();
-			c.add(DSL.or(ASSET.TAG.containsIgnoreCase(q), ASSET.NAME.containsIgnoreCase(q), ASSET.SERIAL.containsIgnoreCase(q),
-					ASSET.HOSTNAME.containsIgnoreCase(q), EMPLOYEE.NAME.containsIgnoreCase(q)));
+			// Holders as a list of ids, so every condition is on the asset table and its trigram indexes combine.
+			var holders = DSL.array(DSL.select(EMPLOYEE.ID).from(EMPLOYEE).where(Like.containsIgnoreCase(EMPLOYEE.NAME, q)));
+			c.add(DSL.or(Like.containsIgnoreCase(ASSET.TAG, q), Like.containsIgnoreCase(ASSET.NAME, q),
+					Like.containsIgnoreCase(ASSET.SERIAL, q), Like.containsIgnoreCase(ASSET.HOSTNAME, q),
+					ASSET.HOLDER_EMPLOYEE_ID.eq(DSL.any(holders))));
 		}
 		if (f.group() != null) c.add(ASSET.ASSET_GROUP.eq(f.group().name()));
 		if (f.categoryId() != null) c.add(ASSET.CATEGORY_ID.in(categories.withDescendants(f.categoryId())));
