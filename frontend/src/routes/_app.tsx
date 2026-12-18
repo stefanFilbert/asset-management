@@ -74,7 +74,7 @@ function DesktopShell() {
             <Link to="/assets/new" className="rounded bg-slate-900 px-3 py-2 text-white">{t('topbar.addAsset')}</Link>
           )}
           <span className="text-sm text-slate-600">{me?.name ?? me?.username}</span>
-          <button type="button" onClick={() => void signOut()} className="rounded border px-3 py-2">
+          <button type="button" onClick={() => void signOut((count) => window.confirm(t('topbar.unsentScans', { count })))} className="rounded border px-3 py-2">
             {t('topbar.signOut')}
           </button>
         </header>

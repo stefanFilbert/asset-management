@@ -29,5 +29,14 @@ export async function requireUser(returnTo: string) {
   return new Promise<never>(() => {}) // the browser is leaving the page
 }
 
-/** Ends the Keycloak session too, not just the local one (FR-AUTH-05). */
-export const signOut = () => userManager.signoutRedirect()
+/**
+ * Ends the Keycloak session too, not just the local one (FR-AUTH-05), and removes the audits and scans cached on
+ * this device. Scans the server has not confirmed would be lost, so the user is asked first.
+ */
+export async function signOut(confirmLosingScans: (count: number) => boolean) {
+  const { clearOfflineData, unsentScans } = await import('@/offline/db') // keeps Dexie out of the entry chunk
+  const unsent = await unsentScans()
+  if (unsent > 0 && !confirmLosingScans(unsent)) return
+  await clearOfflineData()
+  await userManager.signoutRedirect()
+}

@@ -3,6 +3,7 @@ package com.assethub.importing.internal;
 import static com.assethub.shared.jooq.Tables.IMPORT_BATCH;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,7 @@ import com.assethub.access.AccessApi;
 import com.assethub.access.Permission;
 import com.assethub.access.Scope;
 import com.assethub.asset.AssetApi;
+import com.assethub.asset.AssetInput;
 import com.assethub.auditlog.AuditAction;
 import com.assethub.auditlog.AuditLog;
 import com.assethub.category.CategoryApi;
@@ -30,7 +32,6 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.ErrorResponseException;
@@ -71,8 +72,6 @@ public class ImportService {
 
 	private final TransactionTemplate tx;
 
-	private final TransactionTemplate savepoint;
-
 	ImportService(AccessApi access, CategoryApi categories, LocationApi locations, OrganisationApi organisation,
 			AssetApi assets, ImportBatchRepository batches, AuditLog auditLog, PlatformTransactionManager transactions) {
 		this.access = access;
@@ -83,8 +82,6 @@ public class ImportService {
 		this.batches = batches;
 		this.auditLog = auditLog;
 		this.tx = new TransactionTemplate(transactions);
-		this.savepoint = new TransactionTemplate(transactions);
-		this.savepoint.setPropagationBehavior(TransactionDefinition.PROPAGATION_NESTED);
 	}
 
 	/** The category's template file name and .xlsx content. */
@@ -112,13 +109,30 @@ public class ImportService {
 		if (errors.isEmpty()) {
 			var parser = new RowParser(lookups(subtree), categoryId, subtree, sheet.header());
 			valid = tx.execute(status -> {
-				int ok = 0;
+				var rows = new ArrayList<Integer>();
+				var inputs = new ArrayList<AssetInput>();
 				for (var row : sheet.rows()) {
 					var parsed = parser.parse(row);
-					var rowErrors = parsed.errors().isEmpty() ? create(row.number(), parsed, tags) : parsed.errors();
-					errors.addAll(rowErrors);
-					if (rowErrors.isEmpty()) ok++;
+					if (parsed.errors().isEmpty()) {
+						rows.add(row.number());
+						inputs.add(parsed.input());
+					}
+					else {
+						errors.addAll(parsed.errors());
+					}
 				}
+				int ok = 0;
+				var outcomes = assets.createAll(inputs);
+				for (int i = 0; i < outcomes.size(); i++) {
+					if (outcomes.get(i).error() == null) {
+						tags.add(outcomes.get(i).tag());
+						ok++;
+					}
+					else {
+						errors.addAll(errorsOf(rows.get(i), outcomes.get(i).error()));
+					}
+				}
+				errors.sort(Comparator.comparingInt(ImportRowError::row));
 				if (dryRun || mode == ImportMode.ALL_OR_NOTHING && !errors.isEmpty()) {
 					status.setRollbackOnly();
 				}
@@ -150,13 +164,9 @@ public class ImportService {
 		return get(id);
 	}
 
-	/** Saves one row in its own savepoint; on failure returns its errors and leaves no trace of it. */
-	private List<ImportRowError> create(int row, RowParser.Parsed parsed, List<String> tags) {
-		try {
-			tags.add(savepoint.execute(s -> assets.create(parsed.input(), false).tag()));
-			return List.of();
-		}
-		catch (ErrorResponseException e) {
+	/** The errors of a row {@link AssetApi#createAll} did not create. */
+	private List<ImportRowError> errorsOf(int row, RuntimeException error) {
+		if (error instanceof ErrorResponseException e) {
 			var body = e.getBody();
 			var code = String.valueOf(body.getProperties() == null ? "INVALID" : body.getProperties().getOrDefault("code", "INVALID"));
 			if (body.getProperties() != null && body.getProperties().get("errors") instanceof Map<?, ?> fields) {
@@ -166,15 +176,16 @@ public class ImportService {
 			}
 			return List.of(new ImportRowError(row, COLUMN_OF.get(code), code, body.getDetail()));
 		}
-		catch (DuplicateKeyException e) {
+		if (error instanceof DuplicateKeyException e) {
 			boolean serial = String.valueOf(e.getMessage()).contains("asset_serial_unique");
 			return List.of(new ImportRowError(row, serial ? Column.SERIAL.key : null, serial ? "DUPLICATE_SERIAL" : "DUPLICATE",
 					serial ? "This serial is already used in the category." : "A record with this value already exists."));
 		}
-		catch (DataIntegrityViolationException e) {
+		if (error instanceof DataIntegrityViolationException e) {
 			log.warn("Import row {} rejected by the database", row, e);
 			return List.of(new ImportRowError(row, null, "INVALID_VALUE", "The database rejected a value in this row."));
 		}
+		throw error;
 	}
 
 	@Transactional(readOnly = true)

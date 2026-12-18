@@ -14,7 +14,9 @@
 	respond @kcAdmin 403
 
 	handle /api/* {
-		reverse_proxy api:8080
+		reverse_proxy api:8080 {
+			header_up X-Request-Id {http.request.uuid}   # in every API log line and response (SRS §5.7)
+		}
 	}
 
 	handle /auth/* {

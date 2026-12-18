@@ -11,7 +11,9 @@
     "search": "Search tag, name, serial, holder…",
     "scanQr": "Scan QR",
     "addAsset": "Add asset",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "unsentScans_one": "{{count}} scan on this device has not reached the server yet. Signing out deletes it. Sign out anyway?",
+    "unsentScans_other": "{{count}} scans on this device have not reached the server yet. Signing out deletes them. Sign out anyway?"
   },
   "mobile": {
     "home": "Home",
@@ -398,7 +400,8 @@
       "STATUS_CHANGE": "Status changed",
       "CHECK_OUT": "Checked out",
       "CHECK_IN": "Checked in",
-      "SIGN": "BAST signed"
+      "SIGN": "BAST signed",
+      "PRINT": "QR label printed"
     },
     "by": "by {{name}}",
     "noHistory": "No history yet.",

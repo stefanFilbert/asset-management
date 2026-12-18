@@ -1,5 +1,7 @@
 package com.assethub.notification;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,9 +22,13 @@ public class NotificationApi {
 
 	private final String from;
 
-	NotificationApi(JavaMailSender mail, @Value("${assethub.mail.from}") String from) {
+	private final Counter failed;
+
+	NotificationApi(JavaMailSender mail, @Value("${assethub.mail.from}") String from, MeterRegistry meters) {
 		this.mail = mail;
 		this.from = from;
+		this.failed = Counter.builder("assethub.notifications.failed").description("E-mails the SMTP server did not accept")
+			.tag("channel", "email").register(meters);
 	}
 
 	/**
@@ -41,6 +47,7 @@ public class NotificationApi {
 				mail.send(message);
 			}
 			catch (MailException e) {
+				failed.increment(); // alerted on (SRS §5.7): assethub_notifications_failed_total
 				log.warn("Email \"{}\" to {} not sent", subject, to, e);
 			}
 		};

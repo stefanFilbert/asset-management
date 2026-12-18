@@ -39,13 +39,16 @@ class CategoryRepository {
 	record TagNumber(String prefix, long seq) {
 	}
 
-	/** Takes the category's next tag number in one statement: moves the counter on and locks the row until commit. */
-	Optional<TagNumber> takeNextTag(long id) {
+	/**
+	 * Takes the category's next {@code count} tag numbers in one statement: moves the counter on and locks the row until
+	 * commit. Returns the first of them.
+	 */
+	Optional<TagNumber> takeNextTags(long id, int count) {
 		return dsl.update(CATEGORY)
-			.set(CATEGORY.NEXT_SEQ, CATEGORY.NEXT_SEQ.plus(1))
+			.set(CATEGORY.NEXT_SEQ, CATEGORY.NEXT_SEQ.plus(count))
 			.where(CATEGORY.ID.eq(id))
 			.returning(CATEGORY.NEXT_SEQ, CATEGORY.TAG_PREFIX)
-			.fetchOptional(r -> new TagNumber(r.getTagPrefix(), r.getNextSeq() - 1));
+			.fetchOptional(r -> new TagNumber(r.getTagPrefix(), r.getNextSeq() - count));
 	}
 
 	Optional<CategoryView> find(long id) {

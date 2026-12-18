@@ -41,6 +41,9 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    # WAL archived into the backup folder, a segment at least every 15 minutes: RPO ≤ 15 min (NFR-REL-02)
+    command: ["postgres", "-c", "archive_mode=on", "-c", "archive_timeout=900",
+              "-c", "archive_command=test ! -f /backup/wal/%f && cp %p /backup/wal/%f"]
     environment:
       POSTGRES_DB: assethub
       POSTGRES_USER: assethub
@@ -49,6 +52,7 @@ services:
     volumes:
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
       - postgres_data:/var/lib/postgresql/data
+      - ${BACKUP_DIR:-./backup-data}:/backup
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U assethub -d assethub"]
       interval: 5s
@@ -86,6 +90,26 @@ services:
     command: ["--port", ":7070", "posix", "/data"]
     volumes:
       - object_data:/data
+
+  # Daily base backup and object-storage copy into BACKUP_DIR, which must be on another disk or a NAS
+  # (NFR-REL-02/03). Restore with backup/restore.sh; see docs/runbook.md.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    entrypoint: ["/scripts/backup-loop.sh"]
+    environment:
+      TZ: Asia/Jakarta
+      PGHOST: postgres
+      PGUSER: assethub
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_AT: ${BACKUP_AT:-01:00}
+      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-7}
+    volumes:
+      - ./backup:/scripts:ro
+      - ${BACKUP_DIR:-./backup-data}:/backup
+      - object_data:/objects:ro
+    depends_on:
+      postgres: { condition: service_healthy }
 
 volumes:
   caddy_data:

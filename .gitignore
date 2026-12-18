@@ -8,3 +8,9 @@
 .vscode/
 *.iml
 .DS_Store
+
+# Load-test output (infra/loadtest/run.sh)
+infra/loadtest/results/
+
+# Default backup folder of infra/docker-compose.yml (point BACKUP_DIR elsewhere in production)
+infra/backup-data/

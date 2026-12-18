@@ -88,6 +88,12 @@ class DepreciationControllerTest {
 		mvc.perform(post("/api/v1/depreciation/periods/%s/close".formatted(first)).with(user("finance")))
 			.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PERIOD_CLOSED"));
 		calculate("finance", first).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PERIOD_CLOSED"));
+		// calculating and closing are in the audit log with who, when and before/after (SRS §10 criterion 6)
+		assertThat(dsl.fetchValue("""
+				SELECT string_agg(action || ' ' || coalesce(before::text, '-') || ' ' || (jsonb_exists(after, 'assets') OR jsonb_exists(after, 'closed'))::text, ', ' ORDER BY id)
+				FROM audit_log WHERE entity = 'depreciation_period' AND entity_id = ? AND actor_name = 'finance' AND at > now() - interval '10 minutes'""",
+				first.toString()))
+			.asString().contains("CREATE - true").contains("UPDATE - true").contains("STATUS_CHANGE {\"closed\": false} true");
 		calculate("finance", lastEnded).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PERIOD_OUT_OF_ORDER"));
 		assertThatThrownBy(() -> dsl.execute("UPDATE depreciation_entry SET amount = 0 WHERE period = ?", first.atDay(1)))
 			.hasMessageContaining("closed");

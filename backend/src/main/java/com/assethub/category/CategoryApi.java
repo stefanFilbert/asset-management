@@ -1,5 +1,6 @@
 package com.assethub.category;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -35,6 +36,11 @@ public class CategoryApi {
 	 */
 	public String nextTag(long categoryId) {
 		return service.nextTag(categoryId);
+	}
+
+	/** Like {@link #nextTag}, for {@code count} assets at once: one consecutive run of numbers (imports). */
+	public List<String> nextTags(long categoryId, int count) {
+		return service.nextTags(categoryId, count);
 	}
 
 	/**

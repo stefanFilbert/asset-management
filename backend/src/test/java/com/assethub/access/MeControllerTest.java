@@ -2,6 +2,7 @@ package com.assethub.access;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -27,6 +28,14 @@ class MeControllerTest {
 	@Test
 	void requiresSignIn() throws Exception {
 		mvc.perform(get("/api/v1/me")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void everyResponseCarriesTheRequestId() throws Exception {
+		mvc.perform(get("/api/v1/me").header("X-Request-Id", "caddy-4f1c2a9e"))
+			.andExpect(header().string("X-Request-Id", "caddy-4f1c2a9e"));
+		mvc.perform(get("/api/v1/me").header("X-Request-Id", "bad id\nforged log line"))
+			.andExpect(header().string("X-Request-Id", org.hamcrest.Matchers.matchesPattern("[0-9a-f-]{36}")));
 	}
 
 	@Test

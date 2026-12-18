@@ -1,21 +1,13 @@
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { type Permission, useCan } from '@/auth/permissions'
+import { useCan } from '@/auth/permissions'
+import { settingsTabs } from '@/features/settings/tabs'
 
-/** P14 Settings: one tab per settings page, shown by permission. */
+/** P14 Settings: the tabs of settingsTabs the user may see, above the page. */
 export const Route = createFileRoute('/_app/settings')({
   component: SettingsLayout,
 })
 
-const tabs: { to: string; key: string; anyOf: Permission[] }[] = [
-  { to: '/settings', key: 'settings', anyOf: ['SETTINGS_MANAGE'] },
-  { to: '/settings/roles', key: 'roles', anyOf: ['PERMISSION_MANAGE'] },
-  { to: '/settings/categories', key: 'categories', anyOf: ['CATEGORY_MANAGE', 'CATEGORY_DEPRECIATION_EDIT'] },
-  { to: '/settings/departments', key: 'departments', anyOf: ['DEPARTMENT_MANAGE', 'DEPARTMENT_COST_CENTRE_EDIT'] },
-  { to: '/settings/employees', key: 'employees', anyOf: ['DEPARTMENT_MANAGE'] },
-  { to: '/settings/locations', key: 'locations', anyOf: ['LOCATION_MANAGE'] },
-  { to: '/settings/audit-log', key: 'auditLog', anyOf: ['AUDIT_LOG_VIEW'] },
-]
 
 function SettingsLayout() {
   const { t } = useTranslation()
@@ -23,7 +15,7 @@ function SettingsLayout() {
   return (
     <div>
       <nav className="flex gap-1 border-b bg-white px-6">
-        {tabs
+        {settingsTabs
           .filter((tab) => tab.anyOf.some(can))
           .map((tab) => (
             <Link

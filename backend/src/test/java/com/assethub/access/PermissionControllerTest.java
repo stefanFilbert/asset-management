@@ -39,6 +39,17 @@ class PermissionControllerTest {
 
 	@Test
 	void replacesARolesGrantsAndAuditLogsIt() throws Exception {
+		try {
+			replaceAuditorGrants();
+		}
+		finally { // other test classes share the database and expect the default matrix
+			mvc.perform(put("/api/v1/permissions/auditor").with(as("admin")).contentType(MediaType.APPLICATION_JSON)
+					.content("[{\"permission\":\"OPNAME_SCAN\",\"scope\":\"ALL\"}]"))
+				.andExpect(status().isOk());
+		}
+	}
+
+	private void replaceAuditorGrants() throws Exception {
 		mvc.perform(put("/api/v1/permissions/auditor").with(as("admin")).contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						[{"permission":"OPNAME_SCAN","scope":"IT"},{"permission":"OPNAME_SCAN","scope":"IT"},

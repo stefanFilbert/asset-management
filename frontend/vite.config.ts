@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  // .vite/manifest.json, for the bundle-size check (scripts/check-mobile-bundle.mjs)
+  build: { manifest: true },
   plugins: [
     // Must come before react(). Splits every route into its own chunk (NFR-PER-02).
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),

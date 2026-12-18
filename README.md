@@ -4,12 +4,14 @@ Asset management for company and IT assets: register, check-out with BAST signin
 
 - Requirements: [docs/Asset_Management_System_SRS.md](docs/Asset_Management_System_SRS.md)
 - Code layout and module rules: [docs/Module_Layout.md](docs/Module_Layout.md)
+- Running it in production (deploy, backups, restore, monitoring): [docs/runbook.md](docs/runbook.md)
+- Acceptance criteria and where each is tested: [docs/acceptance.md](docs/acceptance.md)
 
 | Folder | Contents |
 |--------|----------|
 | `backend/` | Spring Boot 4.2 API (Java 21, jOOQ, Flyway, Spring Modulith) |
 | `frontend/` | React 19 + Vite SPA / PWA (TanStack Router and Query, Tailwind) |
-| `infra/` | Docker Compose, Caddy, Keycloak realm, Postgres init |
+| `infra/` | Docker Compose, Caddy, Keycloak realm, Postgres init, backups (`infra/backup/`), load test (`infra/loadtest/`) |
 
 ## Local development
 
@@ -39,4 +41,5 @@ The dev stack uses host ports 5432, 8180, 7070, 1025 and 8025; stop anything els
 | Regenerate the typed API client | `cd backend && ./mvnw verify`, then `cd frontend && npm run api:generate` |
 | Frontend lint / tests / build | `cd frontend && npm run lint && npm test && npm run build` |
 | Browser tests (Playwright; own throwaway stack on ports 25173/28080/28180/25432, removed afterwards) | `cd frontend && npx playwright install chromium --only-shell` once, then `npm run e2e` |
-| Production stack | see the header of `infra/docker-compose.yml` |
+| Load test with 50,000 assets (own throwaway stack, about 10 minutes) | `infra/loadtest/run.sh` |
+| Production stack | [docs/runbook.md](docs/runbook.md) |

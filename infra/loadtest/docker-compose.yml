@@ -1,0 +1,58 @@
+# Throwaway stack for the load test (run.sh). Own ports, Postgres on tmpfs; `down -v` leaves nothing behind.
+# As in production, the API runs from backend/Dockerfile on the same network as Postgres, limited to the
+# 4 vCPU of SRS §5.6 (memory 4 GB instead of 8, to fit a developer machine). Package the jar first (run.sh does).
+name: assethub-loadtest
+
+services:
+  api:
+    build: ../../backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/assethub
+      OIDC_ISSUER_URI: http://localhost:38180/auth/realms/assethub
+      OIDC_JWK_SET_URI: http://keycloak:8080/auth/realms/assethub/protocol/openid-connect/certs
+      ASSETHUB_URL: http://localhost:38080
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    ports: ["38080:8080"]
+    cpus: 4
+    mem_limit: 4g
+    depends_on:
+      postgres: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 3s
+      retries: 60
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: assethub
+      POSTGRES_USER: assethub
+      POSTGRES_PASSWORD: assethub
+    ports: ["35432:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U assethub -d assethub"]
+      interval: 2s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    command: ["start-dev", "--import-realm", "--health-enabled=true"]
+    environment:
+      KC_HOSTNAME: http://localhost:38180/auth
+      KC_HTTP_RELATIVE_PATH: /auth
+      ASSETHUB_URL: http://localhost:38080
+    ports: ["38180:8080"]
+    volumes:
+      - ../keycloak/realm-assethub.json:/opt/keycloak/data/import/assethub-realm.json:ro
+      - ../keycloak/dev/assethub-users-0.json:/opt/keycloak/data/import/assethub-users-0.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /auth/health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 3s
+      retries: 60
+
+  mailpit:   # catches the BAST e-mails of the check-outs
+    image: axllent/mailpit:v1.35
+    ports: ["31025:1025"]

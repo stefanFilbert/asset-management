@@ -6,3 +6,8 @@ springdoc:
 
 assethub:
   encryption-key: ${ENCRYPTION_KEY}
+
+logging:
+  structured:
+    format:
+      console: ecs   # one JSON object per line, with request.id from RequestIdFilter (SRS §5.7)

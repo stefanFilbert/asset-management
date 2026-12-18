@@ -1,12 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Navigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useErrorMessage } from '@/api/errors'
 import { getGetSettingsQueryKey, useDeleteLogo, useUpdateSettings, useUploadLogo } from '@/api/generated'
 import type { GeneralSettings } from '@/api/generated/openAPIDefinition.schemas'
-import { useCan } from '@/auth/permissions'
+import { useCan, useMe } from '@/auth/permissions'
 import { useGeneralSettings, useLogo } from '@/features/settings/general'
+import { settingsTabs } from '@/features/settings/tabs'
 import { formatDateTime } from '@/lib/format'
 import { sampleTag } from '@/lib/tag-format'
 
@@ -18,9 +19,15 @@ export const Route = createFileRoute('/_app/settings/')({
 function GeneralSettingsPage() {
   const { t } = useTranslation()
   const can = useCan()
+  const { data: me } = useMe()
   const { data: settings, isPending, isError } = useGeneralSettings()
 
-  if (!can('SETTINGS_MANAGE')) return <p className="p-6 text-slate-500">{t('generalSettings.noAccess')}</p>
+  if (me && !can('SETTINGS_MANAGE')) {
+    // The sidebar's Settings link lands here: go on to the first tab this user has.
+    const first = settingsTabs.find((tab) => tab.anyOf.some(can))
+    if (first) return <Navigate to={first.to} replace />
+    return <p className="p-6 text-slate-500">{t('generalSettings.noAccess')}</p>
+  }
   if (isPending) return <p className="p-6 text-slate-500">{t('common.loading')}</p>
   if (isError) return <p className="p-6 text-red-700">{t('common.loadError')}</p>
 

@@ -171,6 +171,10 @@ class OpnameControllerTest {
 		assertThat(dsl.fetchValue("SELECT result FROM opname_scan WHERE opname_id = ? AND tag = ?", id, stray)).isEqualTo("WRONG_LOCATION");
 		assertThat(dsl.fetchValue("SELECT result FROM opname_scan WHERE opname_id = ? AND tag LIKE 'NOPE-%'", id)).isEqualTo("NOT_REGISTERED");
 		assertThat(dsl.fetchValue("SELECT tag FROM opname_scan WHERE opname_id = ? AND result = 'FOUND'", id)).isEqualTo(found);
+		// once each in the audit log too, with who scanned it (SRS §10 criterion 6)
+		assertThat(dsl.fetchCount(DSL.table("audit_log"), DSL.field("entity").eq("opname_scan")
+			.and(DSL.field("action").eq("CREATE")).and(DSL.field("after ->> 'opnameId'").eq(String.valueOf(id)))
+			.and(DSL.field("actor_name").eq(email)))).isEqualTo(4);
 
 		mvc.perform(get("/api/v1/opnames/" + id).with(user("it-asset-manager")))
 			.andExpect(jsonPath("$.locations[0].expected").value(3))

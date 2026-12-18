@@ -8,11 +8,17 @@ import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.LongPredicate;
 import java.util.stream.Collectors;
 
 import com.assethub.asset.AssetCondition;
@@ -21,9 +27,11 @@ import com.assethub.asset.AssetHistoryEntry;
 import com.assethub.asset.AssetInput;
 import com.assethub.asset.AssetStatus;
 import com.assethub.asset.AssetView;
+import com.assethub.asset.CreateOutcome;
 import com.assethub.asset.Currency;
 import com.assethub.auditlog.AuditAction;
 import com.assethub.auditlog.AuditLog;
+import com.assethub.category.AssetGroup;
 import com.assethub.category.CategoryApi;
 import com.assethub.category.CategoryDetail;
 import com.assethub.category.CustomField;
@@ -33,15 +41,21 @@ import com.assethub.location.LocationApi;
 import com.assethub.organisation.OrganisationApi;
 import com.assethub.shared.crypto.Encryptor;
 import com.assethub.shared.spreadsheet.Csv;
+import com.assethub.shared.sql.Like;
 import com.assethub.shared.web.PageResponse;
 import com.assethub.shared.web.Problems;
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.SortField;
 import org.jooq.impl.DSL;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.ErrorResponseException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -65,8 +79,12 @@ public class AssetService {
 
 	private final Encryptor encryptor;
 
+	private final TransactionTemplate savepoint;
+
 	AssetService(AssetRepository repository, AssetAccess access, CategoryApi categories, LocationApi locations,
-			OrganisationApi organisation, AuditLog auditLog, Encryptor encryptor) {
+			OrganisationApi organisation, AuditLog auditLog, Encryptor encryptor, PlatformTransactionManager transactions) {
+		this.savepoint = new TransactionTemplate(transactions);
+		this.savepoint.setPropagationBehavior(TransactionDefinition.PROPAGATION_NESTED);
 		this.repository = repository;
 		this.access = access;
 		this.categories = categories;
@@ -120,8 +138,11 @@ public class AssetService {
 		c.add(access.visible());
 		if (f.q() != null && !f.q().isBlank()) {
 			var q = f.q().strip();
-			c.add(DSL.or(ASSET.TAG.containsIgnoreCase(q), ASSET.NAME.containsIgnoreCase(q), ASSET.SERIAL.containsIgnoreCase(q),
-					ASSET.HOSTNAME.containsIgnoreCase(q), EMPLOYEE.NAME.containsIgnoreCase(q)));
+			// Holders as a list of ids, so every condition is on the asset table and its trigram indexes combine.
+			var holders = DSL.array(DSL.select(EMPLOYEE.ID).from(EMPLOYEE).where(Like.containsIgnoreCase(EMPLOYEE.NAME, q)));
+			c.add(DSL.or(Like.containsIgnoreCase(ASSET.TAG, q), Like.containsIgnoreCase(ASSET.NAME, q),
+					Like.containsIgnoreCase(ASSET.SERIAL, q), Like.containsIgnoreCase(ASSET.HOSTNAME, q),
+					ASSET.HOLDER_EMPLOYEE_ID.eq(DSL.any(holders))));
 		}
 		if (f.group() != null) c.add(ASSET.ASSET_GROUP.eq(f.group().name()));
 		if (f.categoryId() != null) c.add(ASSET.CATEGORY_ID.in(categories.withDescendants(f.categoryId())));
@@ -164,6 +185,107 @@ public class AssetService {
 		var created = find(tag);
 		auditLog.record(AuditAction.CREATE, "asset", String.valueOf(created.id()), null, withoutSecrets(created));
 		return forReader(created);
+	}
+
+	/** At most this many assets go into one insert statement. */
+	private static final int INSERT_CHUNK = 500;
+
+	/**
+	 * {@link #create} for many assets (imports), with the same checks per row. Categories, locations and departments
+	 * are looked up once, serials checked and tags reserved together, and rows inserted and audit-logged in chunks, so
+	 * 5,000 rows take a few dozen round trips instead of tens of thousands (NFR-PER-04). A row that fails gets its
+	 * exception, the others are created. If the database still rejects a chunk (a serial taken meanwhile), its rows go
+	 * in one by one so only the bad one fails; the tag number reserved for that row is then skipped.
+	 */
+	public List<CreateOutcome> createAll(List<AssetInput> inputs) {
+		var outcomes = new CreateOutcome[inputs.size()];
+		var categoryById = new HashMap<Long, CategoryDetail>();
+		var activeLocations = new HashMap<Long, Boolean>();
+		var activeDepartments = new HashMap<Long, Boolean>();
+		record Ready(int index, AssetInput in, Map<String, Object> stored, AssetGroup group) {
+		}
+		var ready = new ArrayList<Ready>();
+		for (int i = 0; i < inputs.size(); i++) {
+			try {
+				var given = inputs.get(i);
+				var category = categoryById.get(given.categoryId());
+				if (category == null) {
+					category = category(given.categoryId());
+					categoryById.put(given.categoryId(), category);
+				}
+				var group = category.category().group();
+				requireEdit(group);
+				checkReferences(given, null, category, id -> activeLocations.computeIfAbsent(id, locations::isActive),
+						id -> activeDepartments.computeIfAbsent(id, organisation::isActiveDepartment));
+				var in = withDepreciationDefaults(access.canSeeCost(group) ? given : given.withCost(null, Currency.IDR), category);
+				ready.add(new Ready(i, in, storedCustomFields(category, in.customFields(), false), group));
+			}
+			catch (ErrorResponseException e) {
+				outcomes[i] = CreateOutcome.failed(e);
+			}
+		}
+
+		// Serials: taken already, or twice in this batch (the unique index compares them in lower case).
+		var serials = ready.stream().map(r -> lowerSerial(r.in())).filter(Objects::nonNull).collect(Collectors.toSet());
+		var inUse = serials.isEmpty() ? Map.<Long, Set<String>>of() : repository.serialsInUse(categoryById.keySet(), serials);
+		var seen = new HashMap<Long, Set<String>>();
+		var byCategory = new LinkedHashMap<Long, List<Ready>>();
+		for (var r : ready) {
+			var serial = lowerSerial(r.in());
+			long categoryId = r.in().categoryId();
+			if (serial != null && (inUse.getOrDefault(categoryId, Set.of()).contains(serial)
+					|| !seen.computeIfAbsent(categoryId, k -> new HashSet<>()).add(serial))) {
+				outcomes[r.index()] = CreateOutcome.failed(
+						new DuplicateKeyException("duplicate key value violates unique constraint \"asset_serial_unique\""));
+				continue;
+			}
+			byCategory.computeIfAbsent(categoryId, k -> new ArrayList<>()).add(r);
+		}
+
+		var rowOfTag = new HashMap<String, Integer>();
+		var news = new ArrayList<AssetRepository.NewAsset>();
+		byCategory.forEach((categoryId, rows) -> {
+			var tags = categories.nextTags(categoryId, rows.size());
+			for (int k = 0; k < rows.size(); k++) {
+				var r = rows.get(k);
+				news.add(new AssetRepository.NewAsset(tags.get(k), r.group(), AssetStatus.AVAILABLE, r.in(), r.stored()));
+				rowOfTag.put(tags.get(k), r.index());
+			}
+		});
+		news.sort(Comparator.comparing(a -> rowOfTag.get(a.tag())));
+
+		var actor = access.user().username();
+		var created = new ArrayList<String>();
+		for (int from = 0; from < news.size(); from += INSERT_CHUNK) {
+			var chunk = news.subList(from, Math.min(from + INSERT_CHUNK, news.size()));
+			try {
+				created.addAll(savepoint.execute(s -> repository.insertAll(chunk, actor)).keySet());
+			}
+			catch (DataIntegrityViolationException e) {
+				for (var a : chunk) {
+					try {
+						created.addAll(savepoint.execute(s -> repository.insertAll(List.of(a), actor)).keySet());
+					}
+					catch (DataIntegrityViolationException rejected) {
+						outcomes[rowOfTag.get(a.tag())] = CreateOutcome.failed(rejected);
+					}
+				}
+			}
+		}
+
+		var changes = new ArrayList<AuditLog.Change>();
+		for (int from = 0; from < created.size(); from += 1000) {
+			repository.findByTags(created.subList(from, Math.min(from + 1000, created.size())), DSL.noCondition()).stream()
+				.sorted(Comparator.comparingLong(AssetView::id))
+				.forEach(v -> changes.add(new AuditLog.Change(String.valueOf(v.id()), null, withoutSecrets(v))));
+		}
+		auditLog.recordAll(AuditAction.CREATE, "asset", changes);
+		created.forEach(tag -> outcomes[rowOfTag.get(tag)] = CreateOutcome.created(tag));
+		return Arrays.asList(outcomes);
+	}
+
+	private static String lowerSerial(AssetInput in) {
+		return in.serial() == null ? null : in.serial().toLowerCase(Locale.ROOT);
 	}
 
 	/**
@@ -386,12 +508,17 @@ public class AssetService {
 
 	/** Only changed references must be active, so an old inactive location does not block other edits. */
 	private void checkReferences(AssetInput in, AssetView before, CategoryDetail category) {
+		checkReferences(in, before, category, locations::isActive, organisation::isActiveDepartment);
+	}
+
+	private void checkReferences(AssetInput in, AssetView before, CategoryDetail category, LongPredicate activeLocation,
+			LongPredicate activeDepartment) {
 		boolean newLocation = before == null || !Objects.equals(in.locationId(), before.locationId());
-		if (newLocation && in.locationId() != null && !locations.isActive(in.locationId())) {
+		if (newLocation && in.locationId() != null && !activeLocation.test(in.locationId())) {
 			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_LOCATION", "The location must exist and be active.");
 		}
 		boolean newDepartment = before == null || !Objects.equals(in.departmentId(), before.departmentId());
-		if (newDepartment && in.departmentId() != null && !organisation.isActiveDepartment(in.departmentId())) {
+		if (newDepartment && in.departmentId() != null && !activeDepartment.test(in.departmentId())) {
 			throw Problems.of(HttpStatus.BAD_REQUEST, "INVALID_DEPARTMENT", "The department must exist and be active.");
 		}
 		boolean newCategory = before == null || in.categoryId() != before.categoryId();

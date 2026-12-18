@@ -95,6 +95,25 @@ test('an audit is scanned offline on a phone, synced once, followed up and close
   // Back online: the queue empties by itself, each scan stored once
   await context.setOffline(false)
   await expect(phone.getByText('all scans sent')).toBeVisible()
+
+  // Signing out leaves nothing of the audit on the phone, which may be shared
+  await phone.getByRole('link', { name: 'Profile' }).click()
+  await phone.getByRole('button', { name: 'Sign out' }).click()
+  await expect(phone.locator('#username')).toBeVisible() // back at the sign-in page
+  const cached = await phone.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open('assethub-offline')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const stores = ['opnames', 'expected', 'scanQueue']
+          const tx = open.result.transaction(stores)
+          const counts = stores.map((s) => tx.objectStore(s).count())
+          tx.oncomplete = () => resolve(counts.reduce((sum, r) => sum + r.result, 0))
+        }
+      }),
+  )
+  expect(cached, 'rows left in IndexedDB').toBe(0)
   await context.close()
 
   // Tokens live in memory only, so move within the app instead of reloading

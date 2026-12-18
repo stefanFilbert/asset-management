@@ -4,9 +4,12 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.assethub.access.AccessApi;
+import com.assethub.auditlog.AuditAction;
+import com.assethub.auditlog.AuditLog;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.ErrorResponseException;
@@ -25,7 +28,10 @@ public class ScanService {
 
 	private final AccessApi access;
 
-	ScanService(OpnameRepository repository, AuditorService auditors, AccessApi access) {
+	private final AuditLog auditLog;
+
+	ScanService(OpnameRepository repository, AuditorService auditors, AccessApi access, AuditLog auditLog) {
+		this.auditLog = auditLog;
 		this.repository = repository;
 		this.auditors = auditors;
 		this.access = access;
@@ -48,6 +54,7 @@ public class ScanService {
 		var allowed = new HashMap<Long, ErrorResponseException>();   // per location: null when the user may scan it
 		var user = access.currentUser().username();
 		var now = OffsetDateTime.now();
+		var scanned = new ArrayList<AuditLog.Change>();
 		for (var s : scans) {
 			var error = allowed.computeIfAbsent(s.locationId(), l -> check(id, l));
 			if (error != null) {
@@ -56,11 +63,15 @@ public class ScanService {
 			}
 			var asset = repository.asset(s.tag().strip()).orElse(null);
 			Long assetId = asset == null ? null : asset.value1();
-			repository.insertScan(new OpnameRepository.NewScan(s.clientUuid(), id, s.locationId(), assetId,
+			var scan = new OpnameRepository.NewScan(s.clientUuid(), id, s.locationId(), assetId,
 					asset == null ? s.tag().strip() : asset.value2(), normalise(id, s, assetId), blankToNull(s.note()),
-					s.photo(), s.photo() == null ? null : s.photoType(), s.scannedAt().isAfter(now) ? now : s.scannedAt(), user));
+					s.photo(), s.photo() == null ? null : s.photoType(), s.scannedAt().isAfter(now) ? now : s.scannedAt(), user);
+			// A scan sent again (the phone retries until it has the receipt) is accepted but stored and logged once.
+			repository.insertScan(scan).ifPresent(scanId -> scanned.add(new AuditLog.Change(String.valueOf(scanId), null,
+					Map.of("opnameId", id, "locationId", s.locationId(), "tag", scan.tag(), "result", scan.result(), "scannedAt", scan.scannedAt()))));
 			accepted.add(s.clientUuid());
 		}
+		auditLog.recordAll(AuditAction.CREATE, "opname_scan", scanned);
 		return new Receipt(accepted, rejected);
 	}
 
