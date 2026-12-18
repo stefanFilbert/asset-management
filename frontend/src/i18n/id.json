@@ -11,7 +11,8 @@
     "search": "Cari tag, nama, serial, pemegang…",
     "scanQr": "Pindai QR",
     "addAsset": "Tambah aset",
-    "signOut": "Keluar"
+    "signOut": "Keluar",
+    "unsentScans_other": "{{count}} hasil pindai di perangkat ini belum terkirim ke server. Keluar akan menghapusnya. Tetap keluar?"
   },
   "mobile": {
     "home": "Beranda",

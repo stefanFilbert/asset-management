@@ -46,3 +46,12 @@ offlineDb.version(1).stores({
   expected: '[opnameId+locationId+tagKey], [opnameId+locationId]',
   scanQueue: 'clientUuid, opnameId, state',
 })
+
+/** Scans on this device the server has not confirmed yet. */
+export const unsentScans = () => offlineDb.scanQueue.where('state').equals('pending').count()
+
+/** Removes everything cached for the signed-in user, so the next person on a shared phone sees none of it. */
+export const clearOfflineData = () =>
+  offlineDb.transaction('rw', offlineDb.opnames, offlineDb.expected, offlineDb.scanQueue, () =>
+    Promise.all([offlineDb.opnames.clear(), offlineDb.expected.clear(), offlineDb.scanQueue.clear()]),
+  )

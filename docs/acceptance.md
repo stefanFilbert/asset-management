@@ -94,3 +94,4 @@ On iOS Safari and a low-end Android phone, over HTTPS on the real domain:
   shows 50 scans, each once.
 - Reopen the installed app offline: the scan screen opens without sign-in; syncing asks to sign in again.
 - iOS: scans still stored after a few days without opening the app.
+- Sign out with a scan not yet sent: the app warns first; after signing out, the audit list is gone from the phone.

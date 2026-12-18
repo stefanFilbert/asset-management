@@ -56,7 +56,7 @@ function ProfilePage() {
         </div>
       </fieldset>
 
-      <button type="button" onClick={() => void signOut()} className="min-h-11 rounded border border-red-600 text-red-700">
+      <button type="button" onClick={() => void signOut((count) => window.confirm(t('topbar.unsentScans', { count })))} className="min-h-11 rounded border border-red-600 text-red-700">
         {t('topbar.signOut')}
       </button>
     </section>
